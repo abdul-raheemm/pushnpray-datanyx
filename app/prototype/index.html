@@ -58,7 +58,7 @@ a{color:var(--accent-deep)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn:hover{filter:brightness(.97)}
 
-.sample{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+.livetag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
   color:#7A4A00;background:#FFE9B8;border:1px solid #F2C76B;padding:3px 8px;border-radius:999px;white-space:nowrap}
 .banner{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;margin-bottom:16px;border-radius:var(--r-md);background:rgba(255,233,184,.7);border:1px solid #F2C76B;font-size:13px}
 
@@ -225,8 +225,8 @@ body:not(.dept) .d-only{display:none!important}
   </header>
 
   <div class="banner" role="note">
-    <span class="sample">Prototype</span>
-    <div>District areas, state totals and trial results are real and sourced. Crop return ranges use <b>sample model parameters</b> until the engine and crop table are filled. Look for the <span class="sample">Sample data</span> tag.</div>
+    <span class="livetag" style="background:#DCEFD5;color:#1B5E20;border-color:#A5D6A7">Live engine</span>
+    <div>Every number comes from the sourced files in <b>data/</b>. Profit uses Gujarat mandi prices (CEDA, <span id="pricePeriod">2022–25</span>) and costs adjusted to today (evidence grade C). Crops without enough data show <b>insufficient data</b>, never a guess.</div>
   </div>
 
   <div class="shell">
@@ -279,8 +279,8 @@ body:not(.dept) .d-only{display:none!important}
             </div>
             <div class="legend">
               <span><i style="background:var(--accent)"></i>Bubble at district HQ</span>
-              <span><i style="background:transparent;border:2px dashed var(--accent)"></i>Coastal (our assumption, verify)</span>
-              <span>Outline is schematic, not survey-accurate</span>
+              <span><i style="background:transparent;border:2px dashed var(--accent)"></i>Coastal district</span>
+              <span>Bubbles at district HQ (Wikipedia/Wikidata); outline is schematic</span>
             </div>
           </div>
           <div class="detail" id="detail"></div>
@@ -324,6 +324,8 @@ body:not(.dept) .d-only{display:none!important}
               <select id="f-water"><option value="any">Any / not sure</option><option value="canal">Canal</option><option value="well">Well (may be saline)</option><option value="rain">Rain only</option></select></div>
             <div class="field"><label for="f-season">Season</label>
               <select id="f-season"><option value="any">Any</option><option value="kharif">Kharif (monsoon)</option><option value="rabi">Rabi (winter)</option></select></div>
+            <div class="field"><label for="f-preset">Priority</label>
+              <select id="f-preset"></select></div>
             <div class="small muted">Results update as you change inputs. 5,000 simulated seasons per crop.</div>
           </form>
 
@@ -331,7 +333,7 @@ body:not(.dept) .d-only{display:none!important}
             <div class="glass list">
               <div class="panel-head" style="padding-top:12px">
                 <div><h2 id="recTitle">Ranked crops</h2><div class="small muted" id="recSub"></div></div>
-                <span class="sample">Sample data</span>
+                <span class="chip" id="recGrade"></span>
               </div>
               <div id="recList"></div>
             </div>
@@ -360,30 +362,24 @@ body:not(.dept) .d-only{display:none!important}
         </div>
         <div class="card glass">
           <h2>Crop evidence table</h2>
-          <div class="small muted" style="margin:4px 0 10px">Gujarat-specific findings from the data brief. Model parameters are not shown here because they are still samples.</div>
+          <div class="small muted" style="margin:4px 0 10px">Straight from <b>data/crop_master.csv</b>. Grade D rows are listed but never scored.</div>
           <div class="tblwrap"><table class="tbl" id="cropTbl"></table></div>
         </div>
         <div class="two">
           <div class="card glass">
             <h2>Known gaps</h2>
             <ul class="gaps">
-              <li>No field-level salinity data for Gujarat. District totals and a 1 km raster are the best available.</li>
-              <li>District table is from the 2017 manual and uses old boundaries.</li>
-              <li>No Gujarat yields under salinity for wheat, cumin, castor or bajra.</li>
-              <li>No prices found for halophyte products (Salicornia, Suaeda).</li>
-              <li>Journalistic figures (IndiaSpend, Tata Trusts, Business Standard) are grade C.</li>
-              <li>Coastal flag in the district table is our own classification.</li>
+              <li>Only 3 crops have enough sourced data to score (G Cot 23, CSC-057, KRL wheat). The others are listed with what is missing.</li>
+              <li>Costs are older surveys adjusted to today with CPI-AL (grade C), not current published costs.</li>
+              <li>Gypsum (sodic reclamation) data unavailable: the CSSRI manual's server was down.</li>
+              <li>Prices only for cotton and wheat so far; mandi list per district not yet filled.</li>
+              <li>No field-level salinity data for Gujarat; district totals use old 15-district boundaries (2017).</li>
+              <li>NASA rainfall is indicative: for Bharuch it differs from a published 1975–2011 average.</li>
             </ul>
           </div>
           <div class="card glass">
             <h2>Limitations</h2>
-            <ul class="gaps">
-              <li>Salinity varies within a field and across seasons, so we use ranges.</li>
-              <li>Tolerance data comes from trials at specific sites.</li>
-              <li>Prices are volatile. Ranges show source and date.</li>
-              <li>This supports decisions. It does not replace a soil test or extension advice.</li>
-              <li>Bubble map uses district HQs on a schematic outline.</li>
-            </ul>
+            <ul class="gaps" id="limits"></ul>
           </div>
         </div>
         <div class="card glass">
@@ -397,13 +393,13 @@ body:not(.dept) .d-only{display:none!important}
         <div class="card glass">
           <div class="panel-head">
             <div><h2>Predicted vs published trial yields</h2><div class="small muted">Does the model land inside what real trials measured?</div></div>
-            <span class="sample">Sample parameters</span>
+            <span class="chip">Real data</span>
           </div>
           <div class="chart" id="btChart"></div>
         </div>
         <div class="card glass">
           <div class="tblwrap"><table class="tbl" id="btTbl"></table></div>
-          <p class="small muted" style="margin:12px 0 0">These model parameters are placeholders and are not calibrated. A real back-test runs once the crop table is filled from sources. We will not tune the model to these trials without saying so.</p>
+          <p class="small muted" style="margin:12px 0 0">Trials from the same source a crop's numbers were set from are marked <b>not independent</b>: they show consistency, not proof. Only independent trials test the model.</p>
         </div>
       </section>
     </main>
@@ -425,351 +421,527 @@ body:not(.dept) .d-only{display:none!important}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.0/plotly.min.js"></script>
+<script>/* Cropwise browser engine: a light copy of the Python package `cropwise/` for instant slider updates.
+ * Reads the bundle written by scripts/export_json.py (crops.json, sensitive.json, meta.json).
+ * Must stay in step with Python: tests/test_parity.py checks both give the same results.
+ * Works in the browser (window.CropwiseEngine) and in Node (require).
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.CropwiseEngine = factory();
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  const SOILS = ["saline", "sodic", "unknown"];
+  const WATERS = [null, "well", "canal", "rain"];
+  const SEASONS = [null, "kharif", "rabi", "zaid"];
+  const NUTRIENTS = [  // [nutrition.csv column, result field, divisor] - see cropwise/nutrition.py
+    ["energy_kcal_100g", "kcal_ha", 1], ["protein_g_100g", "protein_kg_ha", 1000],
+    ["iron_mg_100g", "iron_g_ha", 1000], ["zinc_mg_100g", "zinc_g_ha", 1000],
+  ];
+  const NUTRITION_FIELDS = NUTRIENTS.map((n) => n[1]);
+  const UNITS_100G_PER_TONNE = 10000;
+
+  function validateSite(site) {
+    const s = Object.assign({ ph: null, esp_pct: null, water_source: null, season: null, approximate: false }, site);
+    if (!SOILS.includes(s.soil_type)) throw new Error(`soil_type must be one of ${SOILS.join(", ")} (got ${s.soil_type}).`);
+    if (!(s.ece_low_dsm >= 0 && s.ece_low_dsm <= s.ece_high_dsm)) throw new Error("Need 0 <= ece_low_dsm <= ece_high_dsm.");
+    if (s.ph !== null && !(s.ph >= 0 && s.ph <= 14)) throw new Error("pH must be 0-14.");
+    if (s.esp_pct !== null && !(s.esp_pct >= 0 && s.esp_pct <= 100)) throw new Error("ESP must be 0-100 %.");
+    if (!WATERS.includes(s.water_source)) throw new Error("water_source must be well, canal, rain or null.");
+    if (!SEASONS.includes(s.season)) throw new Error("season must be kharif, rabi, zaid or null.");
+    return s;
+  }
+
+  // Random numbers in [0, 1). Seeded so the page gives the same answer every time.
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function relativeYield(ece, threshold, slope) {
+    return Math.min(1, Math.max(0, 1 - Math.max(0, ece - threshold) * slope / 100));
+  }
+
+  // Same as cropwise.distributions.sample: table point i sits at probability (i + 0.5) / n.
+  function sampleTable(table, u) {
+    const n = table.length, x = u * n - 0.5;
+    if (x <= 0) return table[0];
+    if (x >= n - 1) return table[n - 1];
+    const i = Math.floor(x);
+    return table[i] + (table[i + 1] - table[i]) * (x - i);
+  }
+
+  // Same as numpy.percentile (linear method) on an ascending array.
+  function percentile(sorted, p) {
+    const h = (sorted.length - 1) * p / 100, lo = Math.floor(h), hi = Math.min(lo + 1, sorted.length - 1);
+    return sorted[lo] + (sorted[hi] - sorted[lo]) * (h - lo);
+  }
+
+  function simulate(crop, eceLow, eceHigh, meta, opts) {
+    const o = Object.assign({ n: meta.draws, seed: meta.seed, fixedU: {}, yieldFactor: 1 }, opts);
+    const rand = mulberry32(o.seed), t = crop.tables, idx = Object.fromEntries(meta.inputs.map((k, i) => [k, i]));
+    const fixed = meta.inputs.map((k) => (k in o.fixedU ? o.fixedU[k] : null));
+    const net = new Float64Array(o.n), harvest = new Float64Array(o.n);
+    let losses = 0;
+    for (let i = 0; i < o.n; i++) {
+      const u = fixed.map((f) => (f === null ? rand() : f));
+      const ece = eceLow + (eceHigh - eceLow) * u[idx.salinity];
+      harvest[i] = sampleTable(t.yield, u[idx.yield]) *
+        relativeYield(ece, crop.ece_threshold_dsm, crop.ece_slope_pct_per_dsm) * o.yieldFactor;
+      net[i] = harvest[i] * sampleTable(t.price, u[idx.price]) - sampleTable(t.cost, u[idx.cost]);
+      if (net[i] < 0) losses++;
+    }
+    const sorted = Float64Array.from(net).sort(), sortedHarvest = Float64Array.from(harvest).sort();
+    return {
+      p10_rs_ha: percentile(sorted, 10), p50_rs_ha: percentile(sorted, 50), p90_rs_ha: percentile(sorted, 90),
+      prob_loss: losses / o.n, yield_p50_t_ha: percentile(sortedHarvest, 50), draws: net,
+    };
+  }
+
+  // Same rules, order and wording as cropwise/gate.py.
+  function dropReason(site, crop, meta) {
+    const soil = crop.soil_type;
+    if ((site.soil_type === "sodic" && soil === "saline") || (site.soil_type === "saline" && soil === "sodic"))
+      return ["wrong_soil_type", `Evidence is for ${soil} soil only; this site is ${site.soil_type}.`];
+    const missing = meta.scoring_fields.filter((f) => crop[f] === null);
+    if (crop.evidence_grade === "D" || missing.length)
+      return ["insufficient_data", `Insufficient data (${crop.evidence_grade === "D" ? "grade D" : "missing " + missing.join(", ")}).`];
+    if (crop.ece_max_dsm !== null && site.ece_low_dsm > crop.ece_max_dsm)
+      return ["above_tolerance", `Salinity ${site.ece_low_dsm} dS/m is above this crop's limit of ${crop.ece_max_dsm} dS/m.`];
+    if (site.ph !== null && crop.ph_max !== null && site.ph > crop.ph_max)
+      return ["above_tolerance", `pH ${site.ph} is above this crop's limit of ${crop.ph_max}.`];
+    if (site.esp_pct !== null && crop.esp_max !== null && site.esp_pct > crop.esp_max)
+      return ["above_tolerance", `ESP ${site.esp_pct}% is above this crop's limit of ${crop.esp_max}%.`];
+    const s = crop.seasons;
+    if (site.season && s.length && !s.includes(site.season) && !s.includes("perennial"))
+      return ["season", `Grown in ${s.join(", ")}, not ${site.season}.`];
+    if (site.water_source === "rain" && crop.water_need === "high")
+      return ["water", "Needs more water than rain alone gives."];
+    return null;
+  }
+
+  function caveats(site, crop) {
+    const c = [];
+    if (crop.ece_max_dsm !== null && site.ece_high_dsm > crop.ece_max_dsm)
+      c.push(`Part of your salinity range is above this crop's limit (${crop.ece_max_dsm} dS/m).`);
+    if (site.soil_type === "unknown") c.push(`Soil type not known: tolerance values are for ${crop.soil_type} soil.`);
+    if (site.water_source === "well") c.push("Saline well water can add salt every season.");
+    if (site.approximate) c.push("Salinity was estimated from field signs, not a soil test.");
+    return c;
+  }
+
+  function gate(site, crops, meta) {
+    const kept = [], dropped = [];
+    for (const crop of crops) {
+      const r = dropReason(site, crop, meta);
+      if (r) dropped.push({ crop_id: crop.crop_id, reason: r[0], detail: r[1] });
+      else kept.push([crop, caveats(site, crop)]);
+    }
+    return { kept, dropped };
+  }
+
+  function perHectare(crop, yieldT) {
+    if (crop.is_food !== "yes") return { non_food: true };
+    const out = { non_food: false };
+    const portions = crop.edible_fraction === null ? null : yieldT * UNITS_100G_PER_TONNE * crop.edible_fraction;
+    for (const [col, field, div] of NUTRIENTS) out[field] = portions === null || crop[col] === null ? null : crop[col] * portions / div;
+    return out;
+  }
+
+  // Same as cropwise/ranking.py.
+  function scale(values, higherIsBetter = true) {
+    const known = values.filter((v) => v !== null && v !== undefined);
+    if (!known.length) return values.map(() => 0);
+    const lo = Math.min(...known), hi = Math.max(...known);
+    if (lo === hi) return values.map((v) => (v === null || v === undefined ? 0 : 1));
+    return values.map((v) => (v === null || v === undefined ? 0 : (higherIsBetter ? v - lo : hi - v) / (hi - lo)));
+  }
+
+  function rank(results, weights, meta) {
+    if (!results.length) return [];
+    const keys = Object.keys(weights).sort(), criteria = [...meta.criteria].sort();
+    if (keys.join() !== criteria.join()) throw new Error(`Weights must have exactly ${meta.criteria.join(", ")}.`);
+    const total = Object.values(weights).reduce((a, b) => a + b, 0);
+    if (Object.values(weights).some((w) => w < 0) || total <= 0) throw new Error("Weights must be >= 0 and not all zero.");
+    const nutrCols = NUTRITION_FIELDS.map((f) => scale(results.map((r) => (r.nutrition.non_food ? null : r.nutrition[f]))));
+    const scaled = {
+      profit: scale(results.map((r) => r.sim.p50_rs_ha)),
+      risk: scale(results.map((r) => r.sim.prob_loss), false),
+      nutrition: results.map((_, i) => nutrCols.reduce((a, col) => a + col[i], 0) / nutrCols.length),
+      evidence: results.map((r) => meta.grade_score[r.evidence_grade]),
+    };
+    return results.map((r, i) => {
+      const parts = Object.fromEntries(meta.criteria.map((k) => [k, 100 * (weights[k] / total) * scaled[k][i]]));
+      return Object.assign({}, r, { score: Object.values(parts).reduce((a, b) => a + b, 0), score_parts: parts });
+    }).sort((a, b) => b.score - a.score || b.sim.p50_rs_ha - a.sim.p50_rs_ha || (a.crop_id < b.crop_id ? -1 : 1));
+  }
+
+  function sensitive(site, faoRows, meta) {
+    if (site.soil_type === "sodic") return [];
+    return faoRows.filter((r) => r.ece_threshold_dsm !== null && r.ece_slope_pct_per_dsm !== null)
+      .map((r) => ({
+        crop: r.crop, threshold_dsm: r.ece_threshold_dsm, slope_pct_per_dsm: r.ece_slope_pct_per_dsm, source_id: r.source_id,
+        rel_yield_low: relativeYield(site.ece_high_dsm, r.ece_threshold_dsm, r.ece_slope_pct_per_dsm),
+        rel_yield_high: relativeYield(site.ece_low_dsm, r.ece_threshold_dsm, r.ece_slope_pct_per_dsm),
+      }))
+      .filter((w) => w.rel_yield_low < meta.warn_below)
+      .sort((a, b) => a.rel_yield_low - b.rel_yield_low || (a.crop < b.crop ? -1 : 1));
+  }
+
+  // One-at-a-time swings for the tornado chart (cropwise/sensitivity.py).
+  function tornado(crop, site, meta, opts) {
+    const s = validateSite(site);
+    return meta.inputs.map((name) => {
+      const lo = simulate(crop, s.ece_low_dsm, s.ece_high_dsm, meta, Object.assign({}, opts, { fixedU: { [name]: 0.1 } }));
+      const hi = simulate(crop, s.ece_low_dsm, s.ece_high_dsm, meta, Object.assign({}, opts, { fixedU: { [name]: 0.9 } }));
+      return { input: name, p50_at_low: lo.p50_rs_ha, p50_at_high: hi.p50_rs_ha, loss_at_low: lo.prob_loss,
+        loss_at_high: hi.prob_loss, size: Math.abs(hi.p50_rs_ha - lo.p50_rs_ha) };
+    }).sort((a, b) => b.size - a.size || (a.input < b.input ? -1 : 1));
+  }
+
+  // data = { crops, sensitive, meta } from the JSON bundle.
+  function recommend(site, data, weights, opts) {
+    const s = validateSite(site), meta = data.meta;
+    const { kept, dropped } = gate(s, data.crops, meta);
+    const results = kept.map(([crop, cav]) => {
+      const sim = simulate(crop, s.ece_low_dsm, s.ece_high_dsm, meta, opts);
+      return {
+        crop_id: crop.crop_id, crop: crop.crop, variety: crop.variety, commodity: crop.commodity,
+        evidence_grade: crop.evidence_grade, sim,
+        rel_yield_low: relativeYield(s.ece_high_dsm, crop.ece_threshold_dsm, crop.ece_slope_pct_per_dsm),
+        rel_yield_high: relativeYield(s.ece_low_dsm, crop.ece_threshold_dsm, crop.ece_slope_pct_per_dsm),
+        nutrition: perHectare(crop, sim.yield_p50_t_ha), caveats: cav,
+        source_ids: [...new Set(meta.source_fields.map((f) => crop[f]).filter(Boolean))],
+      };
+    });
+    return { site: s, ranked: rank(results, weights || meta.presets.balanced, meta), dropped,
+      warnings: sensitive(s, data.sensitive, meta), limitations: meta.limitations };
+  }
+
+  return { mulberry32, relativeYield, sampleTable, percentile, simulate, gate, perHectare, rank, sensitive, tornado, recommend, validateSite };
+});
+</script>
+<script>window.CROPWISE_DATA = {"crops":[{"crop_id":"gcot23_saline","commodity":"cotton","crop":"Desi cotton","variety":"G Cot 23","scientific_name":"Gossypium herbaceum","soil_type":"saline","ece_threshold_dsm":9.4,"ece_slope_pct_per_dsm":5.2,"ece_max_dsm":null,"ph_max":null,"esp_max":null,"water_need":"medium","season":"kharif","duration_days":null,"region_validated":"Gujarat: Dhandhuka and Bhal/Bara","yield_low_t_ha":1.7,"yield_high_t_ha":1.9,"is_food":"no","evidence_grade":"B","source_id":"icar_gcot23","source_page":"On-farm trials; Dhandhuka trials","accessed":"2026-11-28","verified":"yes","notes":"ICAR (CSSRI-RRS Bharuch): 1.8-1.9 t/ha on saline soils in Bhal, Bara and Saurashtra (2011-13) and 1.7-1.82 t/ha at ECe 9.4-10.2 dS/m (Dhandhuka); profitable up to 8-10 dS/m. Threshold 9.4 = lowest ECe of the Dhandhuka trials (our calibration choice); slope 5.2 = FAO general cotton (fao_id29), not G Cot 23-specific. Dhandhuka back-test is NOT independent.","price_p10_rs_t":66893.0,"price_p50_rs_t":69889.0,"price_p90_rs_t":78239.0,"period_end":"2025-10-01","price_source_id":"ceda_agmarknet","cost_low_rs_ha":36577.0,"cost_high_rs_ha":57991.0,"cost_source_id":"icar_gcot23","food_part":null,"edible_fraction":null,"energy_kcal_100g":null,"protein_g_100g":null,"iron_mg_100g":null,"zinc_mg_100g":null,"nutrition_source_id":null,"seasons":["kharif"],"tables":{"yield":[1.7165,1.7243,1.7292,1.733,1.7363,1.7391,1.7416,1.744,1.7461,1.7482,1.7501,1.7519,1.7537,1.7553,1.757,1.7585,1.76,1.7615,1.763,1.7644,1.7657,1.7671,1.7684,1.7697,1.7709,1.7722,1.7734,1.7746,1.7758,1.777,1.7782,1.7794,1.7805,1.7816,1.7828,1.7839,1.785,1.7861,1.7872,1.7883,1.7894,1.7904,1.7915,1.7926,1.7936,1.7947,1.7958,1.7968,1.7979,1.7989,1.8,1.8011,1.8021,1.8032,1.8042,1.8053,1.8064,1.8074,1.8085,1.8096,1.8106,1.8117,1.8128,1.8139,1.815,1.8161,1.8172,1.8184,1.8195,1.8206,1.8218,1.823,1.8242,1.8254,1.8266,1.8278,1.8291,1.8303,1.8316,1.8329,1.8343,1.8356,1.837,1.8385,1.84,1.8415,1.843,1.8447,1.8463,1.8481,1.8499,1.8518,1.8539,1.856,1.8584,1.8609,1.8637,1.867,1.8708,1.8757,1.8835],"price":[61791.7127,63341.4656,64159.0582,64741.3431,65203.2178,65591.0124,65928.3039,66228.8168,66501.2824,66751.6189,66984.0337,67201.6314,67406.7726,67601.2969,67786.6678,67964.0704,68134.4788,68298.7046,68457.4317,68611.2426,68760.6382,68906.0527,69047.8655,69186.4106,69321.9836,69454.8482,69585.2409,69713.3747,69839.4427,69963.6207,70086.0696,70206.9373,70326.3605,70444.4656,70561.3708,70677.1865,70792.0163,70905.958,71019.1045,71131.5439,71243.3604,71354.6349,71465.4453,71575.8671,71685.9734,71795.8357,71905.5243,72015.108,72124.6552,72234.2336,72343.9108,72453.7545,72563.8329,72674.2148,72784.97,72896.1697,73007.8868,73120.196,73233.1745,73346.9022,73461.4622,73576.9413,73693.4303,73811.0248,73929.8258,74049.9401,74171.4817,74294.5721,74419.3414,74545.9299,74674.4889,74805.1827,74938.19,75073.7064,75211.9467,75353.1476,75497.5717,75645.5117,75797.2949,75953.2903,76113.9158,76279.6479,76451.0339,76628.7071,76813.4066,77006.0033,77207.5335,77419.2459,77642.6645,77879.6782,78132.6704,78404.7115,78699.8572,79023.6287,79383.8324,79792.0513,80266.6126,80839.2471,81572.9154,82625.8341,84698.1124],"cost":[36683.0099,36895.0297,37107.0495,37319.0693,37531.0891,37743.1089,37955.1287,38167.1485,38379.1683,38591.1881,38803.2079,39015.2277,39227.2475,39439.2673,39651.2871,39863.3069,40075.3267,40287.3465,40499.3663,40711.3861,40923.4059,41135.4257,41347.4455,41559.4653,41771.4851,41983.505,42195.5248,42407.5446,42619.5644,42831.5842,43043.604,43255.6238,43467.6436,43679.6634,43891.6832,44103.703,44315.7228,44527.7426,44739.7624,44951.7822,45163.802,45375.8218,45587.8416,45799.8614,46011.8812,46223.901,46435.9208,46647.9406,46859.9604,47071.9802,47284.0,47496.0198,47708.0396,47920.0594,48132.0792,48344.099,48556.1188,48768.1386,48980.1584,49192.1782,49404.198,49616.2178,49828.2376,50040.2574,50252.2772,50464.297,50676.3168,50888.3366,51100.3564,51312.3762,51524.396,51736.4158,51948.4356,52160.4554,52372.4752,52584.495,52796.5149,53008.5347,53220.5545,53432.5743,53644.5941,53856.6139,54068.6337,54280.6535,54492.6733,54704.6931,54916.7129,55128.7327,55340.7525,55552.7723,55764.7921,55976.8119,56188.8317,56400.8515,56612.8713,56824.8911,57036.9109,57248.9307,57460.9505,57672.9703,57884.9901]}},{"crop_id":"csc057_saline","commodity":"cotton","crop":"Desi cotton","variety":"CSC-057","scientific_name":"Gossypium herbaceum","soil_type":"saline","ece_threshold_dsm":9.0,"ece_slope_pct_per_dsm":5.2,"ece_max_dsm":9.0,"ph_max":null,"esp_max":null,"water_need":"medium","season":"kharif","duration_days":null,"region_validated":"Gujarat salt-affected Vertisols","yield_low_t_ha":1.46,"yield_high_t_ha":1.46,"is_food":"no","evidence_grade":"B","source_id":"psa_csc057","source_page":"PSA listing overview","accessed":"2026-11-28","verified":"yes","notes":"PSA listing: salt tolerant, 'thrives in soils with ECe up to 9.0 dS/m'; seed cotton 14.6 q/ha (=1.46 t/ha), 8.1% above check. Threshold 9.0 from that statement; slope 5.2 = FAO general cotton (fao_id29). Single yield figure: no range in source.","price_p10_rs_t":66893.0,"price_p50_rs_t":69889.0,"price_p90_rs_t":78239.0,"period_end":"2025-10-01","price_source_id":"ceda_agmarknet","cost_low_rs_ha":36577.0,"cost_high_rs_ha":57991.0,"cost_source_id":"icar_gcot23","food_part":null,"edible_fraction":null,"energy_kcal_100g":null,"protein_g_100g":null,"iron_mg_100g":null,"zinc_mg_100g":null,"nutrition_source_id":null,"seasons":["kharif"],"tables":{"yield":[1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46,1.46],"price":[61791.7127,63341.4656,64159.0582,64741.3431,65203.2178,65591.0124,65928.3039,66228.8168,66501.2824,66751.6189,66984.0337,67201.6314,67406.7726,67601.2969,67786.6678,67964.0704,68134.4788,68298.7046,68457.4317,68611.2426,68760.6382,68906.0527,69047.8655,69186.4106,69321.9836,69454.8482,69585.2409,69713.3747,69839.4427,69963.6207,70086.0696,70206.9373,70326.3605,70444.4656,70561.3708,70677.1865,70792.0163,70905.958,71019.1045,71131.5439,71243.3604,71354.6349,71465.4453,71575.8671,71685.9734,71795.8357,71905.5243,72015.108,72124.6552,72234.2336,72343.9108,72453.7545,72563.8329,72674.2148,72784.97,72896.1697,73007.8868,73120.196,73233.1745,73346.9022,73461.4622,73576.9413,73693.4303,73811.0248,73929.8258,74049.9401,74171.4817,74294.5721,74419.3414,74545.9299,74674.4889,74805.1827,74938.19,75073.7064,75211.9467,75353.1476,75497.5717,75645.5117,75797.2949,75953.2903,76113.9158,76279.6479,76451.0339,76628.7071,76813.4066,77006.0033,77207.5335,77419.2459,77642.6645,77879.6782,78132.6704,78404.7115,78699.8572,79023.6287,79383.8324,79792.0513,80266.6126,80839.2471,81572.9154,82625.8341,84698.1124],"cost":[36683.0099,36895.0297,37107.0495,37319.0693,37531.0891,37743.1089,37955.1287,38167.1485,38379.1683,38591.1881,38803.2079,39015.2277,39227.2475,39439.2673,39651.2871,39863.3069,40075.3267,40287.3465,40499.3663,40711.3861,40923.4059,41135.4257,41347.4455,41559.4653,41771.4851,41983.505,42195.5248,42407.5446,42619.5644,42831.5842,43043.604,43255.6238,43467.6436,43679.6634,43891.6832,44103.703,44315.7228,44527.7426,44739.7624,44951.7822,45163.802,45375.8218,45587.8416,45799.8614,46011.8812,46223.901,46435.9208,46647.9406,46859.9604,47071.9802,47284.0,47496.0198,47708.0396,47920.0594,48132.0792,48344.099,48556.1188,48768.1386,48980.1584,49192.1782,49404.198,49616.2178,49828.2376,50040.2574,50252.2772,50464.297,50676.3168,50888.3366,51100.3564,51312.3762,51524.396,51736.4158,51948.4356,52160.4554,52372.4752,52584.495,52796.5149,53008.5347,53220.5545,53432.5743,53644.5941,53856.6139,54068.6337,54280.6535,54492.6733,54704.6931,54916.7129,55128.7327,55340.7525,55552.7723,55764.7921,55976.8119,56188.8317,56400.8515,56612.8713,56824.8911,57036.9109,57248.9307,57460.9505,57672.9703,57884.9901]}},{"crop_id":"wheat_krl","commodity":"wheat","crop":"Wheat","variety":"KRL series","scientific_name":"Triticum aestivum","soil_type":"both","ece_threshold_dsm":6.0,"ece_slope_pct_per_dsm":7.1,"ece_max_dsm":null,"ph_max":null,"esp_max":null,"water_need":"medium","season":"rabi","duration_days":null,"region_validated":"Gujarat: candidate only","yield_low_t_ha":3.6,"yield_high_t_ha":3.95,"is_food":"yes","evidence_grade":"B","source_id":"ijsc_gujarat_trial_2016","source_page":"Table A1.1","accessed":"2026-11-28","verified":"UNVERIFIED","notes":"Yields 3.60-3.95 t/ha for KRL 210 / KRL 19 at soil EC 5.9-7.2 dS/m in coastal Gujarat field trials (ijsc_gujarat_trial_2016, added by teammate; re-check page). Threshold/slope = FAO general wheat (fao_id29). Back-test on the same trial is NOT independent.","price_p10_rs_t":23533.0,"price_p50_rs_t":25712.0,"price_p90_rs_t":28305.0,"period_end":"2025-10-01","price_source_id":"ceda_agmarknet","cost_low_rs_ha":55056.0,"cost_high_rs_ha":58192.0,"cost_source_id":"spu_aerc_2017","food_part":"grain","edible_fraction":1.0,"energy_kcal_100g":322.3,"protein_g_100g":10.59,"iron_mg_100g":3.97,"zinc_mg_100g":2.85,"nutrition_source_id":"ifct_2017","seasons":["rabi"],"tables":{"yield":[3.6289,3.6426,3.6511,3.6578,3.6635,3.6684,3.6728,3.6769,3.6807,3.6843,3.6876,3.6908,3.6939,3.6968,3.6997,3.7024,3.7051,3.7077,3.7102,3.7126,3.715,3.7174,3.7197,3.7219,3.7242,3.7263,3.7285,3.7306,3.7327,3.7348,3.7368,3.7389,3.7409,3.7429,3.7448,3.7468,3.7487,3.7507,3.7526,3.7545,3.7564,3.7583,3.7601,3.762,3.7639,3.7657,3.7676,3.7695,3.7713,3.7732,3.775,3.7768,3.7787,3.7805,3.7824,3.7843,3.7861,3.788,3.7899,3.7917,3.7936,3.7955,3.7974,3.7993,3.8013,3.8032,3.8052,3.8071,3.8091,3.8111,3.8132,3.8152,3.8173,3.8194,3.8215,3.8237,3.8258,3.8281,3.8303,3.8326,3.835,3.8374,3.8398,3.8423,3.8449,3.8476,3.8503,3.8532,3.8561,3.8592,3.8624,3.8657,3.8693,3.8731,3.8772,3.8816,3.8865,3.8922,3.8989,3.9074,3.9211],"price":[21432.7869,22067.6673,22403.73,22643.5389,22834.0321,22994.1582,23133.5683,23257.8843,23370.6848,23474.3966,23570.7458,23661.0065,23746.148,23826.9258,23903.9412,23977.6812,24048.5464,24116.8704,24182.9346,24246.9788,24309.209,24369.8041,24428.9203,24486.6952,24543.2508,24598.6957,24653.1274,24706.6339,24759.2949,24811.1831,24862.3648,24912.9012,24962.8489,25012.2602,25061.1841,25109.6663,25157.7498,25205.4752,25252.8811,25300.004,25346.8791,25393.54,25440.0192,25486.3481,25532.5574,25578.677,25624.7362,25670.7639,25716.7887,25762.8391,25808.9435,25855.1304,25901.4286,25947.867,25994.475,26041.2829,26088.3214,26135.6222,26183.2179,26231.1425,26279.4312,26328.121,26377.2503,26426.86,26476.993,26527.6948,26579.014,26631.0025,26683.7158,26737.2138,26791.5611,26846.828,26903.091,26960.4336,27018.9479,27078.7351,27139.9079,27202.5914,27266.9261,27333.0702,27401.2028,27471.5284,27544.2818,27619.7348,27698.2049,27780.0659,27865.7632,27955.8333,28050.9312,28151.8694,28259.6729,28375.6629,28501.5852,28639.8176,28793.7233,28968.2953,29171.4386,29416.849,29731.7262,30184.5028,31078.6259],"cost":[55071.5248,55102.5743,55133.6238,55164.6733,55195.7228,55226.7723,55257.8218,55288.8713,55319.9208,55350.9703,55382.0198,55413.0693,55444.1188,55475.1683,55506.2178,55537.2673,55568.3168,55599.3663,55630.4158,55661.4653,55692.5149,55723.5644,55754.6139,55785.6634,55816.7129,55847.7624,55878.8119,55909.8614,55940.9109,55971.9604,56003.0099,56034.0594,56065.1089,56096.1584,56127.2079,56158.2574,56189.3069,56220.3564,56251.4059,56282.4554,56313.505,56344.5545,56375.604,56406.6535,56437.703,56468.7525,56499.802,56530.8515,56561.901,56592.9505,56624.0,56655.0495,56686.099,56717.1485,56748.198,56779.2475,56810.297,56841.3465,56872.396,56903.4455,56934.495,56965.5446,56996.5941,57027.6436,57058.6931,57089.7426,57120.7921,57151.8416,57182.8911,57213.9406,57244.9901,57276.0396,57307.0891,57338.1386,57369.1881,57400.2376,57431.2871,57462.3366,57493.3861,57524.4356,57555.4851,57586.5347,57617.5842,57648.6337,57679.6832,57710.7327,57741.7822,57772.8317,57803.8812,57834.9307,57865.9802,57897.0297,57928.0792,57959.1287,57990.1782,58021.2277,58052.2772,58083.3267,58114.3762,58145.4257,58176.4752]}},{"crop_id":"csc025_saline","commodity":"cotton","crop":"Desi cotton","variety":"CSC-025","scientific_name":"Gossypium herbaceum","soil_type":"saline","ece_threshold_dsm":9.0,"ece_slope_pct_per_dsm":null,"ece_max_dsm":9.0,"ph_max":null,"esp_max":null,"water_need":"medium","season":"kharif","duration_days":null,"region_validated":"Gujarat salt-affected Vertisols","yield_low_t_ha":null,"yield_high_t_ha":null,"is_food":"no","evidence_grade":"D","source_id":"psa_csc025","source_page":"PSA listing overview","accessed":"2026-11-28","verified":"yes","notes":"PSA listing: salt tolerant to ECe 9.0 dS/m; yield only given as '21% more than check' with no absolute value, so grade D.","price_p10_rs_t":66893.0,"price_p50_rs_t":69889.0,"price_p90_rs_t":78239.0,"period_end":"2025-10-01","price_source_id":"ceda_agmarknet","cost_low_rs_ha":36577.0,"cost_high_rs_ha":57991.0,"cost_source_id":"icar_gcot23","food_part":null,"edible_fraction":null,"energy_kcal_100g":null,"protein_g_100g":null,"iron_mg_100g":null,"zinc_mg_100g":null,"nutrition_source_id":null,"seasons":["kharif"],"tables":null},{"crop_id":"dill_saline","commodity":"dill_seed","crop":"Dill","variety":"Local","scientific_name":"Anethum graveolens","soil_type":"saline","ece_threshold_dsm":null,"ece_slope_pct_per_dsm":null,"ece_max_dsm":null,"ph_max":null,"esp_max":null,"water_need":"low","season":"rabi","duration_days":null,"region_validated":"Gujarat saline irrigation","yield_low_t_ha":0.26,"yield_high_t_ha":0.26,"is_food":"yes","evidence_grade":"D","source_id":"cssri_manual_2017","source_page":"CSSRI manual crop section","accessed":"2026-11-28","verified":"UNVERIFIED","notes":"2.6 q/ha seed reported in project data brief; threshold/slope absent and PDF source could not be directly opened","price_p10_rs_t":null,"price_p50_rs_t":null,"price_p90_rs_t":null,"period_end":null,"price_source_id":null,"cost_low_rs_ha":null,"cost_high_rs_ha":null,"cost_source_id":null,"food_part":"seed","edible_fraction":null,"energy_kcal_100g":null,"protein_g_100g":null,"iron_mg_100g":null,"zinc_mg_100g":null,"nutrition_source_id":"ifct_2017","seasons":["rabi"],"tables":null},{"crop_id":"dichanthium_saline","commodity":"forage_grass","crop":"Dichanthium","variety":"Dichanthium annulatum","scientific_name":"Dichanthium annulatum","soil_type":"saline","ece_threshold_dsm":null,"ece_slope_pct_per_dsm":null,"ece_max_dsm":16.0,"ph_max":null,"esp_max":null,"water_need":"low","season":"","duration_days":null,"region_validated":"Gujarat moderately saline soils","yield_low_t_ha":1.9,"yield_high_t_ha":1.9,"is_food":"no","evidence_grade":"D","source_id":"cssri_manual_2017","source_page":"CSSRI manual crop section","accessed":"2026-11-28","verified":"UNVERIFIED","notes":"Yield 1.9 t/ha reported in project data brief; threshold/slope absent | Season not stated in source (was 'any'). | CSSRI RRS Bharuch technology: forage grasses for moderately saline black soils, ECe 8-16 dS/m (cssri.res.in/rrs-bharuch); no slope, so still grade D.","price_p10_rs_t":null,"price_p50_rs_t":null,"price_p90_rs_t":null,"period_end":null,"price_source_id":null,"cost_low_rs_ha":null,"cost_high_rs_ha":null,"cost_source_id":null,"food_part":null,"edible_fraction":null,"energy_kcal_100g":null,"protein_g_100g":null,"iron_mg_100g":null,"zinc_mg_100g":null,"nutrition_source_id":null,"seasons":[],"tables":null},{"crop_id":"leptochloa_saline","commodity":"forage_grass","crop":"Kallar grass","variety":"Leptochloa fusca","scientific_name":"Leptochloa fusca","soil_type":"saline","ece_threshold_dsm":null,"ece_slope_pct_per_dsm":null,"ece_max_dsm":16.0,"ph_max":null,"esp_max":null,"water_need":"low","season":"","duration_days":null,"region_validated":"Gujarat moderately saline soils","yield_low_t_ha":3.2,"yield_high_t_ha":3.2,"is_food":"no","evidence_grade":"D","source_id":"cssri_manual_2017","source_page":"CSSRI manual crop section","accessed":"2026-11-28","verified":"UNVERIFIED","notes":"Yield 3.2 t/ha reported in project data brief; threshold/slope absent | Season not stated in source (was 'any'). | CSSRI RRS Bharuch technology: forage grasses for moderately saline black soils, ECe 8-16 dS/m (cssri.res.in/rrs-bharuch); no slope, so still grade D.","price_p10_rs_t":null,"price_p50_rs_t":null,"price_p90_rs_t":null,"period_end":null,"price_source_id":null,"cost_low_rs_ha":null,"cost_high_rs_ha":null,"cost_source_id":null,"food_part":null,"edible_fraction":null,"energy_kcal_100g":null,"protein_g_100g":null,"iron_mg_100g":null,"zinc_mg_100g":null,"nutrition_source_id":null,"seasons":[],"tables":null},{"crop_id":"salvadora_saline","commodity":"salvadora","crop":"Salvadora","variety":"Salvadora persica","scientific_name":"Salvadora persica","soil_type":"saline","ece_threshold_dsm":null,"ece_slope_pct_per_dsm":null,"ece_max_dsm":null,"ph_max":null,"esp_max":null,"water_need":"low","season":"","duration_days":null,"region_validated":"Gujarat saline black soil","yield_low_t_ha":null,"yield_high_t_ha":null,"is_food":"no","evidence_grade":"D","source_id":"cssri_manual_2017","source_page":"CSSRI manual crop section","accessed":"2026-11-28","verified":"UNVERIFIED","notes":"No threshold/slope or standardized yield found; project data brief reports growth up to 55 dS/m but not a commercial yield response | Season not stated in source (was 'any').","price_p10_rs_t":null,"price_p50_rs_t":null,"price_p90_rs_t":null,"period_end":null,"price_source_id":null,"cost_low_rs_ha":null,"cost_high_rs_ha":null,"cost_source_id":null,"food_part":null,"edible_fraction":null,"energy_kcal_100g":null,"protein_g_100g":null,"iron_mg_100g":null,"zinc_mg_100g":null,"nutrition_source_id":null,"seasons":[],"tables":null},{"crop_id":"mustard_cs","commodity":"mustard","crop":"Mustard","variety":"CS 52-58","scientific_name":"Brassica juncea","soil_type":"both","ece_threshold_dsm":null,"ece_slope_pct_per_dsm":null,"ece_max_dsm":null,"ph_max":null,"esp_max":null,"water_need":"medium","season":"rabi","duration_days":null,"region_validated":"Gujarat candidate only","yield_low_t_ha":null,"yield_high_t_ha":null,"is_food":"yes","evidence_grade":"D","source_id":"cssri_manual_2017","source_page":"CSSRI manual Table 7","accessed":"2026-11-28","verified":"UNVERIFIED","notes":"No Gujarat-specific yield or threshold/slope verified; the variety series is listed only as a candidate","price_p10_rs_t":null,"price_p50_rs_t":null,"price_p90_rs_t":null,"period_end":null,"price_source_id":null,"cost_low_rs_ha":43708.0,"cost_high_rs_ha":46198.0,"cost_source_id":"spu_aerc_2017","food_part":"seed","edible_fraction":null,"energy_kcal_100g":510.0,"protein_g_100g":19.51,"iron_mg_100g":13.49,"zinc_mg_100g":4.03,"nutrition_source_id":"ifct_2017","seasons":["rabi"],"tables":null},{"crop_id":"cumin_saline","commodity":"cumin","crop":"Cumin","variety":"Local","scientific_name":"Cuminum cyminum","soil_type":"saline","ece_threshold_dsm":null,"ece_slope_pct_per_dsm":null,"ece_max_dsm":null,"ph_max":null,"esp_max":null,"water_need":"low","season":"rabi","duration_days":null,"region_validated":"Gujarat Bhal/Middle Gujarat candidate","yield_low_t_ha":null,"yield_high_t_ha":null,"is_food":"yes","evidence_grade":"D","source_id":"cssri_manual_2017","source_page":"CSSRI manual zone table","accessed":"2026-11-28","verified":"UNVERIFIED","notes":"Listed for Gujarat salt-affected zones in the project brief; no yield or salinity limit found","price_p10_rs_t":null,"price_p50_rs_t":null,"price_p90_rs_t":null,"period_end":null,"price_source_id":null,"cost_low_rs_ha":null,"cost_high_rs_ha":null,"cost_source_id":null,"food_part":"seed","edible_fraction":null,"energy_kcal_100g":304.8,"protein_g_100g":13.91,"iron_mg_100g":20.58,"zinc_mg_100g":4.29,"nutrition_source_id":"ifct_2017","seasons":["rabi"],"tables":null},{"crop_id":"castor_saline","commodity":"castor","crop":"Castor","variety":"Local","scientific_name":"Ricinus communis","soil_type":"saline","ece_threshold_dsm":null,"ece_slope_pct_per_dsm":null,"ece_max_dsm":null,"ph_max":null,"esp_max":null,"water_need":"low","season":"","duration_days":null,"region_validated":"Gujarat candidate","yield_low_t_ha":null,"yield_high_t_ha":null,"is_food":"no","evidence_grade":"D","source_id":"cssri_manual_2017","source_page":"CSSRI manual zone table","accessed":"2026-11-28","verified":"UNVERIFIED","notes":"Listed for Gujarat salt-affected zones; no yield or salinity limit found | Season not stated in source (was 'any').","price_p10_rs_t":null,"price_p50_rs_t":null,"price_p90_rs_t":null,"period_end":null,"price_source_id":null,"cost_low_rs_ha":59596.0,"cost_high_rs_ha":62990.0,"cost_source_id":"spu_aerc_2017","food_part":null,"edible_fraction":null,"energy_kcal_100g":null,"protein_g_100g":null,"iron_mg_100g":null,"zinc_mg_100g":null,"nutrition_source_id":null,"seasons":[],"tables":null},{"crop_id":"bajra_saline","commodity":"bajra","crop":"Pearl millet","variety":"Bajra","scientific_name":"Pennisetum glaucum","soil_type":"saline","ece_threshold_dsm":null,"ece_slope_pct_per_dsm":null,"ece_max_dsm":null,"ph_max":null,"esp_max":null,"water_need":"low","season":"kharif","duration_days":null,"region_validated":"Gujarat candidate","yield_low_t_ha":null,"yield_high_t_ha":null,"is_food":"yes","evidence_grade":"D","source_id":"cssri_manual_2017","source_page":"CSSRI manual zone table","accessed":"2026-11-28","verified":"UNVERIFIED","notes":"Listed for Gujarat salt-affected zones; no yield or salinity limit found","price_p10_rs_t":null,"price_p50_rs_t":null,"price_p90_rs_t":null,"period_end":null,"price_source_id":null,"cost_low_rs_ha":null,"cost_high_rs_ha":null,"cost_source_id":null,"food_part":"grain","edible_fraction":1.0,"energy_kcal_100g":348.3,"protein_g_100g":10.96,"iron_mg_100g":6.42,"zinc_mg_100g":2.76,"nutrition_source_id":"ifct_2017","seasons":["kharif"],"tables":null},{"crop_id":"salicornia_saline","commodity":"halophyte","crop":"Salicornia","variety":"Salicornia brachiata","scientific_name":"Salicornia brachiata","soil_type":"saline","ece_threshold_dsm":null,"ece_slope_pct_per_dsm":null,"ece_max_dsm":null,"ph_max":null,"esp_max":null,"water_need":"low","season":"","duration_days":null,"region_validated":"Gujarat coast","yield_low_t_ha":null,"yield_high_t_ha":null,"is_food":"yes","evidence_grade":"D","source_id":"pmc_kachchh_halophytes","source_page":"Halophytes of Kachchh literature review","accessed":"2026-11-28","verified":"UNVERIFIED","notes":"Coastal occurrence is reported; no Gujarat commercial yield, threshold/slope or market price found | Season not stated in source (was 'any').","price_p10_rs_t":null,"price_p50_rs_t":null,"price_p90_rs_t":null,"period_end":null,"price_source_id":null,"cost_low_rs_ha":null,"cost_high_rs_ha":null,"cost_source_id":null,"food_part":null,"edible_fraction":null,"energy_kcal_100g":null,"protein_g_100g":null,"iron_mg_100g":null,"zinc_mg_100g":null,"nutrition_source_id":null,"seasons":[],"tables":null},{"crop_id":"suaeda_saline","commodity":"halophyte","crop":"Suaeda","variety":"Suaeda species","scientific_name":"Suaeda sp.","soil_type":"saline","ece_threshold_dsm":null,"ece_slope_pct_per_dsm":null,"ece_max_dsm":null,"ph_max":null,"esp_max":null,"water_need":"low","season":"","duration_days":null,"region_validated":"Gujarat coast","yield_low_t_ha":null,"yield_high_t_ha":null,"is_food":"yes","evidence_grade":"D","source_id":"pmc_kachchh_halophytes","source_page":"Halophytes of Kachchh literature review","accessed":"2026-11-28","verified":"UNVERIFIED","notes":"Halophyte occurrence is reported; no standardized species yield, threshold/slope or market price found | Season not stated in source (was 'any').","price_p10_rs_t":null,"price_p50_rs_t":null,"price_p90_rs_t":null,"period_end":null,"price_source_id":null,"cost_low_rs_ha":null,"cost_high_rs_ha":null,"cost_source_id":null,"food_part":null,"edible_fraction":null,"energy_kcal_100g":null,"protein_g_100g":null,"iron_mg_100g":null,"zinc_mg_100g":null,"nutrition_source_id":null,"seasons":[],"tables":null}],"districts":[{"district_old_unit":"Kachchh","saline_ha":607336,"sodic_ha":13430,"total_ha":620766,"share_of_state_total_pct":27.9,"coastal_assumed":"yes","source":"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","note":"Old district boundaries; coastal_assumed is our own classification, verify","hq_town":"Bhuj","lat":23.242,"lon":69.6669,"region_id":"kachchh","coastal":"yes","main_mandis":"","verified":"yes","climate":{"hq_town":"Bhuj","lat":23.242,"lon":69.6669,"months":{"JAN":{"t2m_c":19.24,"t2m_highest_c":32.64,"t2m_lowest_c":5.43,"rain_mm":0.9},"FEB":{"t2m_c":21.86,"t2m_highest_c":36.72,"t2m_lowest_c":5.92,"rain_mm":0.6},"MAR":{"t2m_c":25.9,"t2m_highest_c":41.13,"t2m_lowest_c":10.21,"rain_mm":0.6},"APR":{"t2m_c":29.04,"t2m_highest_c":42.51,"t2m_lowest_c":17.63,"rain_mm":2.1},"MAY":{"t2m_c":30.44,"t2m_highest_c":43.71,"t2m_lowest_c":19.63,"rain_mm":1.9},"JUN":{"t2m_c":30.79,"t2m_highest_c":41.34,"t2m_lowest_c":25.68,"rain_mm":43.8},"JUL":{"t2m_c":29.25,"t2m_highest_c":38.24,"t2m_lowest_c":25.21,"rain_mm":165.2},"AUG":{"t2m_c":27.91,"t2m_highest_c":35.73,"t2m_lowest_c":22.8,"rain_mm":171.1},"SEP":{"t2m_c":27.86,"t2m_highest_c":40.34,"t2m_lowest_c":21.29,"rain_mm":87.6},"OCT":{"t2m_c":27.63,"t2m_highest_c":40.97,"t2m_lowest_c":17.09,"rain_mm":6.8},"NOV":{"t2m_c":24.69,"t2m_highest_c":38.25,"t2m_lowest_c":12.05,"rain_mm":8.1},"DEC":{"t2m_c":20.56,"t2m_highest_c":33.73,"t2m_lowest_c":5.27,"rain_mm":0.6}},"annual":{"t2m_c":26.28,"t2m_highest_c":43.71,"t2m_lowest_c":5.27,"rain_mm":489.3}}},{"district_old_unit":"Banaskantha","saline_ha":211722,"sodic_ha":83240,"total_ha":294962,"share_of_state_total_pct":13.3,"coastal_assumed":"no","source":"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","note":"Old district boundaries; coastal_assumed is our own classification, verify","hq_town":"Palanpur","lat":24.1717,"lon":72.4383,"region_id":"north","coastal":"no","main_mandis":"","verified":"yes","climate":{"hq_town":"Palanpur","lat":24.1717,"lon":72.4383,"months":{"JAN":{"t2m_c":19.07,"t2m_highest_c":34.32,"t2m_lowest_c":5.71,"rain_mm":1.2},"FEB":{"t2m_c":22.27,"t2m_highest_c":38.32,"t2m_lowest_c":4.37,"rain_mm":1.4},"MAR":{"t2m_c":27.13,"t2m_highest_c":43.14,"t2m_lowest_c":7.79,"rain_mm":4.3},"APR":{"t2m_c":31.6,"t2m_highest_c":45.73,"t2m_lowest_c":14.87,"rain_mm":3.9},"MAY":{"t2m_c":34.17,"t2m_highest_c":47.6,"t2m_lowest_c":18.22,"rain_mm":5.9},"JUN":{"t2m_c":33.39,"t2m_highest_c":46.59,"t2m_lowest_c":24.11,"rain_mm":72.6},"JUL":{"t2m_c":29.73,"t2m_highest_c":44.15,"t2m_lowest_c":23.34,"rain_mm":241.8},"AUG":{"t2m_c":27.63,"t2m_highest_c":39.05,"t2m_lowest_c":21.24,"rain_mm":244.3},"SEP":{"t2m_c":27.57,"t2m_highest_c":41.72,"t2m_lowest_c":18.73,"rain_mm":104.4},"OCT":{"t2m_c":26.94,"t2m_highest_c":41.07,"t2m_lowest_c":15.66,"rain_mm":7.4},"NOV":{"t2m_c":23.85,"t2m_highest_c":38.89,"t2m_lowest_c":10.92,"rain_mm":3.9},"DEC":{"t2m_c":20.28,"t2m_highest_c":34.9,"t2m_lowest_c":5.5,"rain_mm":1.2}},"annual":{"t2m_c":26.98,"t2m_highest_c":47.6,"t2m_lowest_c":4.37,"rain_mm":692.3}}},{"district_old_unit":"Ahmadabad","saline_ha":161479,"sodic_ha":116428,"total_ha":277907,"share_of_state_total_pct":12.5,"coastal_assumed":"verify","source":"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","note":"Old district boundaries; coastal_assumed is our own classification, verify","hq_town":"Ahmedabad","lat":23.0225,"lon":72.5714,"region_id":"bhal","coastal":"verify","main_mandis":"","verified":"yes","climate":{"hq_town":"Ahmedabad","lat":23.0225,"lon":72.5714,"months":{"JAN":{"t2m_c":19.93,"t2m_highest_c":35.56,"t2m_lowest_c":6.18,"rain_mm":0.9},"FEB":{"t2m_c":23.28,"t2m_highest_c":39.82,"t2m_lowest_c":5.38,"rain_mm":0.8},"MAR":{"t2m_c":28.1,"t2m_highest_c":44.01,"t2m_lowest_c":8.71,"rain_mm":4.6},"APR":{"t2m_c":32.56,"t2m_highest_c":46.55,"t2m_lowest_c":15.9,"rain_mm":3.0},"MAY":{"t2m_c":35.06,"t2m_highest_c":48.58,"t2m_lowest_c":20.96,"rain_mm":4.3},"JUN":{"t2m_c":33.62,"t2m_highest_c":46.95,"t2m_lowest_c":24.92,"rain_mm":96.3},"JUL":{"t2m_c":29.8,"t2m_highest_c":42.1,"t2m_lowest_c":23.81,"rain_mm":266.9},"AUG":{"t2m_c":28.04,"t2m_highest_c":38.3,"t2m_lowest_c":21.99,"rain_mm":256.4},"SEP":{"t2m_c":28.02,"t2m_highest_c":41.94,"t2m_lowest_c":20.1,"rain_mm":121.5},"OCT":{"t2m_c":27.17,"t2m_highest_c":41.58,"t2m_lowest_c":14.9,"rain_mm":9.6},"NOV":{"t2m_c":24.23,"t2m_highest_c":39.28,"t2m_lowest_c":10.95,"rain_mm":3.6},"DEC":{"t2m_c":20.88,"t2m_highest_c":35.82,"t2m_lowest_c":5.49,"rain_mm":0.9}},"annual":{"t2m_c":27.57,"t2m_highest_c":48.58,"t2m_lowest_c":5.38,"rain_mm":768.8}}},{"district_old_unit":"Mehsana","saline_ha":117684,"sodic_ha":126077,"total_ha":243761,"share_of_state_total_pct":11.0,"coastal_assumed":"no","source":"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","note":"Old district boundaries; coastal_assumed is our own classification, verify","hq_town":"Mehsana","lat":23.587,"lon":72.3693,"region_id":"north","coastal":"no","main_mandis":"","verified":"yes","climate":{"hq_town":"Mehsana","lat":23.587,"lon":72.3693,"months":{"JAN":{"t2m_c":19.61,"t2m_highest_c":35.16,"t2m_lowest_c":6.15,"rain_mm":0.9},"FEB":{"t2m_c":22.86,"t2m_highest_c":39.26,"t2m_lowest_c":5.31,"rain_mm":0.8},"MAR":{"t2m_c":27.7,"t2m_highest_c":43.75,"t2m_lowest_c":8.35,"rain_mm":4.6},"APR":{"t2m_c":32.18,"t2m_highest_c":46.2,"t2m_lowest_c":15.69,"rain_mm":3.3},"MAY":{"t2m_c":34.73,"t2m_highest_c":48.22,"t2m_lowest_c":19.53,"rain_mm":4.6},"JUN":{"t2m_c":33.68,"t2m_highest_c":46.86,"t2m_lowest_c":24.6,"rain_mm":80.7},"JUL":{"t2m_c":29.87,"t2m_highest_c":43.03,"t2m_lowest_c":23.56,"rain_mm":252.0},"AUG":{"t2m_c":27.95,"t2m_highest_c":38.21,"t2m_lowest_c":21.72,"rain_mm":247.4},"SEP":{"t2m_c":27.93,"t2m_highest_c":42.22,"t2m_lowest_c":19.48,"rain_mm":110.4},"OCT":{"t2m_c":27.19,"t2m_highest_c":41.37,"t2m_lowest_c":14.21,"rain_mm":8.1},"NOV":{"t2m_c":24.24,"t2m_highest_c":39.25,"t2m_lowest_c":11.03,"rain_mm":3.6},"DEC":{"t2m_c":20.74,"t2m_highest_c":35.19,"t2m_lowest_c":5.6,"rain_mm":1.2}},"annual":{"t2m_c":27.4,"t2m_highest_c":48.22,"t2m_lowest_c":5.31,"rain_mm":717.6}}},{"district_old_unit":"Surendranagar","saline_ha":135170,"sodic_ha":98259,"total_ha":233429,"share_of_state_total_pct":10.5,"coastal_assumed":"no","source":"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","note":"Old district boundaries; coastal_assumed is our own classification, verify","hq_town":"Surendranagar","lat":22.7271,"lon":71.6486,"region_id":"north","coastal":"no","main_mandis":"","verified":"yes","climate":{"hq_town":"Surendranagar","lat":22.7271,"lon":71.6486,"months":{"JAN":{"t2m_c":20.03,"t2m_highest_c":35.79,"t2m_lowest_c":6.03,"rain_mm":0.6},"FEB":{"t2m_c":23.45,"t2m_highest_c":40.12,"t2m_lowest_c":5.59,"rain_mm":0.8},"MAR":{"t2m_c":28.28,"t2m_highest_c":43.78,"t2m_lowest_c":9.1,"rain_mm":2.8},"APR":{"t2m_c":32.68,"t2m_highest_c":46.98,"t2m_lowest_c":16.12,"rain_mm":2.4},"MAY":{"t2m_c":34.84,"t2m_highest_c":48.07,"t2m_lowest_c":21.19,"rain_mm":4.3},"JUN":{"t2m_c":33.06,"t2m_highest_c":46.64,"t2m_lowest_c":24.44,"rain_mm":112.8},"JUL":{"t2m_c":29.61,"t2m_highest_c":42.18,"t2m_lowest_c":23.79,"rain_mm":243.3},"AUG":{"t2m_c":28.25,"t2m_highest_c":39.17,"t2m_lowest_c":22.07,"rain_mm":228.2},"SEP":{"t2m_c":28.25,"t2m_highest_c":41.34,"t2m_lowest_c":19.65,"rain_mm":136.5},"OCT":{"t2m_c":27.65,"t2m_highest_c":42.45,"t2m_lowest_c":15.22,"rain_mm":12.7},"NOV":{"t2m_c":24.45,"t2m_highest_c":39.37,"t2m_lowest_c":9.93,"rain_mm":5.4},"DEC":{"t2m_c":20.87,"t2m_highest_c":36.02,"t2m_lowest_c":5.2,"rain_mm":0.9}},"annual":{"t2m_c":27.63,"t2m_highest_c":48.07,"t2m_lowest_c":5.2,"rain_mm":750.7}}},{"district_old_unit":"Junagadh","saline_ha":39800,"sodic_ha":69358,"total_ha":109158,"share_of_state_total_pct":4.9,"coastal_assumed":"yes","source":"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","note":"Old district boundaries; coastal_assumed is our own classification, verify","hq_town":"Junagadh","lat":21.5222,"lon":70.4579,"region_id":"saurashtra","coastal":"yes","main_mandis":"","verified":"yes","climate":{"hq_town":"Junagadh","lat":21.5222,"lon":70.4579,"months":{"JAN":{"t2m_c":20.93,"t2m_highest_c":36.32,"t2m_lowest_c":6.66,"rain_mm":0.3},"FEB":{"t2m_c":23.56,"t2m_highest_c":39.61,"t2m_lowest_c":6.34,"rain_mm":0.3},"MAR":{"t2m_c":27.53,"t2m_highest_c":43.51,"t2m_lowest_c":10.56,"rain_mm":0.9},"APR":{"t2m_c":30.86,"t2m_highest_c":45.32,"t2m_lowest_c":16.51,"rain_mm":1.5},"MAY":{"t2m_c":31.97,"t2m_highest_c":47.02,"t2m_lowest_c":20.3,"rain_mm":3.1},"JUN":{"t2m_c":30.5,"t2m_highest_c":44.03,"t2m_lowest_c":24.3,"rain_mm":136.2},"JUL":{"t2m_c":27.87,"t2m_highest_c":37.81,"t2m_lowest_c":23.82,"rain_mm":297.3},"AUG":{"t2m_c":26.72,"t2m_highest_c":36.45,"t2m_lowest_c":21.84,"rain_mm":240.9},"SEP":{"t2m_c":26.68,"t2m_highest_c":40.16,"t2m_lowest_c":19.21,"rain_mm":138.6},"OCT":{"t2m_c":26.97,"t2m_highest_c":42.26,"t2m_lowest_c":16.44,"rain_mm":13.6},"NOV":{"t2m_c":25.02,"t2m_highest_c":39.27,"t2m_lowest_c":11.65,"rain_mm":8.1},"DEC":{"t2m_c":22.0,"t2m_highest_c":36.97,"t2m_lowest_c":7.06,"rain_mm":0.9}},"annual":{"t2m_c":26.72,"t2m_highest_c":47.02,"t2m_lowest_c":6.34,"rain_mm":841.7}}},{"district_old_unit":"Bhavnagar","saline_ha":78414,"sodic_ha":21249,"total_ha":99663,"share_of_state_total_pct":4.5,"coastal_assumed":"yes","source":"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","note":"Old district boundaries; coastal_assumed is our own classification, verify","hq_town":"Bhavnagar","lat":21.7645,"lon":72.1519,"region_id":"saurashtra","coastal":"yes","main_mandis":"","verified":"yes","climate":{"hq_town":"Bhavnagar","lat":21.7645,"lon":72.1519,"months":{"JAN":{"t2m_c":20.61,"t2m_highest_c":36.04,"t2m_lowest_c":6.83,"rain_mm":0.6},"FEB":{"t2m_c":23.92,"t2m_highest_c":40.52,"t2m_lowest_c":6.53,"rain_mm":1.1},"MAR":{"t2m_c":28.61,"t2m_highest_c":44.0,"t2m_lowest_c":10.0,"rain_mm":1.9},"APR":{"t2m_c":32.94,"t2m_highest_c":47.05,"t2m_lowest_c":16.51,"rain_mm":1.8},"MAY":{"t2m_c":34.96,"t2m_highest_c":48.1,"t2m_lowest_c":21.94,"rain_mm":4.0},"JUN":{"t2m_c":32.4,"t2m_highest_c":46.53,"t2m_lowest_c":24.25,"rain_mm":139.2},"JUL":{"t2m_c":29.02,"t2m_highest_c":41.74,"t2m_lowest_c":23.88,"rain_mm":256.4},"AUG":{"t2m_c":27.88,"t2m_highest_c":39.27,"t2m_lowest_c":21.84,"rain_mm":226.3},"SEP":{"t2m_c":27.93,"t2m_highest_c":40.62,"t2m_lowest_c":19.24,"rain_mm":151.5},"OCT":{"t2m_c":27.53,"t2m_highest_c":41.96,"t2m_lowest_c":15.36,"rain_mm":15.8},"NOV":{"t2m_c":24.6,"t2m_highest_c":39.16,"t2m_lowest_c":10.91,"rain_mm":5.7},"DEC":{"t2m_c":21.32,"t2m_highest_c":36.27,"t2m_lowest_c":5.49,"rain_mm":1.2}},"annual":{"t2m_c":27.65,"t2m_highest_c":48.1,"t2m_lowest_c":5.49,"rain_mm":805.5}}},{"district_old_unit":"Jamnagar","saline_ha":82389,"sodic_ha":13389,"total_ha":95778,"share_of_state_total_pct":4.3,"coastal_assumed":"yes","source":"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","note":"Old district boundaries; coastal_assumed is our own classification, verify","hq_town":"Jamnagar","lat":22.4707,"lon":70.0577,"region_id":"saurashtra","coastal":"yes","main_mandis":"","verified":"yes","climate":{"hq_town":"Jamnagar","lat":22.4707,"lon":70.0577,"months":{"JAN":{"t2m_c":20.25,"t2m_highest_c":32.71,"t2m_lowest_c":8.45,"rain_mm":0.6},"FEB":{"t2m_c":22.41,"t2m_highest_c":36.46,"t2m_lowest_c":9.25,"rain_mm":0.3},"MAR":{"t2m_c":26.02,"t2m_highest_c":39.7,"t2m_lowest_c":12.39,"rain_mm":0.6},"APR":{"t2m_c":29.05,"t2m_highest_c":40.37,"t2m_lowest_c":18.71,"rain_mm":2.4},"MAY":{"t2m_c":30.62,"t2m_highest_c":42.43,"t2m_lowest_c":21.33,"rain_mm":3.1},"JUN":{"t2m_c":30.88,"t2m_highest_c":38.71,"t2m_lowest_c":26.24,"rain_mm":83.1},"JUL":{"t2m_c":29.11,"t2m_highest_c":37.39,"t2m_lowest_c":25.34,"rain_mm":215.8},"AUG":{"t2m_c":27.94,"t2m_highest_c":33.7,"t2m_lowest_c":23.71,"rain_mm":199.6},"SEP":{"t2m_c":28.02,"t2m_highest_c":38.36,"t2m_lowest_c":22.88,"rain_mm":115.8},"OCT":{"t2m_c":28.2,"t2m_highest_c":39.31,"t2m_lowest_c":19.68,"rain_mm":9.6},"NOV":{"t2m_c":25.54,"t2m_highest_c":37.22,"t2m_lowest_c":14.38,"rain_mm":8.4},"DEC":{"t2m_c":21.77,"t2m_highest_c":33.2,"t2m_lowest_c":9.78,"rain_mm":0.3}},"annual":{"t2m_c":26.66,"t2m_highest_c":42.43,"t2m_lowest_c":8.45,"rain_mm":639.6}}},{"district_old_unit":"Bharuch","saline_ha":62561,"sodic_ha":0,"total_ha":62561,"share_of_state_total_pct":2.8,"coastal_assumed":"yes","source":"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","note":"Old district boundaries; coastal_assumed is our own classification, verify","hq_town":"Bharuch","lat":21.7051,"lon":72.9959,"region_id":"bhal","coastal":"yes","main_mandis":"","verified":"yes","climate":{"hq_town":"Bharuch","lat":21.7051,"lon":72.9959,"months":{"JAN":{"t2m_c":22.31,"t2m_highest_c":37.77,"t2m_lowest_c":8.0,"rain_mm":0.9},"FEB":{"t2m_c":24.96,"t2m_highest_c":41.37,"t2m_lowest_c":7.19,"rain_mm":2.8},"MAR":{"t2m_c":28.75,"t2m_highest_c":44.56,"t2m_lowest_c":10.17,"rain_mm":2.2},"APR":{"t2m_c":32.14,"t2m_highest_c":46.43,"t2m_lowest_c":16.52,"rain_mm":1.5},"MAY":{"t2m_c":33.25,"t2m_highest_c":47.24,"t2m_lowest_c":23.12,"rain_mm":3.7},"JUN":{"t2m_c":30.68,"t2m_highest_c":44.75,"t2m_lowest_c":23.02,"rain_mm":274.2},"JUL":{"t2m_c":27.81,"t2m_highest_c":38.29,"t2m_lowest_c":24.17,"rain_mm":461.0},"AUG":{"t2m_c":26.96,"t2m_highest_c":33.96,"t2m_lowest_c":22.56,"rain_mm":370.8},"SEP":{"t2m_c":27.18,"t2m_highest_c":38.95,"t2m_lowest_c":20.56,"rain_mm":225.3},"OCT":{"t2m_c":26.94,"t2m_highest_c":39.15,"t2m_lowest_c":15.64,"rain_mm":30.7},"NOV":{"t2m_c":25.28,"t2m_highest_c":39.09,"t2m_lowest_c":12.98,"rain_mm":6.6},"DEC":{"t2m_c":23.17,"t2m_highest_c":37.9,"t2m_lowest_c":8.74,"rain_mm":2.8}},"annual":{"t2m_c":27.46,"t2m_highest_c":47.24,"t2m_lowest_c":7.19,"rain_mm":1382.5}}},{"district_old_unit":"Rajkot","saline_ha":57634,"sodic_ha":0,"total_ha":57634,"share_of_state_total_pct":2.6,"coastal_assumed":"verify","source":"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","note":"Old district boundaries; coastal_assumed is our own classification, verify","hq_town":"Rajkot","lat":22.3039,"lon":70.8022,"region_id":"saurashtra","coastal":"verify","main_mandis":"","verified":"yes","climate":{"hq_town":"Rajkot","lat":22.3039,"lon":70.8022,"months":{"JAN":{"t2m_c":19.63,"t2m_highest_c":35.33,"t2m_lowest_c":5.82,"rain_mm":0.6},"FEB":{"t2m_c":22.58,"t2m_highest_c":38.57,"t2m_lowest_c":5.36,"rain_mm":0.3},"MAR":{"t2m_c":26.94,"t2m_highest_c":42.56,"t2m_lowest_c":9.36,"rain_mm":1.2},"APR":{"t2m_c":30.61,"t2m_highest_c":44.91,"t2m_lowest_c":16.16,"rain_mm":2.1},"MAY":{"t2m_c":32.25,"t2m_highest_c":46.1,"t2m_lowest_c":19.8,"rain_mm":4.0},"JUN":{"t2m_c":31.62,"t2m_highest_c":44.02,"t2m_lowest_c":24.96,"rain_mm":103.5},"JUL":{"t2m_c":29.02,"t2m_highest_c":39.72,"t2m_lowest_c":24.33,"rain_mm":235.6},"AUG":{"t2m_c":27.72,"t2m_highest_c":37.43,"t2m_lowest_c":22.5,"rain_mm":214.2},"SEP":{"t2m_c":27.67,"t2m_highest_c":40.44,"t2m_lowest_c":20.54,"rain_mm":131.1},"OCT":{"t2m_c":27.55,"t2m_highest_c":42.09,"t2m_lowest_c":16.35,"rain_mm":13.0},"NOV":{"t2m_c":24.62,"t2m_highest_c":39.19,"t2m_lowest_c":10.19,"rain_mm":7.8},"DEC":{"t2m_c":20.81,"t2m_highest_c":35.74,"t2m_lowest_c":5.87,"rain_mm":0.3}},"annual":{"t2m_c":26.76,"t2m_highest_c":46.1,"t2m_lowest_c":5.36,"rain_mm":713.7}}},{"district_old_unit":"Amreli","saline_ha":42952,"sodic_ha":0,"total_ha":42952,"share_of_state_total_pct":1.9,"coastal_assumed":"yes","source":"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","note":"Old district boundaries; coastal_assumed is our own classification, verify","hq_town":"Amreli","lat":21.6032,"lon":71.2221,"region_id":"saurashtra","coastal":"yes","main_mandis":"","verified":"yes","climate":{"hq_town":"Amreli","lat":21.6032,"lon":71.2221,"months":{"JAN":{"t2m_c":21.02,"t2m_highest_c":36.24,"t2m_lowest_c":6.82,"rain_mm":0.6},"FEB":{"t2m_c":23.91,"t2m_highest_c":40.24,"t2m_lowest_c":6.74,"rain_mm":0.8},"MAR":{"t2m_c":28.13,"t2m_highest_c":43.54,"t2m_lowest_c":10.74,"rain_mm":1.2},"APR":{"t2m_c":31.86,"t2m_highest_c":46.21,"t2m_lowest_c":16.93,"rain_mm":1.5},"MAY":{"t2m_c":33.09,"t2m_highest_c":47.37,"t2m_lowest_c":20.89,"rain_mm":3.1},"JUN":{"t2m_c":30.87,"t2m_highest_c":45.28,"t2m_lowest_c":23.95,"rain_mm":142.5},"JUL":{"t2m_c":27.97,"t2m_highest_c":39.22,"t2m_lowest_c":23.57,"rain_mm":272.2},"AUG":{"t2m_c":26.85,"t2m_highest_c":37.4,"t2m_lowest_c":21.54,"rain_mm":223.8},"SEP":{"t2m_c":26.83,"t2m_highest_c":39.81,"t2m_lowest_c":18.71,"rain_mm":144.9},"OCT":{"t2m_c":26.9,"t2m_highest_c":41.79,"t2m_lowest_c":16.39,"rain_mm":16.4},"NOV":{"t2m_c":24.75,"t2m_highest_c":39.05,"t2m_lowest_c":11.71,"rain_mm":6.9},"DEC":{"t2m_c":21.93,"t2m_highest_c":36.35,"t2m_lowest_c":6.49,"rain_mm":1.2}},"annual":{"t2m_c":27.01,"t2m_highest_c":47.37,"t2m_lowest_c":6.49,"rain_mm":815.1}}},{"district_old_unit":"Kheda","saline_ha":37852,"sodic_ha":0,"total_ha":37852,"share_of_state_total_pct":1.7,"coastal_assumed":"no","source":"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","note":"Old district boundaries; coastal_assumed is our own classification, verify","hq_town":"Nadiad","lat":22.6916,"lon":72.8634,"region_id":"north","coastal":"no","main_mandis":"","verified":"yes","climate":{"hq_town":"Nadiad","lat":22.6916,"lon":72.8634,"months":{"JAN":{"t2m_c":20.54,"t2m_highest_c":36.57,"t2m_lowest_c":6.58,"rain_mm":0.9},"FEB":{"t2m_c":23.89,"t2m_highest_c":40.31,"t2m_lowest_c":5.72,"rain_mm":1.7},"MAR":{"t2m_c":28.5,"t2m_highest_c":44.3,"t2m_lowest_c":9.04,"rain_mm":4.3},"APR":{"t2m_c":32.75,"t2m_highest_c":46.88,"t2m_lowest_c":15.57,"rain_mm":2.7},"MAY":{"t2m_c":35.03,"t2m_highest_c":48.64,"t2m_lowest_c":22.37,"rain_mm":4.3},"JUN":{"t2m_c":32.66,"t2m_highest_c":47.0,"t2m_lowest_c":24.26,"rain_mm":143.1},"JUL":{"t2m_c":28.88,"t2m_highest_c":41.52,"t2m_lowest_c":23.82,"rain_mm":330.8},"AUG":{"t2m_c":27.43,"t2m_highest_c":36.7,"t2m_lowest_c":22.0,"rain_mm":305.7},"SEP":{"t2m_c":27.5,"t2m_highest_c":40.76,"t2m_lowest_c":20.81,"rain_mm":151.5},"OCT":{"t2m_c":26.63,"t2m_highest_c":40.65,"t2m_lowest_c":14.83,"rain_mm":14.6},"NOV":{"t2m_c":24.07,"t2m_highest_c":38.42,"t2m_lowest_c":10.59,"rain_mm":3.9},"DEC":{"t2m_c":21.28,"t2m_highest_c":36.83,"t2m_lowest_c":5.85,"rain_mm":1.6}},"annual":{"t2m_c":27.44,"t2m_highest_c":48.64,"t2m_lowest_c":5.72,"rain_mm":965.1}}},{"district_old_unit":"Surat","saline_ha":26287,"sodic_ha":0,"total_ha":26287,"share_of_state_total_pct":1.2,"coastal_assumed":"yes","source":"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","note":"Old district boundaries; coastal_assumed is our own classification, verify","hq_town":"Surat","lat":21.1702,"lon":72.8311,"region_id":"south","coastal":"yes","main_mandis":"","verified":"yes","climate":{"hq_town":"Surat","lat":21.1702,"lon":72.8311,"months":{"JAN":{"t2m_c":22.94,"t2m_highest_c":38.15,"t2m_lowest_c":8.79,"rain_mm":0.6},"FEB":{"t2m_c":25.21,"t2m_highest_c":41.66,"t2m_lowest_c":7.8,"rain_mm":3.4},"MAR":{"t2m_c":28.6,"t2m_highest_c":44.27,"t2m_lowest_c":10.64,"rain_mm":2.2},"APR":{"t2m_c":31.48,"t2m_highest_c":45.93,"t2m_lowest_c":17.04,"rain_mm":1.8},"MAY":{"t2m_c":32.3,"t2m_highest_c":46.31,"t2m_lowest_c":23.13,"rain_mm":5.6},"JUN":{"t2m_c":29.95,"t2m_highest_c":42.59,"t2m_lowest_c":22.73,"rain_mm":346.5},"JUL":{"t2m_c":27.39,"t2m_highest_c":36.92,"t2m_lowest_c":24.11,"rain_mm":571.9},"AUG":{"t2m_c":26.62,"t2m_highest_c":32.8,"t2m_lowest_c":22.75,"rain_mm":437.4},"SEP":{"t2m_c":26.85,"t2m_highest_c":37.12,"t2m_lowest_c":21.42,"rain_mm":270.0},"OCT":{"t2m_c":26.79,"t2m_highest_c":38.78,"t2m_lowest_c":16.19,"rain_mm":42.8},"NOV":{"t2m_c":25.48,"t2m_highest_c":38.92,"t2m_lowest_c":13.85,"rain_mm":9.0},"DEC":{"t2m_c":23.78,"t2m_highest_c":38.27,"t2m_lowest_c":9.68,"rain_mm":3.4}},"annual":{"t2m_c":27.28,"t2m_highest_c":46.31,"t2m_lowest_c":7.8,"rain_mm":1694.6}}},{"district_old_unit":"Valsad","saline_ha":15427,"sodic_ha":0,"total_ha":15427,"share_of_state_total_pct":0.7,"coastal_assumed":"yes","source":"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","note":"Old district boundaries; coastal_assumed is our own classification, verify","hq_town":"Valsad","lat":20.5992,"lon":72.9342,"region_id":"south","coastal":"yes","main_mandis":"","verified":"yes","climate":{"hq_town":"Valsad","lat":20.5992,"lon":72.9342,"months":{"JAN":{"t2m_c":23.22,"t2m_highest_c":38.12,"t2m_lowest_c":9.56,"rain_mm":0.6},"FEB":{"t2m_c":25.2,"t2m_highest_c":41.67,"t2m_lowest_c":8.34,"rain_mm":3.1},"MAR":{"t2m_c":28.25,"t2m_highest_c":43.87,"t2m_lowest_c":12.11,"rain_mm":2.8},"APR":{"t2m_c":30.74,"t2m_highest_c":45.07,"t2m_lowest_c":17.55,"rain_mm":2.7},"MAY":{"t2m_c":31.43,"t2m_highest_c":45.3,"t2m_lowest_c":22.52,"rain_mm":9.0},"JUN":{"t2m_c":29.06,"t2m_highest_c":40.45,"t2m_lowest_c":23.47,"rain_mm":415.2},"JUL":{"t2m_c":26.74,"t2m_highest_c":35.25,"t2m_lowest_c":23.59,"rain_mm":678.0},"AUG":{"t2m_c":26.03,"t2m_highest_c":31.28,"t2m_lowest_c":22.56,"rain_mm":511.2},"SEP":{"t2m_c":26.2,"t2m_highest_c":34.63,"t2m_lowest_c":20.57,"rain_mm":322.5},"OCT":{"t2m_c":26.21,"t2m_highest_c":37.84,"t2m_lowest_c":15.97,"rain_mm":59.2},"NOV":{"t2m_c":25.32,"t2m_highest_c":38.11,"t2m_lowest_c":14.29,"rain_mm":11.7},"DEC":{"t2m_c":24.07,"t2m_highest_c":38.43,"t2m_lowest_c":10.8,"rain_mm":3.7}},"annual":{"t2m_c":26.87,"t2m_highest_c":45.3,"t2m_lowest_c":8.34,"rain_mm":2019.7}}},{"district_old_unit":"Vadodara","saline_ha":3863,"sodic_ha":0,"total_ha":3863,"share_of_state_total_pct":0.2,"coastal_assumed":"no","source":"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","note":"Old district boundaries; coastal_assumed is our own classification, verify","hq_town":"Vadodara","lat":22.3072,"lon":73.1812,"region_id":"bhal","coastal":"no","main_mandis":"","verified":"yes","climate":{"hq_town":"Vadodara","lat":22.3072,"lon":73.1812,"months":{"JAN":{"t2m_c":20.54,"t2m_highest_c":36.57,"t2m_lowest_c":6.58,"rain_mm":0.9},"FEB":{"t2m_c":23.89,"t2m_highest_c":40.31,"t2m_lowest_c":5.72,"rain_mm":1.7},"MAR":{"t2m_c":28.5,"t2m_highest_c":44.3,"t2m_lowest_c":9.04,"rain_mm":4.3},"APR":{"t2m_c":32.75,"t2m_highest_c":46.88,"t2m_lowest_c":15.57,"rain_mm":2.7},"MAY":{"t2m_c":35.03,"t2m_highest_c":48.64,"t2m_lowest_c":22.37,"rain_mm":4.3},"JUN":{"t2m_c":32.66,"t2m_highest_c":47.0,"t2m_lowest_c":24.26,"rain_mm":143.1},"JUL":{"t2m_c":28.88,"t2m_highest_c":41.52,"t2m_lowest_c":23.82,"rain_mm":330.8},"AUG":{"t2m_c":27.43,"t2m_highest_c":36.7,"t2m_lowest_c":22.0,"rain_mm":305.7},"SEP":{"t2m_c":27.5,"t2m_highest_c":40.76,"t2m_lowest_c":20.81,"rain_mm":151.5},"OCT":{"t2m_c":26.63,"t2m_highest_c":40.65,"t2m_lowest_c":14.83,"rain_mm":14.6},"NOV":{"t2m_c":24.07,"t2m_highest_c":38.42,"t2m_lowest_c":10.59,"rain_mm":3.9},"DEC":{"t2m_c":21.28,"t2m_highest_c":36.83,"t2m_lowest_c":5.85,"rain_mm":1.6}},"annual":{"t2m_c":27.44,"t2m_highest_c":48.64,"t2m_lowest_c":5.72,"rain_mm":965.1}}}],"sensitive":[{"crop":"Groundnut","scientific_name":"Arachis hypogaea","ece_threshold_dsm":3.2,"ece_slope_pct_per_dsm":29.0,"rating":"MS","source_id":"fao_id29","source_page":"Table A1.1","accessed":"2026-11-28","notes":"Verified in Table A1.1 under Peanut / seed yield"},{"crop":"Cotton","scientific_name":"Gossypium hirsutum","ece_threshold_dsm":7.7,"ece_slope_pct_per_dsm":5.2,"rating":"T","source_id":"fao_id29","source_page":"Table A1.1","accessed":"2026-11-28","notes":"FAO entry for seed cotton yield"},{"crop":"Wheat","scientific_name":"Triticum aestivum","ece_threshold_dsm":6.0,"ece_slope_pct_per_dsm":7.1,"rating":"MT","source_id":"fao_id29","source_page":"Table A1.1","accessed":"2026-11-28","notes":"FAO entry for wheat grain yield"},{"crop":"Bajra (pearl millet)","scientific_name":"Pennisetum glaucum","ece_threshold_dsm":null,"ece_slope_pct_per_dsm":null,"rating":"","source_id":"fao_id29","source_page":"Table A1.1","accessed":"2026-11-28","notes":"No separate pearl millet row found in the supplied FAO table"},{"crop":"Sorghum","scientific_name":"Sorghum bicolor","ece_threshold_dsm":6.8,"ece_slope_pct_per_dsm":16.0,"rating":"MT","source_id":"fao_id29","source_page":"Table A1.1","accessed":"2026-11-28","notes":"FAO entry for grain yield"},{"crop":"Castor","scientific_name":"Ricinus communis","ece_threshold_dsm":null,"ece_slope_pct_per_dsm":null,"rating":"MS","source_id":"fao_id29","source_page":"Table A1.2","accessed":"2026-11-28","notes":"FAO A1.2 lists castor seed as MS* estimate; no threshold/slope"},{"crop":"Cumin","scientific_name":"Cuminum cyminum","ece_threshold_dsm":null,"ece_slope_pct_per_dsm":null,"rating":"","source_id":"fao_id29","source_page":"Table A1.1","accessed":"2026-11-28","notes":"No cumin row found in Table A1.1"},{"crop":"Mustard","scientific_name":"Brassica juncea","ece_threshold_dsm":null,"ece_slope_pct_per_dsm":null,"rating":"","source_id":"fao_id29","source_page":"Table A1.1","accessed":"2026-11-28","notes":"No mustard row found; rapeseed/canola entries are species-specific and not substituted"},{"crop":"Rice","scientific_name":"Oryza sativa","ece_threshold_dsm":3.0,"ece_slope_pct_per_dsm":12.0,"rating":"S","source_id":"fao_id29","source_page":"Table A1.1","accessed":"2026-11-28","notes":"Flooded-paddy values refer to soil-water EC while submerged; less tolerant during seedling stage"},{"crop":"Maize","scientific_name":"Zea mays","ece_threshold_dsm":1.7,"ece_slope_pct_per_dsm":12.0,"rating":"MS","source_id":"fao_id29","source_page":"Table A1.1","accessed":"2026-11-28","notes":"FAO entry for ear fresh weight"},{"crop":"Chickpea","scientific_name":"Cicer arietinum","ece_threshold_dsm":null,"ece_slope_pct_per_dsm":null,"rating":"MS","source_id":"fao_id29","source_page":"Table A1.1","accessed":"2026-11-28","notes":"FAO lists a qualitative MS rating but no threshold/slope"},{"crop":"Sesame","scientific_name":"Sesamum indicum","ece_threshold_dsm":null,"ece_slope_pct_per_dsm":null,"rating":"S","source_id":"fao_id29","source_page":"Table A1.1","accessed":"2026-11-28","notes":"FAO lists a qualitative S rating but no threshold/slope"},{"crop":"Tomato","scientific_name":"Lycopersicon lycopersicum","ece_threshold_dsm":2.5,"ece_slope_pct_per_dsm":9.9,"rating":"MS","source_id":"fao_id29","source_page":"Table A1.1","accessed":"2026-11-28","notes":"FAO entry for fruit yield"},{"crop":"Onion","scientific_name":"Allium cepa","ece_threshold_dsm":1.2,"ece_slope_pct_per_dsm":16.0,"rating":"S","source_id":"fao_id29","source_page":"Table A1.1","accessed":"2026-11-28","notes":"FAO entry for bulb yield"},{"crop":"Banana","scientific_name":"Musa acuminata","ece_threshold_dsm":null,"ece_slope_pct_per_dsm":null,"rating":"S","source_id":"fao_id29","source_page":"Table A1.2","accessed":"2026-11-28","notes":"FAO lists a qualitative S rating but no threshold/slope"},{"crop":"Mango","scientific_name":"Mangifera indica","ece_threshold_dsm":null,"ece_slope_pct_per_dsm":null,"rating":"S","source_id":"fao_id29","source_page":"Table A1.2","accessed":"2026-11-28","notes":"FAO lists a qualitative S rating; tolerance is complicated by foliar injury"},{"crop":"Kallar grass (Leptochloa fusca)","scientific_name":"Leptochloa fusca (L.) Kunth","ece_threshold_dsm":null,"ece_slope_pct_per_dsm":null,"rating":"T","source_id":"fao_id29","source_page":"Table A1.1 (Kallargrass, shoot DW)","accessed":"2026-11-28","notes":"FAO gives rating T only, no threshold/slope."}],"reclaim":[{"item":"gypsum_requirement","value_low":null,"value_high":null,"unit":"t/ha","applies_to":"sodic","evidence_grade":"D","source_id":"cssri_manual_2017","source_page":"CSSRI manual PDF not directly extractable","accessed":"2026-11-28","notes":"Insufficient data: CSSRI manual (krishi.icar.gov.in) unreachable on 28 Nov 2026; no other reachable source found."},{"item":"gypsum_price","value_low":null,"value_high":null,"unit":"Rs/t","applies_to":"sodic","evidence_grade":"D","source_id":"cssri_manual_2017","source_page":"CSSRI manual PDF not directly extractable","accessed":"2026-11-28","notes":"Insufficient data: CSSRI manual (krishi.icar.gov.in) unreachable on 28 Nov 2026; no other reachable source found."},{"item":"gypsum_subsidy","value_low":null,"value_high":null,"unit":"%","applies_to":"sodic","evidence_grade":"D","source_id":"cssri_manual_2017","source_page":"Official Gujarat scheme page not verified","accessed":"2026-11-28","notes":"Insufficient data: CSSRI manual (krishi.icar.gov.in) unreachable on 28 Nov 2026; no other reachable source found."},{"item":"subsurface_drainage_cost","value_low":140500.0,"value_high":155500.0,"unit":"Rs/ha","applies_to":"both","evidence_grade":"B","source_id":"cssri_ssd_2024","source_page":"Table 5","accessed":"2026-11-28","notes":"Heavy textured soils incl. Vertisols (clay >30%), 30 m drain spacing: gravity outlet Rs 1,40,500/ha, pumped outlet Rs 1,55,500/ha (2024). Excludes conveyance pipe (+Rs 66,000/ha if outlet up to 1 km away), tree removal, roads. No subsidy applied."},{"item":"years_to_reclaim","value_low":1.0,"value_high":1.0,"unit":"years","applies_to":"both","evidence_grade":"C","source_id":"cssri_ssd_2016","source_page":"Impact (Gohana)","accessed":"2026-11-28","notes":"Drainage: crop gains reported from the first kharif season after installation (wheat 2.4 -> 3.6 t/ha drained vs undrained). Our reading; payback quoted as 3-5 years."},{"item":"target_ece_after_reclaim","value_low":4.0,"value_high":4.0,"unit":"dS/m","applies_to":"both","evidence_grade":"C","source_id":"cssri_ssd_2016","source_page":"Introduction","accessed":"2026-11-28","notes":"Assumption: drainage brings soil to the saline threshold. CSSRI defines saline soils as ECe > 4 dS/m; no post-drainage ECe reported. Conservative."},{"item":"sodic_relative_yield_unreclaimed","value_low":null,"value_high":null,"unit":"fraction","applies_to":"sodic","evidence_grade":"D","source_id":"cssri_manual_2017","source_page":"CSSRI manual PDF not directly extractable","accessed":"2026-11-28","notes":"Insufficient data: CSSRI manual (krishi.icar.gov.in) unreachable on 28 Nov 2026; no other reachable source found."}],"backtest":[{"crop_id":"gcot23_saline","variety":"G Cot 23","site":"Dhandhuka","ece_low_dsm":9.4,"ece_high_dsm":10.2,"published_low_t_ha":1.7,"published_high_t_ha":1.8,"predicted_low_t_ha":1.62928,"predicted_high_t_ha":1.9,"verdict":"overlaps","source_id":"icar_gcot23"},{"crop_id":"csc057_saline","variety":"CSC-057","site":"not stated","ece_low_dsm":9.0,"ece_high_dsm":9.0,"published_low_t_ha":1.46,"published_high_t_ha":1.46,"predicted_low_t_ha":1.46,"predicted_high_t_ha":1.46,"verdict":"overlaps","source_id":"psa_csc057"},{"crop_id":"gcot23_saline","variety":"G Cot 23","site":"Coastal Gujarat field trials","ece_low_dsm":7.6,"ece_high_dsm":7.6,"published_low_t_ha":1.6,"published_high_t_ha":1.9,"predicted_low_t_ha":1.7,"predicted_high_t_ha":1.9,"verdict":"overlaps","source_id":"ijsc_gujarat_trial_2016"},{"crop_id":"wheat_krl","variety":"KRL 210; KRL 19","site":"Coastal Gujarat field trials","ece_low_dsm":5.9,"ece_high_dsm":7.2,"published_low_t_ha":3.6,"published_high_t_ha":3.95,"predicted_low_t_ha":3.2932799999999998,"predicted_high_t_ha":3.95,"verdict":"overlaps","source_id":"ijsc_gujarat_trial_2016"}],"sources":[{"source_id":"cssri_manual_2017","title":"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07: Reclamation and Management of Salt-affected Soils","url":"https://krishi.icar.gov.in/jspui/bitstream/123456789/10792/1/Reclamation%20and%20Management.pdf","publisher":"ICAR-CSSRI","year":"2017","source_type":"official","accessed":"2026-11-28","notes":"District table (Table 2), crops, halophytes"},{"source_id":"icar_gcot23","title":"ICAR news: Herbaceum cotton for saline soils of Gujarat","url":"https://icar.org.in/node/2251","publisher":"ICAR","year":"","source_type":"official","accessed":"2026-11-28","notes":"G Cot 23 trial yields"},{"source_id":"psa_csc057","title":"PSA livelihood portal: CSC-057","url":"https://www.psa.gov.in/livelihood/10130","publisher":"Office of the PSA","year":"","source_type":"portal","accessed":"2026-11-28","notes":""},{"source_id":"psa_csc025","title":"PSA livelihood portal: CSC-025","url":"https://psa.gov.in/livelihood/10129","publisher":"Office of the PSA","year":"","source_type":"portal","accessed":"2026-11-28","notes":""},{"source_id":"fao_id29","title":"FAO Irrigation and Drainage Paper 29, Table A1.1 crop salt tolerance","url":"https://www.fao.org/3/Y4263E/y4263e0e.htm","publisher":"FAO","year":"1985","source_type":"official","accessed":"2026-11-28","notes":""},{"source_id":"chinchmalatpure_iscar","title":"Chinchmalatpure: Assessment and management of natural resources of coastal Gujarat","url":"https://epubs.icar.org.in/index.php/JISCAR/article/view/89000","publisher":"J. Indian Soc. Coastal Agric. Res.","year":"","source_type":"peer-reviewed","accessed":"2026-11-28","notes":""},{"source_id":"aaz_gis","title":"GIS database of salt-affected soils of western and central India","url":"https://epubs.icar.org.in/index.php/AAZ/article/view/63743/26256","publisher":"Agropedology","year":"","source_type":"peer-reviewed","accessed":"2026-11-28","notes":""},{"source_id":"indiaspend_ingress","title":"IndiaSpend: Gujarat agriculture under stress from saltwater ingress","url":"https://www.indiaspend.com/agriculture/in-gujarat-agriculture-in-stress-due-to-saltwater-ingress-882484","publisher":"IndiaSpend","year":"","source_type":"news","accessed":"2026-11-28","notes":"Grade C at best"},{"source_id":"tatatrusts_2023","title":"Tata Trusts Horizons: No longer at sea","url":"https://horizons.tatatrusts.org/2023/april/tata-trusts-horizons-no-longer-at-sea-cspc.html","publisher":"Tata Trusts","year":"2023","source_type":"news","accessed":"2026-11-28","notes":"Grade C at best"},{"source_id":"pmc_kachchh_halophytes","title":"Halophytes of Kachchh (PMC10541406)","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10541406","publisher":"PMC","year":"","source_type":"peer-reviewed","accessed":"2026-11-28","notes":""},{"source_id":"isric_salinity","title":"ISRIC global soil salinity map","url":"https://data.isric.org/geonetwork/srv/api/records/c59d0162-a258-4210-af80-777d7929c512","publisher":"ISRIC","year":"","source_type":"dataset","accessed":"2026-11-28","notes":"1 km, CC BY 4.0"},{"source_id":"nasa_power","title":"NASA POWER API","url":"https://power.larc.nasa.gov/docs/services/api/","publisher":"NASA","year":"","source_type":"dataset","accessed":"2026-11-28","notes":""},{"source_id":"agmarknet_datagov","title":"Agmarknet variety-wise daily market prices (data.gov.in)","url":"https://www.data.gov.in/resource/variety-wise-daily-market-prices-data-commodity","publisher":"Govt of India","year":"","source_type":"dataset","accessed":"2026-11-28","notes":"API resource id UNVERIFIED"},{"source_id":"ceda_agmarknet","title":"Ashoka CEDA Agmarknet historical prices","url":"https://agmarknet.ceda.ashoka.edu.in/README.html","publisher":"Ashoka University CEDA","year":"","source_type":"dataset","accessed":"2026-11-28","notes":"Check terms"},{"source_id":"wikidata","title":"Wikidata: coordinates of Gujarat district HQ towns","url":"https://www.wikidata.org","publisher":"Wikimedia Foundation","year":"","source_type":"dataset","accessed":"2026-11-28","notes":"Item IDs are in district_meta.csv notes; CC0"},{"source_id":"pib_msp_kharif_2026_27","title":"PIB: Cabinet approves MSP for Kharif crops, marketing season 2026-27 (13 May 2026)","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2260617","publisher":"Press Information Bureau, Govt of India","year":"2026","source_type":"official","accessed":"2026-11-28","notes":"Rs/quintal; x10 for Rs/t. Cotton medium staple 8267, groundnut 7517, bajra 2900, paddy common 2441"},{"source_id":"pib_msp_rabi_2027_28","title":"PIB: Cabinet approves MSP for Rabi crops, marketing season 2027-28 (30 Sep 2026)","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2316956","publisher":"Press Information Bureau, Govt of India","year":"2026","source_type":"official","accessed":"2026-11-28","notes":"Rs/quintal; x10 for Rs/t. Wheat 2610, barley 2286, gram 5958, lentil 7390, rapeseed & mustard 6613"},{"source_id":"ijsc_gujarat_trial_2016","title":"Prospects and impact of cultivating salt tolerant varieties of cotton and wheat in coastal saline soils of Gujarat","url":"https://indianjournals.com/article/ijsc-44-3-011","publisher":"Indian Journal of Soil Conservation","year":"2016","source_type":"peer-reviewed","accessed":"2026-11-28","notes":"Abstract reports soil salinity and seed/grain yields"},{"source_id":"wikipedia_gujarat_district_hqs","title":"Gujarat district headquarters coordinates","url":"https://en.wikipedia.org/wiki/List_of_districts_of_Gujarat","publisher":"Wikimedia/Wikipedia","year":"","source_type":"portal","accessed":"2026-11-28","notes":"Coordinates are for old district headquarters; main mandis remain unverified"},{"source_id":"ifct_2017","title":"Indian Food Composition Tables 2017","url":"https://www.nin.res.in/ifct_book.html","publisher":"ICMR-National Institute of Nutrition","year":"2017","source_type":"official","accessed":"2026-11-28","notes":"Full-copy Google Drive asset linked by NIN; Table 1 and Table 5 used"},{"source_id":"spu_aerc_2017","title":"Kalamkar, Swain & Bhaiya (2017). Estimation of Changes in Income and Cost of Production owing to Changes in Inputs and Hybrid Seeds for Major Crops of Gujarat. Working Paper 2017/01","url":"https://www.spuvvn.edu/academic_centres/agro_economic_centre/working_paper/10.Estimation_of_Changes_in_Income_and_Cost_of_Production_for_Major_Crops_of_Gujarat_compressed.pdf","publisher":"Agro-Economic Research Centre, Sardar Patel University (Ministry of Agriculture & FW)","year":"2017","source_type":"official","accessed":"2026-11-28","notes":"Field survey, reference year 2012-13; per-ha costs stated in text pp.17-21"},{"source_id":"rbi_hbs_2024_25_t37","title":"RBI Handbook of Statistics on the Indian Economy 2024-25, Table 37: Consumer Price Index (CPI-AL, base 1986-87=100)","url":"https://website.rbi.org.in/documents/d/rbi/37t_hbs-2024-25_29082025","publisher":"Reserve Bank of India","year":"2025","source_type":"official","accessed":"2026-11-28","notes":"CPI-AL annual average 2012-13 = 672 (also in Economic Survey 2024-25 appendix), 2023-24 = 1229, 2024-25 = 1299"},{"source_id":"cssri_ssd_2024","title":"ICAR-CSSRI (2024). Sub-Surface Drainage Technology: guidelines, cost and financial viability (folder, Dr. Satyendra Kumar)","url":"https://cssri.res.in/PSSU/Publications/Folder%20and%20Bulletins/2024/2024-1%20Sub-Surface%20Drainage%20Technology%20-%20Dr.%20Satyendra%20Kumar.pdf","publisher":"ICAR-CSSRI Karnal","year":"2024","source_type":"official","accessed":"2026-11-28","notes":"Tables 4-6: SSD cost per ha by soil texture and outlet; NPV, BCR, payback"},{"source_id":"cssri_ssd_2016","title":"ICAR-CSSRI (2016). Reclamation of Waterlogged Saline Soils through Subsurface Drainage Technology. Technology Folder 2016/02","url":"https://cssri.res.in/images/stories/pdf/dr16.pdf","publisher":"ICAR-CSSRI Karnal","year":"2016","source_type":"official","accessed":"2026-11-28","notes":"Saline soil definition (ECe > 4 dS/m); Gohana impact; BCR 1.5-3.2, payback 3-5 years"},{"source_id":"cssri_rrs_bharuch_page","title":"ICAR-CSSRI Regional Research Station Bharuch: station page (mandate, technologies, contact)","url":"https://cssri.res.in/rrs-bharuch/","publisher":"ICAR-CSSRI","year":"","source_type":"official","accessed":"2026-11-28","notes":"Forage grasses for ECe 8-16 dS/m; desi cotton; Salvadora nursery"}],"meta":{"inputs":["salinity","yield","price","cost"],"table_size":101,"draws":5000,"seed":7,"criteria":["profit","risk","nutrition","evidence"],"presets":{"balanced":{"profit":0.3,"risk":0.3,"nutrition":0.2,"evidence":0.2},"income":{"profit":0.6,"risk":0.2,"nutrition":0.0,"evidence":0.2},"nutrition":{"profit":0.15,"risk":0.15,"nutrition":0.5,"evidence":0.2},"low_risk":{"profit":0.15,"risk":0.55,"nutrition":0.1,"evidence":0.2}},"grade_score":{"A":1.0,"B":0.75,"C":0.5},"warn_below":0.9,"scoring_fields":["ece_threshold_dsm","ece_slope_pct_per_dsm","yield_low_t_ha","yield_high_t_ha","price_p10_rs_t","price_p90_rs_t","cost_low_rs_ha","cost_high_rs_ha"],"source_fields":["source_id","price_source_id","cost_source_id","nutrition_source_id"],"limitations":["Salinity varies within a field and across seasons, so results use your salinity range, not one value.","Salt tolerance comes from trials at specific sites; your field may differ.","Prices and costs are ranges from past data and can change.","This supports decisions; it does not replace a soil test or local extension advice.","District areas use the old 15-district boundaries (ICAR-CSSRI 2017)."],"climate":{"source_id":"nasa_power","period":"25-year Meteorological and Solar Monthly & Annual Climatologies (January 2001 - December 2025)","accessed":"2026-11-28","units":{"t2m_c":"average air temperature at 2 m, deg C","t2m_highest_c":"hottest hour in the period (NASA T2M_MAX), deg C; not the average daily high","t2m_lowest_c":"coldest hour in the period (NASA T2M_MIN), deg C; not the average daily low","rain_mm":"mm per month (PRECTOTCORR mm/day x days in month); annual = sum of months"}}}};</script>
 <script>
-// ---------- data (real, sourced) ----------
-const DIST = [
- ['Kachchh',607336,13430,620766,27.9,'yes',23.25,69.67],
- ['Banaskantha',211722,83240,294962,13.3,'no',24.17,72.43],
- ['Ahmadabad',161479,116428,277907,12.5,'verify',23.02,72.57],
- ['Mehsana',117684,126077,243761,11.0,'no',23.60,72.38],
- ['Surendranagar',135170,98259,233429,10.5,'no',22.73,71.64],
- ['Junagadh',39800,69358,109158,4.9,'yes',21.52,70.46],
- ['Bhavnagar',78414,21249,99663,4.5,'yes',21.76,72.15],
- ['Jamnagar',82389,13389,95778,4.3,'yes',22.47,70.06],
- ['Bharuch',62561,0,62561,2.8,'yes',21.70,72.98],
- ['Rajkot',57634,0,57634,2.6,'verify',22.30,70.80],
- ['Amreli',42952,0,42952,1.9,'yes',21.60,71.22],
- ['Kheda',37852,0,37852,1.7,'no',22.69,72.86],
- ['Surat',26287,0,26287,1.2,'yes',21.17,72.83],
- ['Valsad',15427,0,15427,0.7,'yes',20.61,72.93],
- ['Vadodara',3863,0,3863,0.2,'no',22.31,73.18]
-].map(([name,saline,sodic,total,share,coastal,lat,lon])=>({name,saline,sodic,total,share,coastal,lat,lon})); // lat/lon = approx district HQ
-const byName = Object.fromEntries(DIST.map(d=>[d.name,d]));
-
-const REGIONS = [
- {id:'kachchh',cls:'r1',name:'Kachchh',d:['Kachchh'],note:'Largest saline area. Sandy saline soils; native halophytes like Suaeda and Aeluropus.'},
- {id:'saurashtra',cls:'r2',name:'Saurashtra coast',d:['Bhavnagar','Amreli','Junagadh','Jamnagar'],note:'Seawater ingress into groundwater; farmers report lost groundnut and millet yields (grade C).'},
- {id:'bhal',cls:'r3',name:'Bhal & Bara tracts',d:['Ahmadabad','Bharuch','Vadodara'],note:'Saline black soils (Vertisols). Where desi cotton G Cot 23 was trialled.'},
- {id:'south',cls:'r4',name:'South Gujarat coast',d:['Surat','Valsad'],note:'Smaller areas. 2003 plan named Olpad, Choryasi and Hansot as hotspots.'},
- {id:'north',cls:'r5',name:'North Gujarat',d:['Banaskantha','Mehsana','Surendranagar'],note:'Inland saline and sodic land; the largest sodic share.'}
-];
-const regionOf = n => REGIONS.find(r=>r.d.includes(n));
-
-const ESTIMATES = [
- ['2.222 Mha','1.68 saline · 0.54 sodic','ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2','https://krishi.icar.gov.in/jspui/bitstream/123456789/10792/1/Reclamation%20and%20Management.pdf'],
- ['2.105 Mha','4.62 coastal saline · 10.98 inland saline · 5.45 inland alkali (lakh ha)','Chinchmalatpure, J. Indian Soc. Coastal Agric. Res. 36(2)','https://epubs.icar.org.in/index.php/JISCAR/article/view/89000'],
- ['2.22 Mha','76% saline · 24% sodic','Agropedology paper (AAZ), GIS database','https://epubs.icar.org.in/index.php/AAZ/article/view/63743/26256'],
- ['2.23 Mha','—','Sharma et al. (Frontiers), quoted by IndiaSpend (grade C until original checked)','https://www.indiaspend.com/agriculture/in-gujarat-agriculture-in-stress-due-to-saltwater-ingress-882484']
-];
-
-const SOURCES = [
- ['ICAR-CSSRI RRS Bharuch, Technical Manual 2017/07','District table, crops, halophytes','https://krishi.icar.gov.in/jspui/bitstream/123456789/10792/1/Reclamation%20and%20Management.pdf'],
- ['ICAR news: herbaceum cotton for saline soils of Gujarat','G Cot 23 trial yields','https://icar.org.in/node/2251'],
- ['PSA livelihood portal: CSC-057','CSC-057 tolerance and yield','https://www.psa.gov.in/livelihood/10130'],
- ['FAO Irrigation & Drainage Paper 29, Table A1.1','Crop salt tolerance (groundnut)','https://www.fao.org/3/Y4263E/y4263e0e.htm'],
- ['Chinchmalatpure, coastal Gujarat (ISCAR)','Alternative state total','https://epubs.icar.org.in/index.php/JISCAR/article/view/89000'],
- ['Halophytes of Kachchh (PMC10541406)','Halophyte species, Kachchh coastline','https://pmc.ncbi.nlm.nih.gov/articles/PMC10541406'],
- ['IndiaSpend: Gujarat saltwater ingress','Saurashtra impacts (grade C)','https://www.indiaspend.com/agriculture/in-gujarat-agriculture-in-stress-due-to-saltwater-ingress-882484'],
- ['Tata Trusts Horizons 2023','Salinity ingress in Saurashtra (grade C)','https://horizons.tatatrusts.org/2023/april/tata-trusts-horizons-no-longer-at-sea-cspc.html']
-];
-
-// Crops: `facts` + grade are sourced (data brief §4). `s` = SAMPLE model parameters, not sourced.
-const CROPS = [
- {id:'gcot23',name:'Desi cotton',variety:'G Cot 23',soil:'saline',grade:'B',water:'medium',season:['kharif'],max:14,
-  facts:'Seed cotton 1.7–1.8 t/ha at 9.4–10.2 dS/m in Dhandhuka (Ahmedabad); yielded well up to 11.2 dS/m; 1.8–1.9 t/ha on-farm in Bhal & Bara.',src:'ICAR news; CSSRI manual',url:'https://icar.org.in/node/2251',food:'Fibre and cottonseed. Not a food crop.',
-  s:{thr:8,slope:5,y:[1.9,2.2],price:[55000,65000,72000],cost:[35000,45000]}},
- {id:'csc057',name:'Desi cotton',variety:'CSC-057',soil:'saline',grade:'B',water:'medium',season:['kharif'],max:12,
-  facts:'Salt tolerant to ECe 9.0 dS/m. 14.6 q/ha seed cotton, 8.1% above the check variety.',src:'PSA livelihood portal',url:'https://www.psa.gov.in/livelihood/10130',food:'Fibre and cottonseed. Not a food crop.',
-  s:{thr:7.5,slope:5.5,y:[1.5,1.8],price:[55000,65000,72000],cost:[35000,45000]}},
- {id:'dill',name:'Dill (suva)',variety:'Local',soil:'saline',grade:'B',water:'low',season:['rabi'],max:12,
-  facts:'2.6 q/ha seed on residual moisture. About Rs 16,500/ha net return, benefit-cost 2.75 under saline irrigation.',src:'CSSRI manual',url:'https://krishi.icar.gov.in/jspui/bitstream/123456789/10792/1/Reclamation%20and%20Management.pdf',food:'Spice seed. Nutrition per ha not yet sourced.',
-  s:{thr:5,slope:8,y:[0.24,0.30],price:[80000,100000,120000],cost:[8000,11000]}},
- {id:'forage',name:'Forage grasses',variety:'Dichanthium / Leptochloa',soil:'saline',grade:'B',water:'low',season:['kharif','rabi'],max:14,
-  facts:'Suit soils up to 8–10 dS/m. 1.9 t/ha and 3.2 t/ha on moderately saline soils.',src:'CSSRI manual',url:'https://krishi.icar.gov.in/jspui/bitstream/123456789/10792/1/Reclamation%20and%20Management.pdf',food:'Livestock fodder (feeds via milk).',
-  s:{thr:8,slope:6,y:[2.5,3.5],price:[2500,3500,4500],cost:[6000,9000]}},
- {id:'salvadora',name:'Salvadora persica',variety:'Tree',soil:'saline',grade:'C',water:'low',season:['kharif','rabi'],max:55,
-  facts:'Grows on saline black soil up to 55 dS/m. Salinity falls by year 4, allowing intercropping. About Rs 7,000/ha reported return.',src:'CSSRI manual',url:'https://krishi.icar.gov.in/jspui/bitstream/123456789/10792/1/Reclamation%20and%20Management.pdf',food:'Seed oil (non-edible uses). Not a food crop.',
-  s:{thr:20,slope:1.5,y:[0.4,0.8],price:[15000,20000,25000],cost:[3000,6000]}},
- {id:'wheat',name:'Wheat',variety:'KRL series',soil:'both',grade:'D',facts:'Listed for Gujarat salt-affected zones. No Gujarat yield or salinity limit found.',src:'CSSRI manual, Table 7',food:'Staple grain'},
- {id:'mustard',name:'Mustard',variety:'CS 52–58',soil:'sodic',grade:'D',facts:'Salt-tolerant cultivars, not proven for Gujarat.',src:'CSSRI manual, Table 7',food:'Edible oil'},
- {id:'cumin',name:'Cumin',variety:'—',soil:'saline',grade:'D',facts:'Listed for Bhal / Middle Gujarat. No yields under salinity found.',src:'CSSRI manual',food:'Spice'},
- {id:'castor',name:'Castor',variety:'—',soil:'saline',grade:'D',facts:'Listed for salt-affected zones. No yields under salinity found.',src:'CSSRI manual',food:'Non-edible oil'},
- {id:'bajra',name:'Pearl millet (bajra)',variety:'—',soil:'saline',grade:'D',facts:'Listed for salt-affected zones. No yields under salinity found.',src:'CSSRI manual',food:'Staple grain'},
- {id:'salicornia',name:'Salicornia',variety:'S. brachiata',soil:'saline',grade:'D',facts:'Grows naturally on the coast. Needs tidal flushing; plant-salt costs more than ordinary salt. No yield or price data.',src:'Down To Earth; CSMCRI',food:'Vegetable / plant salt'}
-];
-const SENSITIVE = [{name:'Groundnut',thr:3.2,slope:29,src:'FAO I&D 29, Table A1.1',note:'widely grown in Saurashtra'}];
-
-// ---------- engine (prototype) ----------
-const ry = (e,thr,slope)=>Math.min(1,Math.max(0,1-Math.max(0,e-thr)*slope/100)); // Maas-Hoffman threshold-slope
-function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function tri(u,a,m,b){const c=(m-a)/(b-a);return u<c?a+Math.sqrt(u*(b-a)*(m-a)):b-Math.sqrt((1-u)*(b-a)*(b-m))}
-function simulate(c,lo,hi,n=5000,seed=7){
-  const r=rng(seed),out=new Float64Array(n),s=c.s;
-  for(let i=0;i<n;i++){
-    const e=lo+(hi-lo)*r(), y=(s.y[0]+(s.y[1]-s.y[0])*r())*ry(e,s.thr,s.slope);
-    out[i]=y*tri(r(),...s.price)-(s.cost[0]+(s.cost[1]-s.cost[0])*r());
-  }
-  const sorted=Float64Array.from(out).sort(), q=p=>sorted[Math.floor(p*(n-1))];
-  let loss=0;for(const v of out)if(v<0)loss++;
-  return {p10:q(.1),p50:q(.5),p90:q(.9),loss:loss/n,draws:out};
-}
-function recommend(st){
-  const ranked=[],dropped=[],warn=[];
-  for(const c of CROPS){
-    if(st.soil==='sodic'&&c.soil==='saline'){dropped.push([c,'Evidence is for saline soil only']);continue}
-    if(c.grade==='D'){dropped.push([c,'Insufficient data (grade D)']);continue}
-    if(st.lo>c.max){dropped.push([c,`Above tolerance (max ≈${c.max} dS/m, sample)`]);continue}
-    if(st.season!=='any'&&!c.season.includes(st.season)){dropped.push([c,`Not a ${st.season} crop`]);continue}
-    if(st.water==='rain'&&c.water==='medium'){dropped.push([c,'Needs more water than rain alone gives']);continue}
-    const caveats=[];
-    if(st.hi>c.max)caveats.push('Part of your range is above this crop\'s limit.');
-    if(st.soil==='unknown')caveats.push('Soil type unknown: tolerance assumes saline soil.');
-    if(st.water==='well')caveats.push('Saline well water can add salt each season.');
-    ranked.push({c,...simulate(c,st.lo,st.hi),caveats,ryLo:ry(st.hi,c.s.thr,c.s.slope),ryHi:ry(st.lo,c.s.thr,c.s.slope)});
-  }
-  /* FAO thresholds are ECe-based; don't apply to sodic soil */ if(st.soil!=='sodic')for(const g of SENSITIVE){const a=ry(st.hi,g.thr,g.slope),b=ry(st.lo,g.thr,g.slope);if(a<.9)warn.push({...g,a,b})}
-  ranked.sort((x,y)=>y.p50-x.p50);
-  return {ranked,dropped,warn};
-}
+// Built by scripts/build_dashboard.py: engine.js + data/*.json are embedded above. Edit dashboard.template.html, not dashboard.html.
+const D = window.CROPWISE_DATA, E = window.CropwiseEngine, META = D.meta;
+const DRAWS = { n: 5000 };
 
 // ---------- helpers ----------
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const fmt=n=>Math.round(n).toLocaleString('en-IN');
-const rs=n=>(n<0?'−₹':'₹')+fmt(Math.abs(n));
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const lossWord=p=>p<.1?['unlikely','lo']:p<.4?['possible','mid']:['likely','hi'];
-const C={ink:'#16301B',muted:'#53695A',accent:'#2E7D32',leaf:'#7CB342',saline:'#C9971E',sodic:'#7B5EA7',bad:'#B3261E',grid:'rgba(46,125,50,.12)'};
-const plotBase={paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter, system-ui, sans-serif',color:C.ink,size:12},margin:{l:56,r:16,t:10,b:44},hoverlabel:{bgcolor:'#fff',bordercolor:C.accent,font:{color:C.ink}}};
-const cfg={displayModeBar:false,responsive:true};
-const hasPlotly=()=>typeof Plotly!=='undefined';
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const fmt = (n) => Math.round(n).toLocaleString('en-IN');
+const rs = (n) => (n < 0 ? '−₹' : '₹') + fmt(Math.abs(n));
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const lossWord = (p) => (p < 0.1 ? ['unlikely', 'lo'] : p < 0.4 ? ['possible', 'mid'] : ['likely', 'hi']);
+const SRC = Object.fromEntries(D.sources.map((s) => [s.source_id, s]));
+const srcLink = (id) => (SRC[id] && /^https:\/\//.test(SRC[id].url) ? `<a href="${esc(SRC[id].url)}" target="_blank" rel="noopener">${esc(id)}</a>` : esc(id));
+const C = { ink: '#16301B', muted: '#53695A', accent: '#2E7D32', leaf: '#7CB342', saline: '#C9971E', sodic: '#7B5EA7', bad: '#B3261E', grid: 'rgba(46,125,50,.12)' };
+const plotBase = { paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { family: 'Inter, system-ui, sans-serif', color: C.ink, size: 12 },
+  margin: { l: 56, r: 16, t: 10, b: 44 }, hoverlabel: { bgcolor: '#fff', bordercolor: C.accent, font: { color: C.ink } } };
+const cfg = { displayModeBar: false, responsive: true };
+const hasPlotly = () => typeof Plotly !== 'undefined';
+
+// ---------- data from the bundle ----------
+const DIST = D.districts.map((d) => ({ name: d.district_old_unit, saline: d.saline_ha, sodic: d.sodic_ha, total: d.total_ha,
+  share: d.share_of_state_total_pct, coastal: d.coastal, lat: d.lat, lon: d.lon, region: d.region_id, hq: d.hq_town, climate: d.climate }))
+  .sort((a, b) => b.total - a.total);
+const byName = Object.fromEntries(DIST.map((d) => [d.name, d]));
+const REGION_INFO = {  // display text only; membership comes from district_meta.region_id
+  kachchh: { cls: 'r1', name: 'Kachchh', note: 'Largest saline area. Sandy saline soils; native halophytes like Suaeda and Aeluropus.' },
+  saurashtra: { cls: 'r2', name: 'Saurashtra', note: 'Seawater ingress into groundwater; groundnut and millet yields hit (grade C reports).' },
+  bhal: { cls: 'r3', name: 'Bhal & Bara tracts', note: 'Saline black soils (Vertisols). Where desi cotton G Cot 23 was trialled.' },
+  south: { cls: 'r4', name: 'South Gujarat coast', note: 'Smaller areas; wettest districts. Olpad, Choryasi, Hansot hotspots.' },
+  north: { cls: 'r5', name: 'North Gujarat', note: 'Inland saline and sodic land; the largest sodic share.' },
+};
+const REGIONS = Object.entries(REGION_INFO).map(([id, r]) => ({ id, ...r, d: DIST.filter((x) => x.region === id).map((x) => x.name) }))
+  .filter((r) => r.d.length);
+const regionOf = (n) => REGIONS.find((r) => r.d.includes(n));
+const CROP = Object.fromEntries(D.crops.map((c) => [c.crop_id, c]));
+const ESTIMATES = [  // gujarat_area_estimates.csv
+  ['2.222 Mha', '1.68 saline · 0.54 sodic', 'ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2', 'cssri_manual_2017'],
+  ['2.105 Mha', '4.62 coastal saline · 10.98 inland saline · 5.45 inland alkali (lakh ha)', 'Chinchmalatpure, J. Indian Soc. Coastal Agric. Res. 36(2)', 'chinchmalatpure_iscar'],
+  ['2.22 Mha', '76% saline · 24% sodic', 'Agropedology paper (AAZ), GIS database', 'aaz_gis'],
+  ['2.23 Mha', '—', 'Sharma et al. (Frontiers), quoted by IndiaSpend (grade C)', 'indiaspend_ingress'],
+];
 
 // ---------- state ----------
-const st={view:'overview',metric:'total',district:'Kachchh',region:null,aud:'r',soil:'saline',lo:6,hi:10,water:'any',season:'any',recDist:'Ahmadabad',crop:null};
+const st = { view: 'overview', metric: 'total', district: DIST[0].name, region: null, aud: 'r', soil: 'saline', lo: 6, hi: 10,
+  water: 'any', season: 'any', recDist: 'Ahmadabad', crop: null, preset: 'balanced' };
+const site = () => ({ district: st.recDist, soil_type: st.soil, ece_low_dsm: st.lo, ece_high_dsm: st.hi,
+  water_source: st.water === 'any' ? null : st.water, season: st.season === 'any' ? null : st.season,
+  ph: $('#f-ph').value === '' ? null : +$('#f-ph').value, esp_pct: $('#f-esp').value === '' ? null : +$('#f-esp').value });
+let lastRec = null;
 
 // ---------- map ----------
-const OUT=[[68.6,23.85],[68.9,24.1],[69.4,24.3],[70,24.45],[70.6,24.5],[71.1,24.65],[71.6,24.55],[72.1,24.6],[72.6,24.65],[73.1,24.45],[73.3,24.05],[73.7,23.75],[74,23.55],[74.3,23.25],[74.45,22.95],[74.2,22.5],[73.95,22.1],[74.1,21.6],[73.85,21.2],[73.6,20.85],[73.45,20.45],[73.2,20.2],[72.85,20.15],[72.75,20.5],[72.8,20.95],[72.65,21.3],[72.6,21.65],[72.65,22],[72.55,22.3],[72.35,22.3],[72.25,22],[72.15,21.7],[71.95,21.3],[71.6,21],[71.2,20.8],[70.8,20.75],[70.35,20.95],[69.95,21.25],[69.6,21.65],[69.2,22.05],[68.95,22.35],[69.15,22.45],[69.55,22.4],[69.95,22.5],[70.3,22.75],[70.5,22.95],[70.25,23.05],[69.9,22.85],[69.5,22.8],[69.1,22.85],[68.75,23.05],[68.45,23.35],[68.45,23.65]];
-const P=(lon,lat)=>[24+(lon-68)*0.92*88,24+(24.9-lat)*88];
-function drawMap(){
-  const svg=$('#map'), m=st.metric, max=Math.max(...DIST.map(d=>d[m]))||1;
-  const col=m==='saline'?C.saline:m==='sodic'?C.sodic:C.accent;
-  const sel=st.region?REGIONS.find(r=>r.id===st.region).d:null;
-  let h=`<defs><radialGradient id="land" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#F7FBF2"/><stop offset="1" stop-color="#E4F0DA"/></radialGradient></defs>`;
-  h+=`<path d="M${OUT.map(p=>P(...p).map(v=>v.toFixed(1)).join(',')).join('L')}Z" fill="url(#land)" stroke="#9CC58A" stroke-width="1.5"/>`;
-  h+=`<text x="40" y="420" fill="#6E8F78" font-size="13" font-style="italic">Arabian Sea</text><text x="56" y="236" fill="#6E8F78" font-size="12" font-style="italic">Gulf of Kachchh</text>`;
-  for(const d of [...DIST].sort((a,b)=>b[m]-a[m])){
-    const [x,y]=P(d.lon,d.lat), r=d[m]?4+Math.sqrt(d[m]/max)*36:3;
-    const dim=sel&&!sel.includes(d.name), on=st.district===d.name;
-    h+=`<g class="dot" data-n="${d.name}" tabindex="0" role="button" aria-label="${d.name}: ${fmt(d[m])} hectares ${m}" style="cursor:pointer;opacity:${dim?.25:1}">
-      <circle cx="${x}" cy="${y}" r="${r}" fill="${col}" fill-opacity="${d[m]?.55:.15}" stroke="${on?C.ink:'#fff'}" stroke-width="${on?3:1.5}" ${d.coastal==='yes'?'stroke-dasharray="4 3"':''}/>
-      <text x="${x}" y="${y+r+12}" text-anchor="middle" font-size="11" fill="${C.ink}" font-weight="${on?700:500}">${d.name}</text></g>`;
+const OUT = [[68.6,23.85],[68.9,24.1],[69.4,24.3],[70,24.45],[70.6,24.5],[71.1,24.65],[71.6,24.55],[72.1,24.6],[72.6,24.65],[73.1,24.45],[73.3,24.05],[73.7,23.75],[74,23.55],[74.3,23.25],[74.45,22.95],[74.2,22.5],[73.95,22.1],[74.1,21.6],[73.85,21.2],[73.6,20.85],[73.45,20.45],[73.2,20.2],[72.85,20.15],[72.75,20.5],[72.8,20.95],[72.65,21.3],[72.6,21.65],[72.65,22],[72.55,22.3],[72.35,22.3],[72.25,22],[72.15,21.7],[71.95,21.3],[71.6,21],[71.2,20.8],[70.8,20.75],[70.35,20.95],[69.95,21.25],[69.6,21.65],[69.2,22.05],[68.95,22.35],[69.15,22.45],[69.55,22.4],[69.95,22.5],[70.3,22.75],[70.5,22.95],[70.25,23.05],[69.9,22.85],[69.5,22.8],[69.1,22.85],[68.75,23.05],[68.45,23.35],[68.45,23.65]];
+const P = (lon, lat) => [24 + (lon - 68) * 0.92 * 88, 24 + (24.9 - lat) * 88];
+function drawMap() {
+  const svg = $('#map'), m = st.metric, max = Math.max(...DIST.map((d) => d[m])) || 1;
+  const col = m === 'saline' ? C.saline : m === 'sodic' ? C.sodic : C.accent;
+  const sel = st.region ? REGIONS.find((r) => r.id === st.region).d : null;
+  let h = `<defs><radialGradient id="land" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#F7FBF2"/><stop offset="1" stop-color="#E4F0DA"/></radialGradient></defs>`;
+  h += `<path d="M${OUT.map((p) => P(...p).map((v) => v.toFixed(1)).join(',')).join('L')}Z" fill="url(#land)" stroke="#9CC58A" stroke-width="1.5"/>`;
+  h += `<text x="40" y="420" fill="#6E8F78" font-size="13" font-style="italic">Arabian Sea</text><text x="56" y="236" fill="#6E8F78" font-size="12" font-style="italic">Gulf of Kachchh</text>`;
+  for (const d of [...DIST].sort((a, b) => b[m] - a[m])) {
+    const [x, y] = P(d.lon, d.lat), r = d[m] ? 4 + Math.sqrt(d[m] / max) * 36 : 3;
+    const dim = sel && !sel.includes(d.name), on = st.district === d.name;
+    h += `<g class="dot" data-n="${esc(d.name)}" tabindex="0" role="button" aria-label="${esc(d.name)}: ${fmt(d[m])} hectares ${m}" style="cursor:pointer;opacity:${dim ? 0.25 : 1}">
+      <circle cx="${x}" cy="${y}" r="${r}" fill="${col}" fill-opacity="${d[m] ? 0.55 : 0.15}" stroke="${on ? C.ink : '#fff'}" stroke-width="${on ? 3 : 1.5}" ${d.coastal === 'yes' ? 'stroke-dasharray="4 3"' : ''}/>
+      <text x="${x}" y="${y + r + 12}" text-anchor="middle" font-size="12" fill="${C.ink}" font-weight="${on ? 700 : 500}">${esc(d.name)}</text></g>`;
   }
-  svg.innerHTML=h;
-  const tip=$('#tip'),box=$('#mapbox');
-  svg.querySelectorAll('.dot').forEach(g=>{
-    const d=byName[g.dataset.n];
-    g.onmousemove=e=>{const b=box.getBoundingClientRect();tip.hidden=false;
-      tip.innerHTML=`<b>${d.name}</b><div class="num">Total ${fmt(d.total)} ha</div><div class="num" style="color:${C.saline}">Saline ${fmt(d.saline)} ha</div><div class="num" style="color:${C.sodic}">Sodic ${fmt(d.sodic)} ha</div><div class="muted">${d.share}% of state</div>`;
-      let lx=e.clientX-b.left+14; if(lx>b.width-180)lx-=200; tip.style.left=lx+'px';tip.style.top=(e.clientY-b.top+10)+'px'};
-    g.onmouseleave=()=>tip.hidden=true;
-    g.onclick=()=>selectDistrict(d.name);
-    g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectDistrict(d.name)}};
+  svg.innerHTML = h;
+  const tip = $('#tip'), box = $('#mapbox');
+  svg.querySelectorAll('.dot').forEach((g) => {
+    const d = byName[g.dataset.n];
+    g.onmousemove = (e) => { const b = box.getBoundingClientRect(); tip.hidden = false;
+      tip.innerHTML = `<b>${esc(d.name)}</b> <span class="muted">(${esc(d.hq)})</span><div class="num">Total ${fmt(d.total)} ha</div><div class="num" style="color:${C.saline}">Saline ${fmt(d.saline)} ha</div><div class="num" style="color:${C.sodic}">Sodic ${fmt(d.sodic)} ha</div><div class="muted">${d.share}% of state</div>`;
+      let lx = e.clientX - b.left + 14; if (lx > b.width - 180) lx -= 200; tip.style.left = lx + 'px'; tip.style.top = (e.clientY - b.top + 10) + 'px'; };
+    g.onmouseleave = () => (tip.hidden = true);
+    g.onclick = () => selectDistrict(d.name);
+    g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectDistrict(d.name); } };
   });
 }
 
-function drawDetail(){
-  const el=$('#detail');
-  if(st.region&&!st.district){
-    const r=REGIONS.find(x=>x.id===st.region), ds=r.d.map(n=>byName[n]);
-    const t=ds.reduce((a,d)=>a+d.total,0),sa=ds.reduce((a,d)=>a+d.saline,0),so=ds.reduce((a,d)=>a+d.sodic,0);
-    el.innerHTML=`<div class="chip">Region</div><h2>${r.name}</h2><p class="muted" style="margin:0">${r.note}</p>
-      <div class="stats"><div class="stat"><div class="lab">Total</div><div class="v num">${fmt(t)} ha</div></div><div class="stat"><div class="lab">Share of state</div><div class="v num">${(t/2222000*100).toFixed(1)}%</div></div>
+function climateBlock(d) {
+  const c = d.climate;
+  if (!c) return '<div class="small muted">Climate: not fetched yet.</div>';
+  const months = Object.entries(c.months), wet = months.reduce((a, b) => (b[1].rain_mm > a[1].rain_mm ? b : a));
+  const bars = months.map(([m, v]) => `<i title="${m}: ${v.rain_mm} mm" style="display:inline-block;width:7%;margin-right:1%;height:${Math.max(2, v.rain_mm / 6)}px;background:var(--leaf);border-radius:2px;vertical-align:bottom"></i>`).join('');
+  return `<div class="stat"><div class="lab">Climate at ${esc(d.hq)} (NASA POWER 2001–2025)</div>
+    <div class="num" style="margin:4px 0">${fmt(c.annual.rain_mm)} mm rain/yr · ${c.annual.t2m_c.toFixed(1)} °C average · wettest ${wet[0]}</div>
+    <div style="height:56px;display:flex;align-items:flex-end" aria-label="Monthly rainfall bars">${bars}</div>
+    <div class="small muted r-only">Indicative: coarse grid; see Data quality.</div></div>`;
+}
+
+function drawDetail() {
+  const el = $('#detail');
+  if (st.region && !st.district) {
+    const r = REGIONS.find((x) => x.id === st.region), ds = r.d.map((n) => byName[n]);
+    const t = ds.reduce((a, d) => a + d.total, 0), sa = ds.reduce((a, d) => a + d.saline, 0), so = ds.reduce((a, d) => a + d.sodic, 0);
+    el.innerHTML = `<div class="chip">Region</div><h2>${esc(r.name)}</h2><p class="muted" style="margin:0">${esc(r.note)}</p>
+      <div class="stats"><div class="stat"><div class="lab">Total</div><div class="v num">${fmt(t)} ha</div></div><div class="stat"><div class="lab">Share of state</div><div class="v num">${(t / 2222000 * 100).toFixed(1)}%</div></div>
       <div class="stat"><div class="lab">Saline</div><div class="v num" style="color:${C.saline}">${fmt(sa)}</div></div><div class="stat"><div class="lab">Sodic</div><div class="v num" style="color:${C.sodic}">${fmt(so)}</div></div></div>
-      <div class="small muted">Districts: ${r.d.join(', ')}</div>
+      <div class="small muted">Districts: ${r.d.map(esc).join(', ')}</div>
       <div class="row-end" style="justify-content:flex-start"><button class="btn" id="clearRegion">Clear filter</button></div>`;
-    $('#clearRegion').onclick=()=>{st.region=null;st.district='Kachchh';renderOverview()};
+    $('#clearRegion').onclick = () => { st.region = null; st.district = DIST[0].name; renderOverview(); };
     return;
   }
-  const d=byName[st.district], r=regionOf(d.name), salPct=d.total?d.saline/d.total*100:0;
-  const soil=d.sodic/d.total>.4?'mixed saline and sodic':'mostly saline';
-  el.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip">${r?r.name:'Other district'}</span>${d.coastal==='yes'?'<span class="chip">Coastal</span>':d.coastal==='verify'?'<span class="chip warn">Coastal? verify</span>':''}</div>
-    <h2>${d.name}</h2>
+  const d = byName[st.district], r = regionOf(d.name), salPct = d.total ? d.saline / d.total * 100 : 0;
+  const mostlySodic = d.sodic > 0.4 * d.total;
+  el.innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip">${esc(r ? r.name : 'Other district')}</span>${d.coastal === 'yes' ? '<span class="chip">Coastal</span>' : d.coastal === 'verify' ? '<span class="chip warn">Coastal? verify</span>' : ''}</div>
+    <h2>${esc(d.name)}</h2>
     <div class="stats">
       <div class="stat"><div class="lab">Salt-affected</div><div class="v num">${fmt(d.total)} ha</div></div>
-      <div class="stat"><div class="lab">Rank / share</div><div class="v num">#${[...DIST].sort((a,b)=>b.total-a.total).indexOf(d)+1} · ${d.share}%</div></div>
+      <div class="stat"><div class="lab">Rank / share</div><div class="v num">#${DIST.indexOf(d) + 1} · ${d.share}%</div></div>
       <div class="stat"><div class="lab">Saline</div><div class="v num" style="color:${C.saline}">${fmt(d.saline)}</div></div>
       <div class="stat"><div class="lab">Sodic</div><div class="v num" style="color:${C.sodic}">${fmt(d.sodic)}</div></div>
     </div>
-    <div class="split" aria-hidden="true"><i style="width:${salPct}%;background:var(--saline)"></i><i style="width:${100-salPct}%;background:var(--sodic)"></i></div>
-    <p style="margin:0" class="d-only">${d.name} has about ${(d.total/100000).toFixed(1)} lakh ha of salt-affected land, ${soil}. ${d.sodic>0.4*d.total?'Sodic land needs different crops and usually gypsum.':'Salt-tolerant crops for saline land are the first option.'}</p>
-    <p style="margin:0" class="small muted r-only">Source: ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2 (old district boundaries). Coastal flag is our own classification.</p>
-    <div class="row-end" style="justify-content:flex-start"><button class="btn primary" id="goRec">Find crops for ${d.name}</button></div>`;
-  $('#goRec').onclick=()=>{st.recDist=d.name;st.soil=d.sodic>0.4*d.total?'unknown':'saline';location.hash='recommender'};
+    <div class="split" aria-hidden="true"><i style="width:${salPct}%;background:var(--saline)"></i><i style="width:${100 - salPct}%;background:var(--sodic)"></i></div>
+    ${climateBlock(d)}
+    <p style="margin:0" class="d-only">${esc(d.name)} has about ${(d.total / 100000).toFixed(1)} lakh ha of salt-affected land, ${mostlySodic ? 'mixed saline and sodic. Sodic land needs different crops and usually gypsum.' : 'mostly saline. Salt-tolerant crops for saline land are the first option.'}</p>
+    <p style="margin:0" class="small muted r-only">Areas: ${srcLink('cssri_manual_2017')} Table 2 (old district boundaries). HQ: ${srcLink('wikipedia_gujarat_district_hqs')}.</p>
+    <div class="row-end" style="justify-content:flex-start"><button class="btn primary" id="goRec">Find crops for ${esc(d.name)}</button></div>`;
+  $('#goRec').onclick = () => { st.recDist = d.name; st.soil = mostlySodic ? 'unknown' : 'saline'; location.hash = 'recommender'; };
 }
 
-function drawRail(){
-  const sel=st.region?REGIONS.find(r=>r.id===st.region).d:null, max=DIST[0].total;
-  const cur=st.view==='recommender'?st.recDist:st.district;
-  $('#rail').innerHTML=[...DIST].sort((a,b)=>b.total-a.total).map(d=>`<li><button data-n="${d.name}" aria-pressed="${cur===d.name}" class="${sel&&!sel.includes(d.name)?'dim':''}">
-    <span class="row"><span>${d.name}</span><span class="num muted">${(d.total/1000).toFixed(0)}k</span></span>
-    <span class="minibar"><i style="width:${d.saline/max*100}%;background:var(--saline)"></i><i style="width:${d.sodic/max*100}%;background:var(--sodic)"></i></span></button></li>`).join('');
-  $$('#rail button').forEach(b=>b.onclick=()=>{
-    if(st.view==='recommender'){st.recDist=b.dataset.n;renderRec();drawRail()}
-    else{selectDistrict(b.dataset.n);if(st.view!=='overview')location.hash='overview'}});
+function drawRail() {
+  const sel = st.region ? REGIONS.find((r) => r.id === st.region).d : null, max = DIST[0].total;
+  const cur = st.view === 'recommender' ? st.recDist : st.district;
+  $('#rail').innerHTML = DIST.map((d) => `<li><button data-n="${esc(d.name)}" aria-pressed="${cur === d.name}" class="${sel && !sel.includes(d.name) ? 'dim' : ''}">
+    <span class="row"><span>${esc(d.name)}</span><span class="num muted">${(d.total / 1000).toFixed(0)}k</span></span>
+    <span class="minibar"><i style="width:${d.saline / max * 100}%;background:var(--saline)"></i><i style="width:${d.sodic / max * 100}%;background:var(--sodic)"></i></span></button></li>`).join('');
+  $$('#rail button').forEach((b) => (b.onclick = () => {
+    if (st.view === 'recommender') { st.recDist = b.dataset.n; renderRec(); drawRail(); }
+    else { selectDistrict(b.dataset.n); if (st.view !== 'overview') location.hash = 'overview'; }
+  }));
 }
 
-function drawRegions(){
-  $('#regions').innerHTML=REGIONS.map(r=>{const t=r.d.reduce((a,n)=>a+byName[n].total,0);
-    return `<button class="region ${r.cls}" data-r="${r.id}" aria-pressed="${st.region===r.id}"><span class="rn">${r.name}</span><span class="rv num">${(t/100000).toFixed(2)} <small style="font-size:13px;font-weight:500">lakh ha</small></span><span class="rd">${r.note}</span></button>`}).join('');
-  $$('.region').forEach(b=>b.onclick=()=>{st.region=st.region===b.dataset.r?null:b.dataset.r;st.district=st.region?null:'Kachchh';renderOverview()});
+function drawRegions() {
+  $('#regions').innerHTML = REGIONS.map((r) => { const t = r.d.reduce((a, n) => a + byName[n].total, 0);
+    return `<button class="region ${r.cls}" data-r="${r.id}" aria-pressed="${st.region === r.id}"><span class="rn">${esc(r.name)}</span><span class="rv num">${(t / 100000).toFixed(2)} <small style="font-size:13px;font-weight:500">lakh ha</small></span><span class="rd">${esc(r.note)}</span></button>`; }).join('');
+  $$('.region').forEach((b) => (b.onclick = () => { st.region = st.region === b.dataset.r ? null : b.dataset.r; st.district = st.region ? null : DIST[0].name; renderOverview(); }));
 }
 
-function drawBar(){
-  if(!hasPlotly()){$('#bar').innerHTML='<p class="muted">Chart library did not load.</p>';return}
-  const ds=[...DIST].sort((a,b)=>b.total-a.total), sel=st.region?REGIONS.find(r=>r.id===st.region).d:null;
-  const op=ds.map(d=>sel&&!sel.includes(d.name)?.3:1);
-  Plotly.react('bar',[
-    {type:'bar',name:'Saline',x:ds.map(d=>d.name),y:ds.map(d=>d.saline),marker:{color:C.saline,opacity:op},hovertemplate:'%{x}<br>Saline %{y:,} ha<extra></extra>'},
-    {type:'bar',name:'Sodic',x:ds.map(d=>d.name),y:ds.map(d=>d.sodic),marker:{color:C.sodic,opacity:op},hovertemplate:'%{x}<br>Sodic %{y:,} ha<extra></extra>'}
-  ],{...plotBase,barmode:'stack',bargap:.35,legend:{orientation:'h',y:1.12,x:0},yaxis:{gridcolor:C.grid,tickformat:',',title:{text:'hectares',font:{size:11,color:C.muted}}},xaxis:{tickangle:-35}},cfg);
-  $('#bar').on&&$('#bar').removeAllListeners&&$('#bar').removeAllListeners('plotly_click');
-  $('#bar').on('plotly_click',e=>selectDistrict(e.points[0].x));
+function drawBar() {
+  if (!hasPlotly()) { $('#bar').innerHTML = '<p class="muted">Chart library did not load.</p>'; return; }
+  const sel = st.region ? REGIONS.find((r) => r.id === st.region).d : null, op = DIST.map((d) => (sel && !sel.includes(d.name) ? 0.3 : 1));
+  Plotly.react('bar', [
+    { type: 'bar', name: 'Saline', x: DIST.map((d) => d.name), y: DIST.map((d) => d.saline), marker: { color: C.saline, opacity: op }, hovertemplate: '%{x}<br>Saline %{y:,} ha<extra></extra>' },
+    { type: 'bar', name: 'Sodic', x: DIST.map((d) => d.name), y: DIST.map((d) => d.sodic), marker: { color: C.sodic, opacity: op }, hovertemplate: '%{x}<br>Sodic %{y:,} ha<extra></extra>' },
+  ], { ...plotBase, barmode: 'stack', bargap: 0.35, legend: { orientation: 'h', y: 1.12, x: 0 }, yaxis: { gridcolor: C.grid, tickformat: ',', title: { text: 'hectares', font: { size: 12, color: C.muted } } }, xaxis: { tickangle: -35 } }, cfg);
+  const el = $('#bar'); el.removeAllListeners && el.removeAllListeners('plotly_click'); el.on('plotly_click', (e) => selectDistrict(e.points[0].x));
 }
 
-function selectDistrict(n){st.district=n;if(st.region&&!REGIONS.find(r=>r.id===st.region).d.includes(n))st.region=null;renderOverview()}
-function renderOverview(){drawMap();drawDetail();drawRail();drawRegions();drawBar()}
+function selectDistrict(n) { st.district = n; if (st.region && !REGIONS.find((r) => r.id === st.region).d.includes(n)) st.region = null; renderOverview(); }
+function renderOverview() { drawMap(); drawDetail(); drawRail(); drawRegions(); drawBar(); }
 
 // ---------- recommender ----------
-function bar(res,lo,hi){
-  const pct=v=>((v-lo)/(hi-lo)*100).toFixed(2)+'%';
-  return `<div class="rbar" title="P10 ${rs(res.p10)} · P50 ${rs(res.p50)} · P90 ${rs(res.p90)} per ha"><div class="axis"></div>
-   ${lo<0&&hi>0?`<div class="zero" style="left:${pct(0)}"></div>`:''}
-   <div class="span" style="left:${pct(res.p10)};width:calc(${pct(res.p90)} - ${pct(res.p10)})"></div>
-   <div class="p50" style="left:${pct(res.p50)}"></div>
-   <span class="lbl num r-only" style="left:${pct(res.p50)};top:-14px">${rs(res.p50)}</span></div>`;
+function bar(res, lo, hi) {
+  const pct = (v) => ((v - lo) / (hi - lo) * 100).toFixed(2) + '%';
+  return `<div class="rbar" title="P10 ${rs(res.p10_rs_ha)} · P50 ${rs(res.p50_rs_ha)} · P90 ${rs(res.p90_rs_ha)} per ha"><div class="axis"></div>
+   ${lo < 0 && hi > 0 ? `<div class="zero" style="left:${pct(0)}"></div>` : ''}
+   <div class="span" style="left:${pct(res.p10_rs_ha)};width:calc(${pct(res.p90_rs_ha)} - ${pct(res.p10_rs_ha)})"></div>
+   <div class="p50" style="left:${pct(res.p50_rs_ha)}"></div>
+   <span class="lbl num r-only" style="left:${pct(res.p50_rs_ha)};top:-14px">${rs(res.p50_rs_ha)}</span></div>`;
 }
-function renderRec(){
-  $('#f-dist').value=st.recDist;
-  $$('[data-soil]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.soil===st.soil));
-  $('#sodicFields').hidden=st.soil!=='sodic';
-  $('#f-elo').value=st.lo;$('#f-ehi').value=st.hi;
-  $('#eOut').textContent=`${st.lo} – ${st.hi} dS/m`;
-  const d=byName[st.recDist], out=recommend(st);
-  $('#recTitle').textContent=`Ranked crops · ${d.name}`;
-  $('#recSub').textContent=`${st.soil==='unknown'?'Soil type not sure':st.soil[0].toUpperCase()+st.soil.slice(1)+' soil'} · ECe ${st.lo}–${st.hi} dS/m · net return per hectare, per season`;
-  const all=out.ranked.flatMap(r=>[r.p10,r.p90]), lo=Math.min(0,...all), hi=Math.max(1,...all), pad=(hi-lo)*.06;
-  let h='';
-  if(out.ranked.length){
-    h+=`<div class="croprow thead"><span>Crop</span><span class="h-bar">Net return P10–P90 (₹/ha) · bar = middle</span><span>Loss chance</span><span>Grade</span></div>`;
-    h+=out.ranked.map(r=>{const [w,cls]=lossWord(r.loss);return `<div class="croprow" role="button" tabindex="0" data-c="${r.c.id}" aria-selected="${st.crop===r.c.id}">
-      <div class="nm"><b>${r.c.name}</b><span class="small muted">${r.c.variety}</span></div>
-      <div>${bar(r,lo-pad,hi+pad)}<div class="say d-only">Typical return about ${rs(r.p50)} per ha. Could range ${rs(r.p10)} to ${rs(r.p90)}.</div></div>
-      <div class="loss ${cls} num">${Math.round(r.loss*100)}%<div class="small muted" style="font-weight:400">${w}</div></div>
-      <div><span class="badge ${r.c.grade}" title="Evidence grade ${r.c.grade}">${r.c.grade}</span></div></div>`}).join('');
-  }else{
-    h+=`<div class="empty"><h3>No crop has enough evidence for these conditions</h3><p class="muted" style="margin:6px 0 0">${st.soil==='sodic'?'Our Gujarat evidence is for saline soil. Sodic land usually needs gypsum before cropping. Candidates to research: wheat KRL series, mustard CS 52–58 (grade D, not proven in Gujarat).':'Try a lower salinity range or another season.'}</p></div>`;
+const nutText = (n) => (n.non_food ? 'non-food' : n.kcal_ha == null ? 'not sourced' :
+  [[n.kcal_ha, (v) => `${(v / 1e6).toFixed(1)}M kcal`], [n.protein_kg_ha, (v) => `${fmt(v)} kg protein`],
+   [n.iron_g_ha, (v) => `${fmt(v)} g iron`], [n.zinc_g_ha, (v) => `${fmt(v)} g zinc`]].map(([v, f]) => (v == null ? null : f(v))).filter(Boolean).join(' · ') + ' per ha');
+
+function renderRec() {
+  $('#f-dist').value = st.recDist; $('#f-preset').value = st.preset;
+  $$('[data-soil]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.soil === st.soil));
+  $('#sodicFields').hidden = st.soil !== 'sodic';
+  $('#f-elo').value = st.lo; $('#f-ehi').value = st.hi; $('#eOut').textContent = `${st.lo} – ${st.hi} dS/m`;
+  let out;
+  try { out = E.recommend(site(), D, META.presets[st.preset], DRAWS); }
+  catch (e) { $('#recList').innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  lastRec = out;
+  $('#recTitle').textContent = `Ranked crops · ${st.recDist}`;
+  $('#recSub').textContent = `${st.soil === 'unknown' ? 'Soil type not sure' : st.soil[0].toUpperCase() + st.soil.slice(1) + ' soil'} · ECe ${st.lo}–${st.hi} dS/m · net return per hectare, per season · priority: ${st.preset.replace('_', ' ')}`;
+  $('#recGrade').textContent = `${out.ranked.length} scored · ${out.dropped.length} left out`;
+  const all = out.ranked.flatMap((r) => [r.sim.p10_rs_ha, r.sim.p90_rs_ha]), lo = Math.min(0, ...all), hi = Math.max(1, ...all), pad = (hi - lo) * 0.06;
+  let h = '';
+  if (out.ranked.length) {
+    h += `<div class="croprow thead"><span>Crop · score</span><span class="h-bar">Net return P10–P90 (₹/ha) · bar = middle</span><span>Loss chance</span><span>Grade</span></div>`;
+    h += out.ranked.map((r) => { const [w, cls] = lossWord(r.sim.prob_loss);
+      return `<div class="croprow" role="button" tabindex="0" data-c="${esc(r.crop_id)}" aria-selected="${st.crop === r.crop_id}">
+      <div class="nm"><b>${esc(r.crop)}</b><span class="small muted">${esc(r.variety)} · score ${r.score.toFixed(0)}</span></div>
+      <div>${bar(r.sim, lo - pad, hi + pad)}<div class="say d-only">Typical return about ${rs(r.sim.p50_rs_ha)} per ha. Could range ${rs(r.sim.p10_rs_ha)} to ${rs(r.sim.p90_rs_ha)}.</div>
+        <div class="small muted r-only">${esc(nutText(r.nutrition))}</div></div>
+      <div class="loss ${cls} num">${Math.round(r.sim.prob_loss * 100)}%<div class="small muted" style="font-weight:400">${w}</div></div>
+      <div><span class="badge ${r.evidence_grade}" title="Evidence grade ${r.evidence_grade}">${r.evidence_grade}</span></div></div>`; }).join('');
+  } else {
+    h += `<div class="empty"><h3>No crop has enough evidence for these conditions</h3><p class="muted" style="margin:6px 0 0">${st.soil === 'sodic'
+      ? 'Our Gujarat evidence is mostly for saline soil. Sodic land usually needs gypsum before cropping (gypsum data is not yet available).'
+      : 'Try a lower salinity range, another season, or see the left-out list below for what data is missing.'}</p></div>`;
   }
-  if(out.warn.length)h+=out.warn.map(g=>`<div class="warnbox" style="margin-top:12px"><b>${g.name} warning.</b> Salt-sensitive (${g.note}). Expected yield ${Math.round(g.a*100)}–${Math.round(g.b*100)}% of normal at this salinity. <span class="small muted r-only">Threshold ${g.thr} dS/m, slope ${g.slope}%/dS/m · ${g.src}</span></div>`).join('');
-  if(out.dropped.length)h+=`<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">${out.dropped.length} crops left out, and why</summary><div class="dropped">${out.dropped.map(([c,why])=>`<div><span class="badge ${c.grade}">${c.grade}</span><span><b>${c.name}</b> <span class="muted">${c.variety!=='—'?c.variety:''}</span> · ${why}</span></div>`).join('')}</div></details>`;
-  $('#recList').innerHTML=h;
-  $$('.croprow[data-c]').forEach(r=>{const go=()=>{st.crop=r.dataset.c;renderRec()};r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
-  if(!out.ranked.find(r=>r.c.id===st.crop))st.crop=out.ranked[0]?.c.id||null;
-  $$('.croprow[data-c]').forEach(r=>r.setAttribute('aria-selected',r.dataset.c===st.crop));
+  if (out.warnings.length) h += out.warnings.map((g) => `<div class="warnbox" style="margin-top:12px"><b>${esc(g.crop)} warning.</b> Salt-sensitive: expected yield ${Math.round(g.rel_yield_low * 100)}–${Math.round(g.rel_yield_high * 100)}% of normal at this salinity. <span class="small muted r-only">Threshold ${g.threshold_dsm} dS/m, slope ${g.slope_pct_per_dsm}%/dS/m · ${srcLink(g.source_id)}</span></div>`).join('');
+  if (out.dropped.length) h += `<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">${out.dropped.length} crops left out, and why</summary><div class="dropped">${out.dropped.map((d) => { const c = CROP[d.crop_id];
+    return `<div><span class="badge ${c.evidence_grade}">${c.evidence_grade}</span><span><b>${esc(c.crop)}</b> <span class="muted">${esc(c.variety)}</span> · ${esc(d.detail)}</span></div>`; }).join('')}</div></details>`;
+  $('#recList').innerHTML = h;
+  if (!out.ranked.find((r) => r.crop_id === st.crop)) st.crop = out.ranked[0]?.crop_id || null;
+  $$('.croprow[data-c]').forEach((r) => { const go = () => { st.crop = r.dataset.c; renderRec(); };
+    r.onclick = go; r.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+    r.setAttribute('aria-selected', r.dataset.c === st.crop); });
   renderCrop(out);
 }
-function renderCrop(out){
-  const el=$('#cropDetail'), r=out.ranked.find(x=>x.c.id===st.crop);
-  if(!r){el.innerHTML='<h2>Crop detail</h2><p class="muted">Pick a crop to see its yield curve and return spread.</p>';return}
-  const c=r.c,[w]=lossWord(r.loss);
-  el.innerHTML=`<div class="panel-head"><div><h2>${c.name} · ${c.variety}</h2><div class="small muted">Click another row to compare</div></div><span class="badge ${c.grade}">${c.grade}</span></div>
+
+const INPUT_LABEL = { salinity: 'Soil salinity', yield: 'Yield (normal-soil range)', price: 'Market price', cost: 'Cost of cultivation' };
+function renderCrop(out) {
+  const el = $('#cropDetail'), r = out.ranked.find((x) => x.crop_id === st.crop);
+  if (!r) { el.innerHTML = '<h2>Crop detail</h2><p class="muted">Pick a crop to see its yield curve, return spread and what drives the risk.</p>'; return; }
+  const c = CROP[r.crop_id], [w] = lossWord(r.sim.prob_loss);
+  el.innerHTML = `<div class="panel-head"><div><h2>${esc(c.crop)} · ${esc(c.variety)}</h2><div class="small muted">Click another row to compare</div></div><span class="badge ${c.evidence_grade}">${c.evidence_grade}</span></div>
    <div class="stats" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px">
-    <div class="stat"><div class="lab">Middle return (P50)</div><div class="v num">${rs(r.p50)}</div></div>
-    <div class="stat"><div class="lab">Bad year (P10)</div><div class="v num">${rs(r.p10)}</div></div>
-    <div class="stat"><div class="lab">Good year (P90)</div><div class="v num">${rs(r.p90)}</div></div>
-    <div class="stat"><div class="lab">Chance of loss</div><div class="v num">${Math.round(r.loss*100)}% <span class="small muted">${w}</span></div></div></div>
+    <div class="stat"><div class="lab">Middle return (P50)</div><div class="v num">${rs(r.sim.p50_rs_ha)}</div></div>
+    <div class="stat"><div class="lab">Bad year (P10)</div><div class="v num">${rs(r.sim.p10_rs_ha)}</div></div>
+    <div class="stat"><div class="lab">Good year (P90)</div><div class="v num">${rs(r.sim.p90_rs_ha)}</div></div>
+    <div class="stat"><div class="lab">Chance of loss</div><div class="v num">${Math.round(r.sim.prob_loss * 100)}% <span class="small muted">${w}</span></div></div></div>
    <div class="cropdetail"><div><h3>Yield vs salinity</h3><div class="chart" id="ryChart"></div></div><div><h3>Simulated net return</h3><div class="chart" id="histChart"></div></div></div>
+   <div style="margin-top:12px"><h3>What drives the risk?</h3><div class="small muted">How far the middle return moves when each input goes from its own bad (P10) to good (P90) value.</div><div class="chart" id="tornadoChart" style="height:220px"></div></div>
    <div class="two" style="margin-top:12px">
-    <div class="facts"><b>What trials found.</b> ${esc(c.facts)}<div class="small muted r-only" style="margin-top:6px">Source: <a href="${c.url}" target="_blank" rel="noopener">${esc(c.src)}</a> · grade ${c.grade}</div></div>
-    <div class="facts"><b>Feeds?</b> ${esc(c.food)}<br><b>Caveats.</b> ${r.caveats.length?r.caveats.join(' '):'None beyond the general limitations.'}<div class="small muted" style="margin-top:6px"><span class="sample">Sample data</span> Yield curve, prices and costs are placeholder parameters.</div></div>
+    <div class="facts"><b>What the sources say.</b> ${esc(c.notes)}<div class="small muted r-only" style="margin-top:6px">Sources: ${r.source_ids.map(srcLink).join(', ')} · grade ${c.evidence_grade}</div></div>
+    <div class="facts"><b>Feeds?</b> ${esc(nutText(r.nutrition))}<br><b>Caveats.</b> ${r.caveats.length ? r.caveats.map(esc).join(' ') : 'None beyond the general limitations.'}
+      <div class="small muted" style="margin-top:6px">Score ${r.score.toFixed(0)}: ${Object.entries(r.score_parts).map(([k, v]) => `${k} ${v.toFixed(0)}`).join(' · ')}</div></div>
    </div>`;
-  if(!hasPlotly())return;
-  const xs=Array.from({length:61},(_,i)=>i*0.5), y=xs.map(e=>ry(e,c.s.thr,c.s.slope)*100);
-  Plotly.newPlot('ryChart',[{x:xs,y,mode:'lines',line:{color:C.accent,width:3},fill:'tozeroy',fillcolor:'rgba(124,179,66,.15)',hovertemplate:'ECe %{x} dS/m<br>%{y:.0f}% of normal yield<extra></extra>'}],
-   {...plotBase,margin:{l:48,r:10,t:10,b:40},showlegend:false,shapes:[{type:'rect',x0:st.lo,x1:st.hi,y0:0,y1:105,fillcolor:'rgba(201,151,30,.18)',line:{width:0}}],
-    annotations:[{x:(st.lo+st.hi)/2,y:102,text:'your range',showarrow:false,font:{size:11,color:'#7A4A00'}}],
-    xaxis:{title:{text:'ECe (dS/m)',font:{size:11}},gridcolor:C.grid,range:[0,30]},yaxis:{title:{text:'% of normal yield',font:{size:11}},gridcolor:C.grid,range:[0,105]}},cfg);
-  Plotly.newPlot('histChart',[{x:Array.from(r.draws),type:'histogram',nbinsx:40,marker:{color:C.leaf,line:{color:'#fff',width:.5}},hovertemplate:'₹%{x:,.0f}<br>%{y} seasons<extra></extra>'}],
-   {...plotBase,margin:{l:48,r:10,t:10,b:40},showlegend:false,bargap:.02,
-    shapes:[['p10',C.muted],['p50',C.ink],['p90',C.muted]].map(([k,col])=>({type:'line',x0:r[k],x1:r[k],yref:'paper',y0:0,y1:1,line:{color:col,width:2,dash:k==='p50'?'solid':'dot'}})).concat(r.p10<0?[{type:'line',x0:0,x1:0,yref:'paper',y0:0,y1:1,line:{color:C.bad,width:1.5}}]:[]),
-    xaxis:{title:{text:'₹ per ha (lines: P10, P50, P90)',font:{size:11}},gridcolor:C.grid,tickformat:',.0f'},yaxis:{title:{text:'seasons',font:{size:11}},gridcolor:C.grid}},cfg);
+  if (!hasPlotly()) return;
+  const xs = Array.from({ length: 61 }, (_, i) => i * 0.5), y = xs.map((e) => E.relativeYield(e, c.ece_threshold_dsm, c.ece_slope_pct_per_dsm) * 100);
+  Plotly.newPlot('ryChart', [{ x: xs, y, mode: 'lines', line: { color: C.accent, width: 3 }, fill: 'tozeroy', fillcolor: 'rgba(124,179,66,.15)', hovertemplate: 'ECe %{x} dS/m<br>%{y:.0f}% of normal yield<extra></extra>' }],
+    { ...plotBase, margin: { l: 48, r: 10, t: 10, b: 40 }, showlegend: false, shapes: [{ type: 'rect', x0: st.lo, x1: st.hi, y0: 0, y1: 105, fillcolor: 'rgba(201,151,30,.18)', line: { width: 0 } }],
+      annotations: [{ x: (st.lo + st.hi) / 2, y: 102, text: 'your range', showarrow: false, font: { size: 12, color: '#7A4A00' } }],
+      xaxis: { title: { text: 'ECe (dS/m)', font: { size: 12 } }, gridcolor: C.grid, range: [0, 30] }, yaxis: { title: { text: '% of normal yield', font: { size: 12 } }, gridcolor: C.grid, range: [0, 105] } }, cfg);
+  Plotly.newPlot('histChart', [{ x: Array.from(r.sim.draws), type: 'histogram', nbinsx: 40, marker: { color: C.leaf, line: { color: '#fff', width: 0.5 } }, hovertemplate: '₹%{x:,.0f}<br>%{y} seasons<extra></extra>' }],
+    { ...plotBase, margin: { l: 48, r: 10, t: 10, b: 40 }, showlegend: false, bargap: 0.02,
+      shapes: [['p10_rs_ha', C.muted], ['p50_rs_ha', C.ink], ['p90_rs_ha', C.muted]].map(([k, col]) => ({ type: 'line', x0: r.sim[k], x1: r.sim[k], yref: 'paper', y0: 0, y1: 1, line: { color: col, width: 2, dash: k === 'p50_rs_ha' ? 'solid' : 'dot' } }))
+        .concat(r.sim.p10_rs_ha < 0 ? [{ type: 'line', x0: 0, x1: 0, yref: 'paper', y0: 0, y1: 1, line: { color: C.bad, width: 1.5 } }] : []),
+      xaxis: { title: { text: '₹ per ha (lines: P10, P50, P90)', font: { size: 12 } }, gridcolor: C.grid, tickformat: ',.0f' }, yaxis: { title: { text: 'seasons', font: { size: 12 } }, gridcolor: C.grid } }, cfg);
+  const sw = E.tornado(c, site(), META, { n: 3000 }).reverse();
+  Plotly.newPlot('tornadoChart', [
+    { type: 'bar', orientation: 'h', name: 'input at its P10', y: sw.map((s) => INPUT_LABEL[s.input]), x: sw.map((s) => s.p50_at_low - r.sim.p50_rs_ha), marker: { color: C.saline }, hovertemplate: '%{y}<br>at P10: middle return %{x:+,.0f} ₹/ha<extra></extra>' },
+    { type: 'bar', orientation: 'h', name: 'input at its P90', y: sw.map((s) => INPUT_LABEL[s.input]), x: sw.map((s) => s.p50_at_high - r.sim.p50_rs_ha), marker: { color: C.accent }, hovertemplate: '%{y}<br>at P90: middle return %{x:+,.0f} ₹/ha<extra></extra>' },
+  ], { ...plotBase, barmode: 'overlay', margin: { l: 170, r: 16, t: 10, b: 40 }, legend: { orientation: 'h', y: -0.25 }, xaxis: { title: { text: 'change in middle return (₹/ha)', font: { size: 12 } }, gridcolor: C.grid, zeroline: true, tickformat: '+,.0f' } }, cfg);
 }
 
 // ---------- sources & backtest ----------
-function renderSources(){
-  $('#estTbl').innerHTML='<tr><th>Estimate</th><th>Split</th><th>Source</th></tr>'+ESTIMATES.map(e=>`<tr><td class="num"><b>${e[0]}</b></td><td>${e[1]}</td><td><a href="${e[3]}" target="_blank" rel="noopener">${e[2]}</a></td></tr>`).join('');
-  $('#cropTbl').innerHTML='<tr><th>Grade</th><th>Crop</th><th>Soil</th><th>What the source says</th><th>Source</th></tr>'+CROPS.map(c=>`<tr><td><span class="badge ${c.grade}">${c.grade}</span></td><td><b>${c.name}</b><div class="small muted">${c.variety}</div></td><td>${c.soil}</td><td>${esc(c.facts)}</td><td>${c.url?`<a href="${c.url}" target="_blank" rel="noopener">${esc(c.src)}</a>`:esc(c.src)}</td></tr>`).join('')
-    +SENSITIVE.map(g=>`<tr><td><span class="badge B">!</span></td><td><b>${g.name}</b><div class="small muted">sensitive</div></td><td>—</td><td>Threshold ${g.thr} dS/m, slope ${g.slope}% per dS/m. Shown as a warning.</td><td>${g.src}</td></tr>`).join('');
-  $('#srcTbl').innerHTML='<tr><th>Source</th><th>Used for</th></tr>'+SOURCES.map(s=>`<tr><td><a href="${s[2]}" target="_blank" rel="noopener">${s[0]}</a></td><td>${s[1]}</td></tr>`).join('');
+function renderSources() {
+  $('#estTbl').innerHTML = '<tr><th>Estimate</th><th>Split</th><th>Source</th></tr>' + ESTIMATES.map((e) => `<tr><td class="num"><b>${e[0]}</b></td><td>${esc(e[1])}</td><td>${esc(e[2])} · ${srcLink(e[3])}</td></tr>`).join('');
+  $('#cropTbl').innerHTML = '<tr><th>Grade</th><th>Crop</th><th>Soil</th><th>Threshold / slope</th><th>Normal yield (t/ha)</th><th>What the sources say</th><th>Source</th></tr>' +
+    [...D.crops].sort((a, b) => a.evidence_grade.localeCompare(b.evidence_grade)).map((c) => `<tr><td><span class="badge ${c.evidence_grade}">${c.evidence_grade}</span></td>
+      <td><b>${esc(c.crop)}</b><div class="small muted">${esc(c.variety)}</div></td><td>${esc(c.soil_type)}</td>
+      <td class="num">${c.ece_threshold_dsm ?? '—'} dS/m / ${c.ece_slope_pct_per_dsm ?? '—'}%</td><td class="num">${c.yield_low_t_ha ?? '—'}${c.yield_high_t_ha != null && c.yield_high_t_ha !== c.yield_low_t_ha ? '–' + c.yield_high_t_ha : ''}</td>
+      <td class="small">${esc(c.notes)}</td><td>${srcLink(c.source_id)}</td></tr>`).join('');
+  $('#srcTbl').innerHTML = '<tr><th>Source</th><th>Type</th><th>Notes</th></tr>' + D.sources.map((s) => `<tr><td>${/^https:\/\//.test(s.url) ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>` : esc(s.title)}<div class="small muted">${esc(s.source_id)}</div></td><td>${esc(s.source_type)}</td><td class="small">${esc(s.notes)}</td></tr>`).join('');
+  $('#limits').innerHTML = META.limitations.map((l) => `<li>${esc(l)}</li>`).join('');
 }
-const BT=[
- {c:'gcot23',site:'Dhandhuka, Ahmedabad (Bhal)',e:[9.4,10.2],pub:[1.7,1.8],src:'ICAR news; CSSRI manual'},
- {c:'csc057',site:'Site not stated (PSA listing)',e:[9,9],pub:[1.46,1.46],src:'PSA livelihood portal'},
- {c:'gcot23',site:'Bhal & Bara on-farm',e:null,pub:[1.8,1.9],src:'CSSRI manual'}
-];
-function renderBacktest(){
-  const rows=BT.map(b=>{const c=CROPS.find(x=>x.id===b.c);
-    if(!b.e)return {...b,c,pred:null,verdict:'Cannot test: ECe not reported'};
-    const pred=[c.s.y[0]*ry(b.e[1],c.s.thr,c.s.slope),c.s.y[1]*ry(b.e[0],c.s.thr,c.s.slope)];
-    const ok=pred[0]<=b.pub[1]&&pred[1]>=b.pub[0];
-    return {...b,c,pred,verdict:ok?'Overlaps published':'Misses published'}});
-  $('#btTbl').innerHTML='<tr><th>Crop</th><th>Site</th><th>ECe (dS/m)</th><th>Published (t/ha)</th><th>Predicted (t/ha)</th><th>Result</th><th>Source</th></tr>'+rows.map(r=>`<tr><td><b>${r.c.name}</b> ${r.c.variety}</td><td>${r.site}</td><td class="num">${r.e?r.e[0]+(r.e[1]!==r.e[0]?'–'+r.e[1]:''):'—'}</td><td class="num">${r.pub[0]}${r.pub[1]!==r.pub[0]?'–'+r.pub[1]:''}</td><td class="num">${r.pred?r.pred.map(v=>v.toFixed(2)).join('–'):'—'}</td><td>${r.pred?`<span class="chip ${r.verdict.startsWith('Miss')?'warn':''}">${r.verdict}</span>`:`<span class="muted">${r.verdict}</span>`}</td><td class="small">${r.src}</td></tr>`).join('');
-  if(!hasPlotly())return;
-  const t=rows.filter(r=>r.pred), lab=t.map(r=>`${r.c.variety}<br>${r.site.split(',')[0]}`);
-  Plotly.react('btChart',[
-    {type:'scatter',mode:'markers',name:'Published',x:lab,y:t.map(r=>(r.pub[0]+r.pub[1])/2),error_y:{type:'data',array:t.map(r=>(r.pub[1]-r.pub[0])/2),color:C.ink,thickness:2,width:10},marker:{size:12,color:C.ink},hovertemplate:'Published %{y:.2f} t/ha<extra></extra>'},
-    {type:'scatter',mode:'markers',name:'Predicted (sample)',x:lab,y:t.map(r=>(r.pred[0]+r.pred[1])/2),error_y:{type:'data',array:t.map(r=>(r.pred[1]-r.pred[0])/2),color:C.leaf,thickness:6,width:0},marker:{size:12,color:C.accent,symbol:'diamond'},hovertemplate:'Predicted %{y:.2f} t/ha<extra></extra>'}
-  ],{...plotBase,legend:{orientation:'h',y:1.1,x:0},yaxis:{title:{text:'seed cotton (t/ha)',font:{size:11}},gridcolor:C.grid,range:[0,2.5]},xaxis:{}},cfg);
+const independent = (b) => CROP[b.crop_id] && CROP[b.crop_id].source_id !== b.source_id;
+function renderBacktest() {
+  const rows = D.backtest;
+  $('#btTbl').innerHTML = '<tr><th>Crop</th><th>Site</th><th>ECe (dS/m)</th><th>Published (t/ha)</th><th>Predicted (t/ha)</th><th>Result</th><th>Independent?</th><th>Source</th></tr>' + rows.map((r) => {
+    const pred = r.predicted_low_t_ha == null ? '—' : `${r.predicted_low_t_ha.toFixed(2)}–${r.predicted_high_t_ha.toFixed(2)}`;
+    return `<tr><td><b>${esc(CROP[r.crop_id]?.crop || r.crop_id)}</b> ${esc(r.variety)}</td><td>${esc(r.site)}</td><td class="num">${r.ece_low_dsm ?? '—'}${r.ece_high_dsm != null && r.ece_high_dsm !== r.ece_low_dsm ? '–' + r.ece_high_dsm : ''}</td>
+      <td class="num">${r.published_low_t_ha}${r.published_high_t_ha !== r.published_low_t_ha ? '–' + r.published_high_t_ha : ''}</td><td class="num">${pred}</td>
+      <td><span class="chip ${r.verdict === 'misses' ? 'warn' : ''}">${esc(r.verdict)}</span></td><td>${independent(r) ? '<b>yes</b>' : 'not independent'}</td><td class="small">${srcLink(r.source_id)}</td></tr>`; }).join('');
+  if (!hasPlotly()) return;
+  const t = rows.filter((r) => r.predicted_low_t_ha != null), lab = t.map((r) => `${r.variety}<br>${r.site.split(/[,(]/)[0].slice(0, 22)}${independent(r) ? ' (indep.)' : ''}`);
+  Plotly.react('btChart', [
+    { type: 'scatter', mode: 'markers', name: 'Published', x: lab, y: t.map((r) => (r.published_low_t_ha + r.published_high_t_ha) / 2), error_y: { type: 'data', array: t.map((r) => (r.published_high_t_ha - r.published_low_t_ha) / 2), color: C.ink, thickness: 2, width: 10 }, marker: { size: 12, color: C.ink }, hovertemplate: 'Published %{y:.2f} t/ha<extra></extra>' },
+    { type: 'scatter', mode: 'markers', name: 'Predicted', x: lab, y: t.map((r) => (r.predicted_low_t_ha + r.predicted_high_t_ha) / 2), error_y: { type: 'data', array: t.map((r) => (r.predicted_high_t_ha - r.predicted_low_t_ha) / 2), color: C.leaf, thickness: 6, width: 0 }, marker: { size: 12, color: C.accent, symbol: 'diamond' }, hovertemplate: 'Predicted %{y:.2f} t/ha<extra></extra>' },
+  ], { ...plotBase, legend: { orientation: 'h', y: 1.1, x: 0 }, yaxis: { title: { text: 'yield (t/ha)', font: { size: 12 } }, gridcolor: C.grid, rangemode: 'tozero' } }, cfg);
 }
 
 // ---------- report ----------
-function reportText(){
-  const lines=['CROPWISE · Gujarat salt-affected land · prototype summary','',
+function reportText() {
+  const lines = ['CROPWISE · Gujarat salt-affected land · summary', '',
     'State: 2.22 Mha salt-affected (range 2.10–2.23 Mha across sources); 1.68 Mha saline, 0.54 Mha sodic. Source: ICAR-CSSRI RRS Bharuch Technical Manual 2017/07.'];
-  if(st.district){const d=byName[st.district];lines.push('',`District: ${d.name} (old boundaries)`,`  Total ${fmt(d.total)} ha · saline ${fmt(d.saline)} ha · sodic ${fmt(d.sodic)} ha · ${d.share}% of state`)}
-  if(st.region){const r=REGIONS.find(x=>x.id===st.region);lines.push('',`Region filter: ${r.name} (${r.d.join(', ')})`)}
-  const out=recommend(st);
-  lines.push('',`Crop check for ${st.recDist}: ${st.soil} soil, ECe ${st.lo}–${st.hi} dS/m, season ${st.season}, water ${st.water}`);
-  if(out.ranked.length)out.ranked.forEach((r,i)=>lines.push(`  ${i+1}. ${r.c.name} (${r.c.variety}) · grade ${r.c.grade} · net ₹/ha P10 ${fmt(r.p10)} / P50 ${fmt(r.p50)} / P90 ${fmt(r.p90)} · loss chance ${Math.round(r.loss*100)}%`));
+  if (st.district) { const d = byName[st.district]; lines.push('', `District: ${d.name} (old boundaries)`, `  Total ${fmt(d.total)} ha · saline ${fmt(d.saline)} ha · sodic ${fmt(d.sodic)} ha · ${d.share}% of state`); }
+  const out = lastRec || E.recommend(site(), D, META.presets[st.preset], DRAWS);
+  lines.push('', `Crop check for ${st.recDist}: ${st.soil} soil, ECe ${st.lo}–${st.hi} dS/m, season ${st.season}, water ${st.water}, priority ${st.preset}`);
+  if (out.ranked.length) out.ranked.forEach((r, i) => lines.push(`  ${i + 1}. ${r.crop} (${r.variety}) · score ${r.score.toFixed(0)} · grade ${r.evidence_grade} · net ₹/ha P10 ${fmt(r.sim.p10_rs_ha)} / P50 ${fmt(r.sim.p50_rs_ha)} / P90 ${fmt(r.sim.p90_rs_ha)} · loss chance ${Math.round(r.sim.prob_loss * 100)}%`));
   else lines.push('  No crop has enough evidence for these conditions.');
-  out.warn.forEach(g=>lines.push(`  Warning: ${g.name} yield ${Math.round(g.a*100)}–${Math.round(g.b*100)}% of normal at this salinity (${g.src}).`));
-  lines.push('','NOTE: crop returns use SAMPLE model parameters (prototype). Trial facts and areas are sourced.','Limitations: salinity varies within fields; tolerance data is site-specific; prices are volatile; not a substitute for a soil test.');
+  out.warnings.forEach((g) => lines.push(`  Warning: ${g.crop} yield ${Math.round(g.rel_yield_low * 100)}–${Math.round(g.rel_yield_high * 100)}% of normal at this salinity (${g.source_id}).`));
+  lines.push('', 'Prices: Gujarat monthly modal prices (CEDA/Agmarknet). Costs: surveys adjusted to today by CPI-AL (grade C).', 'Limitations: ' + META.limitations.join(' '));
   return lines.join('\n');
 }
 
 // ---------- wiring ----------
-function setView(v){
-  if(!['overview','recommender','sources','backtest'].includes(v))v='overview';
-  st.view=v;$$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);
-  $$('[data-tab]').forEach(a=>a.toggleAttribute('aria-current',false));$(`[data-tab="${v}"]`).setAttribute('aria-current','page');
-  if(v==='overview')renderOverview();else drawRail();if(v==='recommender')renderRec();if(v==='sources')renderSources();if(v==='backtest')renderBacktest();
-  if(hasPlotly())requestAnimationFrame(()=>$$(`[data-view="${v}"] .js-plotly-plot`).forEach(p=>Plotly.Plots.resize(p)));
+function setView(v) {
+  if (!['overview', 'recommender', 'sources', 'backtest'].includes(v)) v = 'overview';
+  st.view = v; $$('[data-view]').forEach((s) => (s.hidden = s.dataset.view !== v));
+  $$('[data-tab]').forEach((a) => a.toggleAttribute('aria-current', false)); $(`[data-tab="${v}"]`).setAttribute('aria-current', 'page');
+  if (v === 'overview') renderOverview(); else drawRail();
+  if (v === 'recommender') renderRec(); if (v === 'sources') renderSources(); if (v === 'backtest') renderBacktest();
+  if (hasPlotly()) requestAnimationFrame(() => $$(`[data-view="${v}"] .js-plotly-plot`).forEach((p) => Plotly.Plots.resize(p)));
 }
-addEventListener('hashchange',()=>{setView(location.hash.slice(1));scrollTo(0,0)});
-$$('[data-metric]').forEach(b=>b.onclick=()=>{st.metric=b.dataset.metric;$$('[data-metric]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawMap()});
-function setAud(a){st.aud=a;document.body.classList.toggle('dept',a==='d');$('#aud-r').setAttribute('aria-pressed',a==='r');$('#aud-d').setAttribute('aria-pressed',a==='d');try{localStorage.setItem('cw-aud',a)}catch(e){}}
-$('#aud-r').onclick=()=>setAud('r');$('#aud-d').onclick=()=>setAud('d');
-try{const a=localStorage.getItem('cw-aud');if(a)setAud(a)}catch(e){}
-$('#f-dist').innerHTML=DIST.map(d=>`<option>${d.name}</option>`).join('');
-$('#f-dist').onchange=e=>{st.recDist=e.target.value;renderRec();drawRail()};
-$$('[data-soil]').forEach(b=>b.onclick=()=>{st.soil=b.dataset.soil;renderRec()});
-$('#f-elo').oninput=e=>{st.lo=+e.target.value;if(st.lo>st.hi)st.hi=st.lo;renderRec()};
-$('#f-ehi').oninput=e=>{st.hi=+e.target.value;if(st.hi<st.lo)st.lo=st.hi;renderRec()};
-$('#f-water').onchange=e=>{st.water=e.target.value;renderRec()};
-$('#f-season').onchange=e=>{st.season=e.target.value;renderRec()};
-$('#reportBtn').onclick=()=>{$('#mText').value=reportText();$('#copyMsg').textContent='';$('#modal').hidden=false;$('#copyBtn').focus()};
-$('#closeBtn').onclick=()=>$('#modal').hidden=true;
-$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').hidden=true};
-addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').hidden=true});
-$('#printBtn').onclick=()=>{$('#modal').hidden=true;window.print()};
-$('#copyBtn').onclick=()=>{const t=$('#mText');navigator.clipboard.writeText(t.value).then(()=>$('#copyMsg').textContent='Copied',()=>{t.select();$('#copyMsg').textContent='Press Ctrl+C to copy'})};
-setView(location.hash.slice(1)||'overview');
+addEventListener('hashchange', () => { setView(location.hash.slice(1)); scrollTo(0, 0); });
+$$('[data-metric]').forEach((b) => (b.onclick = () => { st.metric = b.dataset.metric; $$('[data-metric]').forEach((x) => x.setAttribute('aria-pressed', x === b)); drawMap(); }));
+function setAud(a) { st.aud = a; document.body.classList.toggle('dept', a === 'd'); $('#aud-r').setAttribute('aria-pressed', a === 'r'); $('#aud-d').setAttribute('aria-pressed', a === 'd'); try { localStorage.setItem('cw-aud', a); } catch (e) {} }
+$('#aud-r').onclick = () => setAud('r'); $('#aud-d').onclick = () => setAud('d');
+try { const a = localStorage.getItem('cw-aud'); if (a) setAud(a); } catch (e) {}
+$('#f-dist').innerHTML = DIST.map((d) => `<option>${esc(d.name)}</option>`).join('');
+$('#f-preset').innerHTML = Object.keys(META.presets).map((k) => `<option value="${k}">${k.replace('_', ' ').replace(/^./, (x) => x.toUpperCase())}</option>`).join('');
+$('#f-dist').onchange = (e) => { st.recDist = e.target.value; renderRec(); drawRail(); };
+$('#f-preset').onchange = (e) => { st.preset = e.target.value; renderRec(); };
+$$('[data-soil]').forEach((b) => (b.onclick = () => { st.soil = b.dataset.soil; renderRec(); }));
+$('#f-elo').oninput = (e) => { st.lo = +e.target.value; if (st.lo > st.hi) st.hi = st.lo; renderRec(); };
+$('#f-ehi').oninput = (e) => { st.hi = +e.target.value; if (st.hi < st.lo) st.lo = st.hi; renderRec(); };
+$('#f-ph').oninput = $('#f-esp').oninput = () => renderRec();
+$('#f-water').onchange = (e) => { st.water = e.target.value; renderRec(); };
+$('#f-season').onchange = (e) => { st.season = e.target.value; renderRec(); };
+$('#reportBtn').onclick = () => { $('#mText').value = reportText(); $('#copyMsg').textContent = ''; $('#modal').hidden = false; $('#copyBtn').focus(); };
+$('#closeBtn').onclick = () => ($('#modal').hidden = true);
+$('#modal').onclick = (e) => { if (e.target.id === 'modal') $('#modal').hidden = true; };
+addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#modal').hidden = true; });
+$('#printBtn').onclick = () => { $('#modal').hidden = true; window.print(); };
+$('#copyBtn').onclick = () => { const t = $('#mText'); navigator.clipboard.writeText(t.value).then(() => ($('#copyMsg').textContent = 'Copied'), () => { t.select(); $('#copyMsg').textContent = 'Press Ctrl+C to copy'; }); };
+const priced = D.crops.filter((c) => c.period_end).map((c) => c.period_end).sort();
+if (priced.length) $('#pricePeriod').textContent = `to ${priced[priced.length - 1].slice(0, 7)}`;
+setView(location.hash.slice(1) || 'overview');
 </script>

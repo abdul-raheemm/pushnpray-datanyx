@@ -1,1 +1,33 @@
 @AGENTS.md
+
+# Handoff (keep current: update before a session ends or credits run low)
+
+Last updated: 2026-11-29 by Syed (team lead). Deadline: Sun 29 Nov 2026, about 11:17 IST.
+
+## Set up on a new laptop
+1. `git clone https://github.com/abdul-raheemm/pushnpray-datanyx.git`, then `git checkout <branch below>` and `git pull`.
+2. `pip install -r requirements.txt` (Python 3.11+). Node is only needed for the parity/build tests.
+3. `git config core.hooksPath scripts/hooks` (secret-blocking pre-commit hook; never use `--no-verify`).
+4. Secrets are NOT in git. Put them in a local `.env` (gitignored), copied by hand from the lead. Never paste a key into a tracked file.
+5. Check everything works: `python scripts/check_data.py` and `python -m pytest -q` (140 tests should pass).
+6. Open the dashboard: `python scripts/build_dashboard.py`, then open `app/prototype/index.html` in a browser, or serve it with `python -m http.server 8765 -d app/prototype`.
+
+## Working rules the lead set
+- Commits and pushes go out as the lead's own GitHub user. No "Co-Authored-By: Claude" or "Generated with Claude" lines in commits or PRs.
+- Push or merge only when the lead says so ("push and merge").
+- Never invent a number. Each value needs a source, a date and a grade, or it shows "insufficient data".
+- Edit `app/prototype/dashboard.template.html`, never `dashboard.html` or `index.html` (the build overwrites them). Rebuild after any data, engine.js or template change.
+
+## Where things stand
+- `main`: real data merged (CEDA prices for cotton and wheat, CPI-adjusted costs, 3 scorable crops (G Cot 23, CSC-057, KRL wheat), CSSRI drainage costs, district coordinates and climate).
+- Branch `feat/dashboard-wiring`: the dashboard runs entirely on `engine.js` plus the real data bundle. It adds priority presets, a climate block, a tornado chart and real back-test independence. Tests: `tests/test_real_data.py`, `tests/test_build_dashboard.py`. Not pushed until the lead says so.
+- Shared preview link: the claude.ai artifact published from `app/prototype/dashboard.html` (the lead has the link).
+
+## Next, in the lead's order
+1. Improve the dashboard: add the reclaim vs switch, impact planner and market panels. This needs reclaim/impact ported to `engine.js` with parity tests.
+2. AI features: a Cloudflare Worker with Workers AI for "Ask Cropwise" and district briefs (free tier; key in Worker secrets).
+3. Voice: Sarvam speech-to-text on the farmer page (menu-first, text answer cards). Test with our own Gujarati sentences, since no speaker is available.
+
+## Open gaps / waiting on the lead
+- Data: gypsum requirement and price; prices for mustard, cumin, castor, bajra and dill; mandis per district; verify the ₹230 million vs billion figure (policy brief, UNVERIFIED).
+- Lead decisions: roles A–D, approval of the back-translation check for Gujarati templates, the judging rubric.

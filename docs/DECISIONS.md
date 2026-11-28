@@ -24,6 +24,7 @@
 | 20 | 2026-11-28 | Price = log-normal fitted from P10/P90; yield = PERT; browser reads 101-point quantile tables; Python/JS parity within 2% | Realistic bad years without a stats library in the browser | Syed |
 | 21 | 2026-11-28 | Data rules moved to `cropwise/checks.py` (shared by checker and engine); `scripts/check_data.py` is a wrapper. Added: one row per key, season values, no negatives, prices > 0, exact reclamation items/units | One rulebook; data errors caught before the engine runs | Syed |
 | 22 | 2026-11-28 | Python and JS both sample from the exported 101-point tables; parity = exact for rules and messages, within 2% of the P10–P90 spread for simulated values. The warnings module is `sensitive.py` (name clash with Python) | Keeps the browser and the engine in step | Syed |
+| 23 | 2026-11-29 | Dashboard is one self-contained HTML built by `scripts/build_dashboard.py` (template + engine.js + JSON bundle inlined). Edit `dashboard.template.html` only | The shared link blocks outside fetches and file:// blocks local ones; one file works everywhere | Syed |
 
 ## Open (decide soon)
 - District boundaries: old-district map vs dissolve (owner B)

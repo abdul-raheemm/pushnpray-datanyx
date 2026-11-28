@@ -64,6 +64,7 @@ Use Python 3.11 or newer. Node.js is only needed for the Python vs browser parit
 | `python scripts/check_data.py` | Checks every CSV in `data/` (headers, sources, numbers, units) | After editing any data file |
 | `python -m pytest -q` | Runs all engine tests on fake data, plus the Python/JS parity test | Before every commit |
 | `python scripts/export_json.py` | Builds `app/prototype/data/*.json` for the dashboard from `data/` | After data changes; commit the JSON |
+| `python scripts/build_dashboard.py` | Builds `app/prototype/dashboard.html` and `index.html` (one self-contained page with engine + real data) from `dashboard.template.html` | After data, engine.js or template changes; commit the output |
 | `python scripts/fetch_climate.py` | Downloads NASA POWER climate for each district HQ → `data/climate_gujarat.json` | When district coordinates change (needs internet) |
 
 **Try it in Python:**

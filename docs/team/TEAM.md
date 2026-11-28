@@ -34,7 +34,7 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`
 | 3 | Fill `crop_master.csv` for Gujarat (6–10 crops) from data brief §4 | A | | todo | | no source = no row |
 | 4 | `relative_yield` + `simulate_net_return` + tests | A | | todo | | API.md |
 | 5 | Gate (saline/sodic, water, season) + `recommend()` | A | | todo | 3, 4 | |
-| 6 | Dashboard prototype (HTML/JS): KPIs, map, regions, recommender, sources, back-test | B | Syed | review | | app/prototype/; crop params are SAMPLE |
+| 6 | Dashboard prototype (HTML/JS): KPIs, map, regions, recommender, sources, back-test | B | Syed | done | | app/prototype/; now runs on real data (task 30) |
 | 7 | Ranked crop table + detail view | B | | todo | 5 | DESIGN_SYSTEM §4 |
 | 8 | Nutrition values per crop (sourced) | D | | todo | 3 | |
 | 9 | Back-test CSV + tab | A | | todo | 5 | TESTING §3 |
@@ -58,7 +58,7 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`
 | 27 | Add Gujarat trials to `backtest_trials.csv` | A | Kareemullah | done | 19 | 4 trials; only coastal G Cot 23 is independent of calibration |
 | 28 | Climate fetch script (NASA POWER) | B | | todo | | how: card 11 |
 | 29 | Python engine `cropwise/` + JSON export + tests (numpy/scipy/pandas, ranking, sensitivity, reclaim, impact, back-test) + `engine.js` | A | Syed | review | real data 20–25 | built on branch feat/engine; docs/API.md §1 |
-| 30 | Dashboard: load real JSON; add reclaim, impact, markets, climate | B | | todo | 29 | plan §D step 4 |
+| 30 | Dashboard: load real JSON; add reclaim, impact, markets, climate | B | Syed | doing | 29 | real data + engine.js + climate + presets done (build_dashboard.py); reclaim, impact, markets next |
 
 ## Blockers (anyone adds, owner clears)
 - [ ] Gujarati speaker needed for templates, glossary and recordings. Who?

@@ -78,6 +78,8 @@ This is the target layout. Create files when you need them.
 ## 5. Data flow (dashboard)
 1. The user sets inputs → 2. the app builds a `SiteInput` → 3. `recommend(site)` → 4. the engine loads the crop table, gates, simulates → 5. it returns ranked `CropResult`s plus dropped crops with reasons → 6. the app renders the table and charts.
 
+Prototype page (`app/prototype/`): the same steps run in the browser through `engine.js`. `scripts/build_dashboard.py` inlines `engine.js` and the exported JSON bundle into `dashboard.template.html`, giving one self-contained `index.html` (no fetches, so it works from a file, a static host or the shared link).
+
 ## 6. Data flow (voice)
 Audio → Sarvam STT (translate to English) → `cropwise.voice.extract_slots(text)` → missing-slot questions → Gujarati read-back → confirm → `observations_to_site()` → `recommend()` → template fill → text (+ TTS).
 
