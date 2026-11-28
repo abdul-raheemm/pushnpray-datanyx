@@ -5,6 +5,7 @@ Run from the repo root:  python scripts/build_dashboard.py
 Edit the *.template.html files, never the outputs below (they are overwritten).
   dashboard.template.html -> dashboard.html (shared link) + index.html (opens from the folder)   classic dashboard
   world.template.html     -> world.html     (shared link) + world_index.html                    3D salt-land survey
+  ../farmer/farmer.template.html -> ../farmer/public/index.html (served by the Cloudflare Worker)  farmer voice page
 """
 import json
 import sys
@@ -22,7 +23,8 @@ APP = ROOT / "app" / "prototype"
 HEAD = ('<!doctype html>\n<html lang="en"><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n')
 PAGES = {"dashboard.template.html": ("dashboard.html", "index.html"),
-         "world.template.html": ("world.html", "world_index.html")}
+         "world.template.html": ("world.html", "world_index.html"),
+         "../farmer/farmer.template.html": (None, "../farmer/public/index.html")}   # paths relative to app/prototype
 REQUIRED = ("/*@ENGINE@*/", "/*@DATA@*/null")
 
 
@@ -48,6 +50,9 @@ def build(template="dashboard.template.html", data_dir=DATA):
 if __name__ == "__main__":
     for template, (fragment_name, full_name) in PAGES.items():
         fragment = build(template)
-        (APP / fragment_name).write_text(fragment, encoding="utf-8")
-        (APP / full_name).write_text(HEAD + fragment, encoding="utf-8")
-        print(f"wrote app/prototype/{fragment_name} and {full_name} ({len(fragment.encode('utf-8')):,} bytes)")
+        if fragment_name:
+            (APP / fragment_name).write_text(fragment, encoding="utf-8")
+        full = (APP / full_name).resolve()
+        full.parent.mkdir(parents=True, exist_ok=True)
+        full.write_text(HEAD + fragment, encoding="utf-8")
+        print(f"wrote {full.relative_to(ROOT)} ({len(fragment.encode('utf-8')):,} bytes)")

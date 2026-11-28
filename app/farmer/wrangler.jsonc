@@ -1,0 +1,14 @@
+{
+  // Cropwise farmer voice page. Deploy: npx.cmd wrangler deploy (from app/farmer).
+  // Secret (never in this file): npx.cmd wrangler secret put SARVAM_API_KEY
+  "name": "cropwise-farmer",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-13",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "ai": { "binding": "AI" },
+  "observability": { "enabled": true }
+}

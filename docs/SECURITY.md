@@ -6,6 +6,7 @@ There are no user accounts in the demo. The app is public and read-only.
 ## 2. Secrets
 - Keys live in `.env` locally (gitignored) and in the host's secrets store (Streamlit `secrets.toml` / Render env) when deployed.
 - `.env.example` lists the names only. Add new names there and here.
+- Farmer voice Worker (app/farmer): the live key is a Cloudflare Worker secret, set by the key owner with `npx.cmd wrangler secret put SARVAM_API_KEY` from app/farmer. Local dev reads `app/farmer/.dev.vars` (gitignored, copied from `.env`). The key never appears in the page or the repo; a test checks the built page has no key name.
 - Never put a key in code, notebooks, screenshots, the deck or chat messages. If one leaks, rotate it immediately and tell the team.
 - Read keys with `os.environ.get(...)` or `st.secrets`. A missing key → the fallback, not a crash.
 

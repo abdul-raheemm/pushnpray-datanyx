@@ -1,0 +1,64 @@
+"""The farmer voice Worker's guard rails and the built farmer page."""
+import importlib.util
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).parent.parent
+WORKER = (ROOT / "app" / "farmer" / "src" / "worker.js").as_uri()
+NODE = shutil.which("node")
+pytestmark = pytest.mark.skipif(NODE is None, reason="Node.js is needed")
+
+CASES = {
+    "good": {"district": "Bhavnagar", "soil_signs": ["white_crust", "salty"], "water": "well", "water_salty": True,
+             "season": "rabi", "crop_now": "groundnut", "crop_asked": None, "land_size": 10, "land_unit": "vigha",
+             "ece": 8, "intent": "recommend"},
+    "junk": {"district": "Atlantis", "soil_signs": ["purple", "cracks", "cracks"], "water": "river", "water_salty": "yes",
+             "season": "spring", "land_size": -3, "ece": 999, "intent": "hack", "crop_now": "x" * 200},
+    "empty": None,
+}
+
+
+@pytest.fixture(scope="module")
+def cleaned(tmp_path_factory):
+    run = tmp_path_factory.mktemp("farmer") / "run.mjs"
+    run.write_text(f"import {{ clean, DISTRICTS }} from {json.dumps(WORKER)};\n"
+                   f"const cases = {json.dumps(CASES)};\n"
+                   "process.stdout.write(JSON.stringify({ districts: DISTRICTS, out: Object.fromEntries("
+                   "Object.entries(cases).map(([k, v]) => [k, clean(v)])) }));\n", encoding="utf-8")
+    return json.loads(subprocess.run([NODE, str(run)], capture_output=True, text=True, check=True).stdout)
+
+
+def test_valid_answers_pass_through(cleaned):
+    g = cleaned["out"]["good"]
+    assert (g["district"], g["water"], g["water_salty"], g["season"], g["ece"]) == ("Bhavnagar", "well", True, "rabi", 8)
+    assert g["soil_signs"] == ["white_crust", "salty"] and g["land_unit"] == "vigha"
+
+
+def test_invalid_ai_output_is_dropped_not_guessed(cleaned):
+    j = cleaned["out"]["junk"]
+    assert j["district"] is None and j["water"] is None and j["water_salty"] is None and j["season"] is None
+    assert j["soil_signs"] == ["cracks"] and j["land_size"] is None and j["ece"] is None
+    assert j["intent"] == "other" and j["crop_now"] is None
+    assert cleaned["out"]["empty"]["soil_signs"] == [] and cleaned["out"]["empty"]["district"] is None
+
+
+def test_worker_districts_match_the_data(cleaned):
+    from cropwise.data import load_all
+    assert set(cleaned["districts"]) == set(load_all().districts)
+
+
+def test_farmer_page_is_built_with_engine_and_data():
+    spec = importlib.util.spec_from_file_location("bd", ROOT / "scripts" / "build_dashboard.py")
+    bd = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bd)
+    page = bd.build("../farmer/farmer.template.html")
+    assert all(m not in page for m in ("/*@ENGINE@*/", "/*@WORLD@*/", "/*@DATA@*/"))
+    assert "const REVIEWED = false;" in page                     # flips only after a Gujarati speaker signs off
+    assert "SARVAM" not in page.upper().replace("SARVAM'S", "")   # no key or key name in the public page
+    for body in re.findall(r"<script>(.*?)</script>", page, re.S):
+        subprocess.run([NODE, "--check", "-"], input=body, text=True, check=True)

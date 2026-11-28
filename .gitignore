@@ -9,3 +9,7 @@ __pycache__/
 *.wav
 *.mp3
 !app/assets/**/*.mp3
+
+# Cloudflare Worker local secrets and build cache
+.dev.vars
+.wrangler/
