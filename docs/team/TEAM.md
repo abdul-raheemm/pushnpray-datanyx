@@ -46,7 +46,7 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`
 | 15 | Data quality + limitations panel | B | | todo | 5 | PRD §10 |
 | 16 | Deploy (HTTPS) + secrets | lead | Syed | todo | 6 | |
 | 17 | Update deck with screenshots + backup video | D | | todo | 7 | |
-| 18 | Fix teammate-doc issues (research/README) | D | | todo | | |
+| 18 | Fix teammate-doc issues (research/README) | D | Syed | review | | 3 fixed/verified, 1 needs a browser check of the policy brief PDF |
 | 19 | Data retrieval kit (playbook, templates, checker) | lead | Syed | review | | docs/DATA_RETRIEVAL.md |
 | 20 | Fill `crop_master.csv` | A | | todo | 19 | how: DATA_RETRIEVAL.md card 2 |
 | 21 | Fill `fao_tolerance.csv` | A | | todo | 19 | how: card 3 |

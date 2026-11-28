@@ -39,11 +39,15 @@ According to the research paper:
 
 A separate ICAR-NIAP and ICAR-CSSRI Policy Brief (2024), titled "Economic Impact of Salt-Tolerant Mustard Varieties", reports that crop output worth approximately ₹230 million (₹23 crore) was lost during 2014–2016 due to soil salinity and sodicity, representing 1.4% of its value in the assessed context.
 
+> **UNVERIFIED (team check, 28 Nov 2026): the amount may be ₹230 billion (₹23,000 crore), not ₹230 million.** If ₹23 crore were 1.4% of output value, total output would be only about ₹1,600 crore. That is smaller than the ₹4,549 crore mustard surplus in section 4. ₹23,000 crore at 1.4% implies about ₹16 lakh crore, close to India's whole crop output. The PDF (https://ageconsearch.umn.edu/record/344939/files/PolicyBrief56.pdf) blocks automated reading. Open it in a browser, check the exact wording, then fix this line. Do not use this figure until then.
+
 > These figures represent different assessments and periods and must not be added together.
 
 ## 3. GEOGRAPHICAL MARKET OPPORTUNITIES
 
-According to ICAR-CSSRI, India has approximately 6.745 million hectares of salt-affected land.
+According to ICAR-CSSRI, India has approximately 6.73 million hectares of salt-affected land (6,727,468 ha; ICAR-CSSRI Technical Manual 2017/07, Table 1, `cssri_manual_2017`).
+
+> **Corrected (28 Nov 2026):** an earlier draft said 6.745 Mha here, which disagreed with section 2 and had no traceable source. The project uses 6.73 Mha everywhere.
 
 Important states and their agricultural opportunities:
 
@@ -173,7 +177,7 @@ The study also highlights that many farmers lack awareness of soil salinity unti
 
 Minimum Support Price (MSP) is an important reference for estimating potential crop revenue.
 
-Official Government of India MSP figures:
+Official Government of India MSP figures. **Both tables were checked against the PIB releases on 28 Nov 2026 and match exactly** (Kharif released 13 May 2026, Rabi released 30 Sep 2026; links in section 10). The source ids are `pib_msp_kharif_2026_27` and `pib_msp_rabi_2027_28` in `data/sources.csv`:
 
 ### Kharif Marketing Season 2026–27
 
