@@ -58,7 +58,14 @@ UNIQUE_KEYS = {
 }
 SIGNED = {"lat", "lon"}                                                 # the only numbers allowed below 0
 POSITIVE = {"price_p10_rs_t", "price_p50_rs_t", "price_p90_rs_t"}       # log-normal prices need > 0
-SEASONS = {"kharif", "rabi", "zaid", "perennial"}  # crop_master.season: one or more, separated by ";"
+SEASONS = {"kharif", "rabi", "zaid", "perennial"}
+# reclamation.csv: the only items the engine reads, each with its exact unit (cropwise/reclaim.py).
+RECLAIM_UNITS = {
+    "gypsum_requirement": "t/ha", "gypsum_price": "Rs/t", "gypsum_subsidy": "%",
+    "subsurface_drainage_cost": "Rs/ha", "years_to_reclaim": "years",
+    "target_ece_after_reclaim": "dS/m", "sodic_relative_yield_unreclaimed": "fraction",
+}
+UNIT_MAX = {"fraction": 1, "%": 100}  # crop_master.season: one or more, separated by ";"
 # A crop that the engine will score (grade A-C) must have these filled.
 CROP_SCORED_NEEDS = ["ece_threshold_dsm", "ece_slope_pct_per_dsm", "yield_low_t_ha", "yield_high_t_ha", "source_id"]
 
@@ -92,6 +99,19 @@ def check_file(path, known_sources):
                 if k in seen:
                     errors.append(f"{where}: {key} '{k}' already appears on line {seen[k]}. Keep one row per {key}.")
                 seen.setdefault(k, n)
+            if name == "reclamation.csv":
+                item, unit = (row["item"] or "").strip(), (row["unit"] or "").strip()
+                if item not in RECLAIM_UNITS:
+                    errors.append(f"{where}: item '{item}' must be one of {sorted(RECLAIM_UNITS)}.")
+                elif unit != RECLAIM_UNITS[item]:
+                    errors.append(f"{where}: unit for {item} must be '{RECLAIM_UNITS[item]}' (got '{unit}'). Convert the value first.")
+                elif unit in UNIT_MAX:
+                    for col in ("value_low", "value_high"):
+                        try:
+                            if float(row[col]) > UNIT_MAX[unit]:
+                                errors.append(f"{where}: {col} for {item} cannot be above {UNIT_MAX[unit]} {unit}.")
+                        except ValueError:
+                            pass  # empty or not a number: reported elsewhere
             if name == "crop_master.csv":
                 bad = {s.strip() for s in (row["season"] or "").split(";") if s.strip()} - SEASONS
                 if bad:

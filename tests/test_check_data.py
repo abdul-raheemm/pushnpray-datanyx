@@ -61,6 +61,20 @@ def test_negative_and_zero_price_rejected(tmp_path, capsys):
     assert "cost_low_rs_ha = -5 cannot be negative" in out
 
 
+def test_reclamation_items_and_units(tmp_path, capsys):
+    write(tmp_path, "sources.csv", ["s1,x,https://x,y,2020,official,2026-11-28,"])
+    write(tmp_path, "reclamation.csv", [
+        "gypsum_price,2000,3000,Rs per tonne,sodic,B,s1,p,2026-11-28,",
+        "magic_dust,1,2,t/ha,both,B,s1,p,2026-11-28,",
+        "sodic_relative_yield_unreclaimed,0.5,1.5,fraction,sodic,B,s1,p,2026-11-28,",
+    ])
+    assert cd.main(tmp_path) == 1
+    out = capsys.readouterr().out
+    assert "unit for gypsum_price must be 'Rs/t' (got 'Rs per tonne')" in out
+    assert "item 'magic_dust' must be one of" in out
+    assert "value_high for sodic_relative_yield_unreclaimed cannot be above 1 fraction" in out
+
+
 def test_wrong_header(tmp_path, capsys):
     (tmp_path / "nutrition.csv").write_text("commodity,energy\n", encoding="utf-8")
     assert cd.main(tmp_path) == 1

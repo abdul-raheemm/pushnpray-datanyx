@@ -5,11 +5,13 @@ Re-run whenever a CSV in data/ changes, then commit the JSON.
 """
 import json
 import sys
+from dataclasses import asdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from cropwise.backtest import run as run_backtest  # noqa: E402
 from cropwise.checks import DATA  # noqa: E402
 from cropwise.data import load_all  # noqa: E402
 from cropwise.distributions import TABLE_SIZE  # noqa: E402
@@ -37,6 +39,7 @@ def bundle(ds):
         "districts.json": list(ds.districts.values()),
         "sensitive.json": ds.fao,
         "reclaim.json": list(ds.reclamation.values()),
+        "backtest.json": [asdict(r) for r in run_backtest(ds.trials, ds.crops)],
         "sources.json": list(ds.sources.values()),
         "meta.json": {
             "inputs": INPUTS, "table_size": TABLE_SIZE, "draws": BROWSER_DRAWS, "seed": SEED,

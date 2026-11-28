@@ -102,6 +102,52 @@ class SensitiveWarning:
 
 
 @dataclass(frozen=True)
+class ReclaimResult:
+    status: str                       # "ok" | "insufficient_data"
+    method: str                       # "gypsum" (sodic) | "drainage" (saline)
+    missing: tuple[str, ...] = ()     # what data is needed when status is "insufficient_data"
+    cost_low_rs_ha: float | None = None       # after subsidy
+    cost_high_rs_ha: float | None = None
+    years_low: float | None = None            # years before reclaimed land gives full gains
+    years_high: float | None = None
+    reclaim_gain_rs_ha_yr: float | None = None    # usual crop: P50 after reclaiming - P50 today
+    switch_gain_rs_ha_yr: float | None = None     # tolerant crop P50 today - usual crop P50 today
+    payback_years_low: float | None = None        # None when reclaiming never pays back
+    payback_years_high: float | None = None
+    horizon_years: int | None = None
+    reclaim_net_low_rs_ha: float | None = None    # total over the horizon, worst case
+    reclaim_net_high_rs_ha: float | None = None   # best case
+    switch_net_rs_ha: float | None = None
+    better: str | None = None         # "reclaim" | "switch" | "unclear" | "neither"
+    source_ids: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Impact:
+    district: str
+    soil_type: str
+    hectares: float                   # salt-affected ha of this soil type x adoption
+    extra_income_rs_yr: float
+    extra_tonnes_yr: float | None
+    public_cost_rs: float
+
+
+@dataclass(frozen=True)
+class BacktestRow:
+    crop_id: str
+    variety: str
+    site: str
+    ece_low_dsm: float | None
+    ece_high_dsm: float | None
+    published_low_t_ha: float
+    published_high_t_ha: float
+    predicted_low_t_ha: float | None
+    predicted_high_t_ha: float | None
+    verdict: str                      # "overlaps" | "misses" | "cannot test: ..."
+    source_id: str
+
+
+@dataclass(frozen=True)
 class Recommendation:
     site: SiteInput
     ranked: tuple[CropResult, ...]    # best score first

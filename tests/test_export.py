@@ -15,7 +15,7 @@ def load(out, name):
 
 def test_bundle_files_and_size(tmp_path):
     written = ex.export(FIXTURES, tmp_path)
-    assert set(written) == {"crops.json", "districts.json", "sensitive.json", "reclaim.json", "sources.json", "meta.json"}
+    assert set(written) == {"crops.json", "districts.json", "sensitive.json", "reclaim.json", "backtest.json", "sources.json", "meta.json"}
     assert sum(written.values()) < 1_000_000
 
 
@@ -33,6 +33,12 @@ def test_every_source_id_exists(tmp_path):
     used = {c[f] for c in load(tmp_path, "crops.json") for f in ex.SOURCE_FIELDS if c[f]}
     used |= {r["source_id"] for name in ("sensitive.json", "reclaim.json") for r in load(tmp_path, name)}
     assert used and used <= known
+
+
+def test_backtest_exported(tmp_path):
+    ex.export(FIXTURES, tmp_path)
+    rows = {r["site"]: r for r in load(tmp_path, "backtest.json")}
+    assert rows["Overlap site"]["verdict"] == "overlaps" and rows["No ECe site"]["predicted_low_t_ha"] is None
 
 
 def test_meta_carries_engine_settings(tmp_path):
