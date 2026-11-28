@@ -33,10 +33,17 @@ def crop_entry(crop):
     return {**crop, "seasons": sorted(seasons(crop)), "tables": tables}
 
 
-def bundle(ds):
+def climate(data_dir):
+    """data/climate_gujarat.json from scripts/fetch_climate.py, or None if it has not been fetched yet."""
+    path = Path(data_dir) / "climate_gujarat.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def bundle(ds, clim=None):
+    per_district = clim["districts"] if clim else {}
     return {
         "crops.json": [crop_entry(c) for c in ds.crops],
-        "districts.json": list(ds.districts.values()),
+        "districts.json": [{**d, "climate": per_district.get(name)} for name, d in ds.districts.items()],
         "sensitive.json": ds.fao,
         "reclaim.json": list(ds.reclamation.values()),
         "backtest.json": [asdict(r) for r in run_backtest(ds.trials, ds.crops)],
@@ -45,6 +52,7 @@ def bundle(ds):
             "inputs": INPUTS, "table_size": TABLE_SIZE, "draws": BROWSER_DRAWS, "seed": SEED,
             "criteria": CRITERIA, "presets": PRESETS, "grade_score": GRADE_SCORE, "warn_below": WARN_BELOW,
             "scoring_fields": SCORING_FIELDS, "source_fields": SOURCE_FIELDS, "limitations": LIMITATIONS,
+            "climate": None if clim is None else {k: clim[k] for k in ("source_id", "period", "accessed", "units")},
         },
     }
 
@@ -53,7 +61,7 @@ def export(data_dir=DATA, out_dir=OUT):
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     written = {}
-    for name, payload in bundle(load_all(data_dir)).items():
+    for name, payload in bundle(load_all(data_dir), climate(data_dir)).items():
         text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
         (out_dir / name).write_text(text, encoding="utf-8")
         written[name] = len(text.encode("utf-8"))

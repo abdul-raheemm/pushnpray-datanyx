@@ -13,3 +13,4 @@ isric_salinity,ISRIC global soil salinity map,https://data.isric.org/geonetwork/
 nasa_power,NASA POWER API,https://power.larc.nasa.gov/docs/services/api/,NASA,,dataset,2026-11-28,
 agmarknet_datagov,Agmarknet variety-wise daily market prices (data.gov.in),https://www.data.gov.in/resource/variety-wise-daily-market-prices-data-commodity,Govt of India,,dataset,2026-11-28,API resource id UNVERIFIED
 ceda_agmarknet,Ashoka CEDA Agmarknet historical prices,https://agmarknet.ceda.ashoka.edu.in/README.html,Ashoka University CEDA,,dataset,2026-11-28,Check terms
+wikidata,Wikidata: coordinates of Gujarat district HQ towns,https://www.wikidata.org,Wikimedia Foundation,,dataset,2026-11-28,Item IDs are in district_meta.csv notes; CC0

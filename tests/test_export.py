@@ -47,5 +47,20 @@ def test_meta_carries_engine_settings(tmp_path):
     assert meta["presets"]["income"]["profit"] == 0.6 and meta["inputs"] == ["salinity", "yield", "price", "cost"]
 
 
+def test_climate_attached_when_fetched(tmp_path):
+    import shutil
+    data = tmp_path / "data"
+    shutil.copytree(FIXTURES, data)
+    ex.export(data, tmp_path / "out")
+    assert all(d["climate"] is None for d in load(tmp_path / "out", "districts.json"))
+    clim = {"source_id": "test_src", "period": "p", "accessed": "2026-11-28", "units": {},
+            "districts": {"Alpha": {"annual": {"rain_mm": 500.0}}}}
+    (data / "climate_gujarat.json").write_text(json.dumps(clim), encoding="utf-8")
+    ex.export(data, tmp_path / "out")
+    by_name = {d["district_old_unit"]: d for d in load(tmp_path / "out", "districts.json")}
+    assert by_name["Alpha"]["climate"]["annual"]["rain_mm"] == 500.0 and by_name["Beta"]["climate"] is None
+    assert load(tmp_path / "out", "meta.json")["climate"]["period"] == "p"
+
+
 def test_real_data_exports(tmp_path):
     assert ex.export(out_dir=tmp_path)["districts.json"] > 0
