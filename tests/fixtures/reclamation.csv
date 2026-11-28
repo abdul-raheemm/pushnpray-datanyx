@@ -1,8 +1,0 @@
-item,value_low,value_high,unit,applies_to,evidence_grade,source_id,source_page,accessed,notes
-gypsum_requirement,4,6,t/ha,sodic,B,test_src,p1,2026-11-28,TEST ONLY
-gypsum_price,2000,3000,Rs/t,sodic,B,test_src,p1,2026-11-28,TEST ONLY
-gypsum_subsidy,50,50,%,sodic,B,test_src,p1,2026-11-28,TEST ONLY
-subsurface_drainage_cost,60000,80000,Rs/ha,saline,B,test_src,p1,2026-11-28,TEST ONLY
-years_to_reclaim,2,3,years,both,B,test_src,p1,2026-11-28,TEST ONLY
-target_ece_after_reclaim,3,4,dS/m,saline,B,test_src,p1,2026-11-28,TEST ONLY
-sodic_relative_yield_unreclaimed,0.5,0.5,fraction,sodic,B,test_src,p1,2026-11-28,TEST ONLY

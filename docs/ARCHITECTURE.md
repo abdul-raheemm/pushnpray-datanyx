@@ -27,7 +27,7 @@ Farmer (Gujarati voice, web mic)        Officials (dashboard)
 ## 2. Stack
 | Layer | Tech |
 | ----- | ---- |
-| Engine | Python 3.11+, NumPy, SciPy, pandas (`requirements.txt`); browser copy in `app/prototype/engine.js` |
+| Engine | Python 3.11+, NumPy, pandas |
 | UI | Streamlit (multipage), Plotly |
 | Voice | Browser mic (`st.audio_input` if available, else a recorder component; verify early), Sarvam STT/TTS, Bhashini as backup |
 | Data | CSV in `data/` |
@@ -36,25 +36,17 @@ Farmer (Gujarati voice, web mic)        Officials (dashboard)
 
 ## 3. Project structure
 ```text
-cropwise/              # engine, no UI imports (details: docs/API.md §1)
+cropwise/              # engine, no UI imports
 ├── __init__.py
-├── checks.py          # data rules (SCHEMAS); scripts/check_data.py wraps it
-├── models.py          # dataclasses passed between modules
-├── units.py           # ALL unit conversions (q/ha, Rs/q, lakh ha...)
-├── data.py            # pandas: load + validate CSVs, join on commodity
-├── distributions.py   # log-normal / PERT fits, quantile tables (scipy)
-├── yield_model.py     # relative_yield() (numpy)
+├── units.py           # ALL unit conversions (vigha, guntha, q/ha, lakh ha...)
+├── data.py            # load + validate CSVs from data/
 ├── gate.py            # saline/sodic + suitability gates
-├── economics.py       # vectorised Monte Carlo net return
-├── nutrition.py       # kcal, protein, iron, zinc per ha
-├── ranking.py         # weighted multi-criteria score + presets
-├── sensitivity.py     # what drives the risk (tornado)
-├── sensitive.py       # sensitive crops already grown (not warnings.py: clashes with Python's module)
-├── reclaim.py         # reclaim vs switch, payback
-├── impact.py          # district impact planner
-├── backtest.py        # model vs published trials
+├── yield_model.py     # relative_yield()
+├── economics.py       # simulate_net_return()
+├── nutrition.py
+├── evidence.py        # grades + caveat text
 ├── recommend.py       # recommend(): the public entry point
-└── voice/             # slot extraction, observation→ECe mapping (later)
+└── voice/             # slot extraction, observation→ECe mapping (no UI)
 app/
 ├── Home.py            # dashboard (flow 1)
 ├── pages/

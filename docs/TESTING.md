@@ -1,41 +1,25 @@
 # Testing
 
 ## 1. What must not break
-1. The yield curve (`relative_yield`)
-2. Simulation output: P10 ≤ P50 ≤ P90, loss chance between 0 and 1, same seed gives the same result
+1. `relative_yield` math
+2. Monte Carlo output (P10 ≤ P50 ≤ P90, prob_loss in 0–1, reproducible with a seed)
 3. The saline vs sodic gate
 4. Rows with missing data → grade D, not scored
-5. Weighted ranking and the "what drives the risk" (sensitivity) results
-6. Unit conversions
-7. Python and the browser copy (`engine.js`) agree
-8. The demo path on the shared link
+5. Unit conversions
+6. The demo path in the deployed app
 
 ## 2. Unit tests (pytest, `tests/`)
-Engine tests use **fixture CSVs** in `tests/fixtures/`: small, obviously fake data marked "TEST ONLY". The engine can therefore be built and tested before the real data is collected. Every expected number is worked out by hand in a comment.
-
 | File | Checks |
 | ---- | ------ |
-| `test_check_data.py` | Real `data/` passes; bad numbers, unknown sources, wrong headers, duplicate keys, bad seasons, negative/zero prices, wrong reclamation units and scored-crop gaps are caught |
-| `test_data.py` | Joins on `commodity`; missing values are `None`; STATE TOTAL row dropped; real `data/` loads (15 districts, 2,222,000 ha); bad data raises `DataError` |
-| `test_units.py` | 14.6 q/ha → 1.46 t/ha; Rs/q × 10 = Rs/t; 1 lakh ha = 100,000 ha; round trips; negative input raises an error |
-| `test_distributions.py` | Log-normal fitted from P10/P90 gives back P10 and P90 within 1%; PERT stays inside low–high with its peak at the mode; quantile table has 101 points and never decreases |
-| `test_yield.py` | 1.0 at or below the threshold; exactly 1 − slope/100 one dS/m above; never below 0; works on numpy arrays; negative slope raises an error |
-| `test_gate.py` | Sodic drops saline-only crops (`wrong_soil_type`); grade D or missing price/cost → `insufficient_data`; ECe low above max → `above_tolerance`; season and water rules; "not sure" soil adds a caveat; every drop has a reason |
-| `test_economics.py` | Percentile order; same seed → identical, different seed → different; zero price → loss chance 1; all inputs fixed → exact hand-calculated profit; 20,000 draws in under 1 s |
-| `test_nutrition.py` | 2 t/ha × 100 kcal/100 g × edible 1.0 → 2,000,000 kcal/ha; edible fraction applied; non-food → `non_food`; missing → `None`, never 0 |
-| `test_ranking.py` | Hand-calculated scores: Income 75.0, Nutrition 79.64, Low risk 70.0 with the expected crop first; score parts add up to the score; one complete food crop → 100; missing nutrition scores 0; weights normalised; bad weights raise |
-| `test_sensitivity.py` | A crop with fixed price shows ~0 price swing; the input with the widest range has the biggest swing; results sorted by swing |
-| `test_sensitive.py` | Groundnut at 4–6 dS/m → 18.8%–76.8% of normal yield ((6 − 3.2) × 29 = 81.2% loss at 6); rating-only rows skipped; nothing on sodic soil |
-| `test_reclaim.py` | Hand cases: saline drainage (gain 24,000/yr, payback 4.5–6.3 yr, switch wins) and sodic gypsum (cost 4,000–9,000 after subsidy, reclaim wins); no gain → payback `None`; missing data → `insufficient_data` with a list, not an error |
-| `test_impact.py` | Hectares × adoption × gain adds up (hand case); 0% adoption → 0 |
-| `test_backtest.py` | Predicted range at the trial's ECe computed correctly; trial without ECe → "cannot test" |
-| `test_recommend.py` | End to end on fixtures: sorted by score, dropped list with reasons, limitations present, deterministic |
-| `test_export.py` | JSON has the expected keys; every number carries a `source_id` that exists in `sources.json`; bundle under 1 MB |
-| `test_parity.py` | Runs `engine.js` with Node on 5 sites covering every gate rule: drops, caveats, warnings and helper maths identical; P10/P50/P90 within 2% of the P10–P90 spread; loss and score within 2 points; same order; tornado order matches. Skips only if Node is missing |
-| `test_voice.py` | (later) Slot extraction on the 15–20 recorded test sentences (as translated text) |
+| `test_yield.py` | RY = 1 at or below the threshold; falls by the slope; floored at 0 |
+| `test_economics.py` | Percentile order, same seed → same result, zero price → prob_loss = 1 |
+| `test_gate.py` | Sodic input drops saline-only crops; ECe above max is dropped with a reason |
+| `test_data.py` | CSV columns match DATABASE.md; every scored row has a source_url and grade; district totals sum to the state total (2,222,000 ha) |
+| `test_units.py` | Each conversion is round-trip safe (factors must cite a source) |
+| `test_voice.py` | Slot extraction on the 15–20 recorded test sentences (as translated text) |
 
 ## 3. Back-test (feature F6)
-- `data/backtest_trials.csv` (headers in `scripts/check_data.py`), run by `cropwise/backtest.py`.
+- `data/backtest_trials.csv`: crop, variety, site, ece_dsm, published_yield_t_ha, source_url.
 - First case: G Cot 23 at Dhandhuka, 1.7–1.8 t/ha at 9.4–10.2 dS/m (CSSRI / ICAR news; see the data brief §4).
 - Report the predicted range vs the published value, and whether it is inside or outside. Don't tune the engine to the back-test data without saying so.
 
@@ -46,14 +30,14 @@ Record 15–20 real Gujarati sentences. If most slots aren't extracted correctly
 ```text
 pip install -r requirements.txt
 python scripts/check_data.py   # data files: headers, sources, numbers
-python -m pytest -q
-python scripts/export_json.py   # rebuild app/prototype/data/*.json
+pytest -q
 ruff check .
+streamlit run app/Home.py
 ```
 
 ## 6. Pre-demo checklist
 - [ ] `python scripts/check_data.py` says "all good"
-- [ ] `python -m pytest -q` green (118+ tests)
+- [ ] `pytest` green
 - [ ] Deployed link opens on a phone and a laptop
 - [ ] Mic works on HTTPS (or the fallback shows)
 - [ ] Saline → sodic switch changes the list

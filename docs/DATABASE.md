@@ -14,13 +14,7 @@ There is no DB server. The engine reads CSVs from `data/`. `scripts/check_data.p
 - **Units:** the engine converts units only in `cropwise/units.py`. Collectors convert to the column's unit and note the original in `notes`.
 
 ## 2. Files
-The exact column lists live in `cropwise/checks.py` (`SCHEMAS`) and in each card of DATA_RETRIEVAL.md.
-
-The checker also enforces:
-- one row per key (`commodity` in prices, costs and nutrition; `crop_id`; `source_id`; `item`; `district_old_unit`; FAO `crop`);
-- `season` is one or more of kharif, rabi, zaid, perennial, separated by `;`;
-- numbers are never negative (except lat/lon), and prices are above 0;
-- reclamation items and units are exact (see 3a).
+The exact column lists live in `scripts/check_data.py` (`SCHEMAS`) and in each card of DATA_RETRIEVAL.md.
 
 | File | Purpose | Feeds (dashboard part) | Owner | Status | How to fill |
 | ---- | ------- | ---------------------- | ----- | ------ | ----------- |
@@ -43,17 +37,6 @@ The checker also enforces:
 - **Saline vs sodic:** `soil_type` drives the gate. Never apply saline thresholds to sodic soil without saying so.
 - **Nutrition:** only crops with `is_food = yes` and a nutrition row get a per-hectare figure. Non-food crops are labelled "non-food".
 
-## 3a. `reclamation.csv` items (exact names and units)
-| item | unit | applies_to | Used for |
-|---|---|---|---|
-| `gypsum_requirement` | t/ha | sodic | gypsum cost |
-| `gypsum_price` | Rs/t | sodic | gypsum cost |
-| `gypsum_subsidy` | % (0–100) | sodic | cost after subsidy |
-| `subsurface_drainage_cost` | Rs/ha | saline | drainage cost |
-| `years_to_reclaim` | years | both | when gains start |
-| `target_ece_after_reclaim` | dS/m | saline | salinity after drainage |
-| `sodic_relative_yield_unreclaimed` | fraction (0–1) | sodic | usual crop's yield on unreclaimed sodic soil |
-
 ## 4. `seed_sources.csv`
 `source_type` is one of ICAR, NSC, state corp, KVK or SAU. Only rows with `last_verified` filled are shown. Use institution contacts only.
 
@@ -66,4 +49,4 @@ The district table uses the **old 15-district** structure. The map uses bubbles 
 3. Run `python scripts/check_data.py` until it says "all good".
 4. Note what you added in your team file, under "Data I added".
 
-**Adding a brand-new file:** add its columns to `SCHEMAS` in `cropwise/checks.py`, to this page, and to a new card in DATA_RETRIEVAL.md, all in the same commit.
+**Adding a brand-new file:** add its columns to `SCHEMAS` in `scripts/check_data.py`, to this page, and to a new card in DATA_RETRIEVAL.md, all in the same commit.

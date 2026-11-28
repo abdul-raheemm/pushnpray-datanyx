@@ -77,7 +77,6 @@ Status: ✅ done · 🟡 started · ⬜ empty. Owner roles (A/B/C/D) are in TEAM
 - **Crops to do:** G Cot 23, CSC-057, CSC-025, dill, Dichanthium annulatum, Leptochloa fusca, Salvadora persica, wheat (KRL series), mustard (CS 52–58), cumin, castor, pearl millet, Salicornia, Suaeda. Keep the ones with no data as grade D rows.
 - **Column rules:**
   - `commodity` is the market name used in prices, costs and nutrition (for example `cotton`, `wheat`, `dill_seed`).
-  - `season` is one or more of `kharif`, `rabi`, `zaid`, `perennial`, separated by `;` (for example `kharif;rabi`).
   - `soil_type` is saline, sodic or both. `water_need` is low, medium or high.
   - `is_food` is yes or no. `verified` is yes (you checked the page) or UNVERIFIED.
   - A row graded A, B or C **must** have threshold, slope, yield low/high and source. Otherwise grade it D.
@@ -141,20 +140,17 @@ Status: ✅ done · 🟡 started · ⬜ empty. Owner roles (A/B/C/D) are in TEAM
 ### 7. `reclamation.csv`: reclaim vs switch inputs (⬜, role A)
 - **For:** reclaim vs switch, and the government impact planner.
 - **Header:** `item,value_low,value_high,unit,applies_to,evidence_grade,source_id,source_page,accessed,notes`
-- **This file is long format** (one item per row). Use **exactly** these item names and units; the checker refuses anything else, so convert first:
-
-  | item | unit | applies_to |
-  |---|---|---|
-  | `gypsum_requirement` | `t/ha` (for a typical sodic field; put the CSSRI formula in `notes`) | sodic |
-  | `gypsum_price` | `Rs/t` | sodic |
-  | `gypsum_subsidy` | `%` (0–100) | sodic |
-  | `subsurface_drainage_cost` | `Rs/ha` | saline |
-  | `years_to_reclaim` | `years` | both |
-  | `target_ece_after_reclaim` | `dS/m` | saline |
-  | `sodic_relative_yield_unreclaimed` | `fraction` (0–1): a usual crop's yield on unreclaimed sodic soil vs normal | sodic |
+- **This file is long format** (one item per row). Items to find:
+  - `gypsum_requirement`: how CSSRI computes it from ESP (put the formula in `notes`, the numbers in the value columns, unit `t/ha per ESP unit` or whatever the source uses).
+  - `gypsum_price` (Rs/t)
+  - `gypsum_subsidy` (% or Rs/t)
+  - `subsurface_drainage_cost` (Rs/ha)
+  - `leaching_water_need` (if given)
+  - `years_to_reclaim`
+- `applies_to` is sodic, saline or both.
 - **Where:** the CSSRI manual and cssri.res.in pages; the Gujarat agriculture department or Soil Health scheme pages for subsidy.
 - **Prompt:**
-  > Follow the GOLDEN RULES in DATA_RETRIEVAL.md. From ICAR-CSSRI sources (and official Gujarat scheme pages for subsidy), give one row for each of these items with exactly these units: gypsum_requirement (t/ha), gypsum_price (Rs/t), gypsum_subsidy (%), subsurface_drainage_cost (Rs/ha), years_to_reclaim (years), target_ece_after_reclaim (dS/m), sodic_relative_yield_unreclaimed (fraction 0-1). Return only CSV with header: [paste header], and quote the sentence each number comes from. Leave any item you cannot source empty with notes 'insufficient data'.
+  > Follow the GOLDEN RULES in DATA_RETRIEVAL.md. From ICAR-CSSRI sources (and official Gujarat scheme pages for subsidy), find: gypsum requirement method for sodic soils (formula + inputs), gypsum price, gypsum subsidy, subsurface drainage cost per ha, typical years to reclaim. Return only CSV with header: [paste header], one row per item, and quote the sentence each number comes from.
 
 ### 8. `district_meta.csv`: district details (⬜, role B)
 - **For:** the map, the district profile and the market panel.

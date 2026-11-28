@@ -1,4 +1,0 @@
-commodity,price_p10_rs_t,price_p50_rs_t,price_p90_rs_t,n_obs,period_start,period_end,markets,msp_rs_t,msp_season,evidence_grade,source_id,accessed,notes
-hardy,40000,50000,60000,100,2023-01-01,2025-12-31,Test,,,B,test_src,2026-11-28,TEST ONLY
-grain,20000,25000,30000,100,2023-01-01,2025-12-31,Test,,,B,test_src,2026-11-28,TEST ONLY
-thirsty,5000,6000,7000,100,2023-01-01,2025-12-31,Test,,,B,test_src,2026-11-28,TEST ONLY

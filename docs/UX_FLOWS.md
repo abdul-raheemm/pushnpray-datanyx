@@ -5,9 +5,8 @@
 2. The **map** shows a district choropleth with a saline / sodic / total toggle and coastal districts highlighted. A label says "old 15-district boundaries (2017)".
 3. Click a district (or pick one from the sidebar) → the sidebar pre-fills the district's soil type mix.
 4. Adjust inputs: soil type, ECe range (slider, dS/m), pH / ESP (optional), water source, season.
-5. Results update live → a **ranked crop table**: crop, variety, score (0–100), P10/P50/P90 net return (Rs/ha), probability of loss, nutrition/ha (kcal, protein, iron, zinc), grade, source link.
-   - **Priority presets** above the table: Balanced · Income · Nutrition · Low risk. A "Custom" option opens four weight sliders (profit, loss risk, nutrition, evidence). The order re-ranks instantly, and each row shows how much each criterion contributed to its score.
-6. Click a crop → detail: the yield response curve with the user's ECe range shaded, the return distribution histogram, a **"What drives the risk?" tornado chart** (how much salinity, yield, price and cost each swing the middle profit and the loss chance), the nearest published trial, and the caveats.
+5. Click **Run** → a **ranked crop table** appears: crop, variety, P10/P50/P90 net return (Rs/ha), probability of loss, nutrition/ha, grade, source link.
+6. Click a crop → detail: the yield response curve with the user's ECe range shaded, the return distribution histogram, the nearest published trial, and the caveats.
 7. Crops that were dropped are listed with the reason ("above tolerance", "sodic soil: no data", "insufficient data, grade D").
 8. The **Data quality** tab lists sources, dates, grades, and the gaps.
 9. The **Back-test** tab compares predicted with published values.

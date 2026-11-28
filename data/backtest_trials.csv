@@ -1,3 +1,5 @@
 crop_id,variety,site,district_old_unit,ece_low_dsm,ece_high_dsm,yield_low_t_ha,yield_high_t_ha,years,source_id,source_page,accessed,notes
 gcot23_saline,G Cot 23,Dhandhuka,Ahmadabad,9.4,10.2,1.7,1.8,,icar_gcot23,news page,2026-11-28,"Seed cotton; from data brief, re-check page"
 csc057_saline,CSC-057,not stated,,9.0,9.0,1.46,1.46,,psa_csc057,listing,2026-11-28,"Source says 14.6 q/ha seed cotton (= 1.46 t/ha); from data brief, re-check page"
+gcot23_coastal,G Cot 23,Coastal Gujarat field trials,,7.6,7.6,1.6,1.9,2011-2013,ijsc_gujarat_trial_2016,"Abstract, pages 308-313",2026-11-28,"Seed cotton; average soil salinity 7.6 dS/m"
+wheat_krl_coastal,"KRL 210; KRL 19",Coastal Gujarat field trials,,5.9,7.2,3.60,3.95,2011-2013,ijsc_gujarat_trial_2016,"Abstract, pages 308-313",2026-11-28,"Grain yield under soil EC 5.9-7.2 dS/m"

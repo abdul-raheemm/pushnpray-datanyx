@@ -6,7 +6,6 @@ Cropwise helps decide which salt-tolerant crop to grow on salt-affected land, wh
 Hackathon: AgroTech track, Problem Statement 1802 ("Blue-Green Agriculture"). Team Cropwise.
 
 ## Start here
-0. **Once per clone:** `git config core.hooksPath scripts/hooks`. This turns on the check that blocks commits containing API keys, passwords or `.env` files.
 1. Read [AGENTS.md](AGENTS.md). It holds the rules for people and AI tools in this repo.
 2. Read [docs/CONTEXT.md](docs/CONTEXT.md) for the one-screen overview.
 3. Read [docs/team/TEAM.md](docs/team/TEAM.md) to see who is doing what right now.
@@ -39,52 +38,8 @@ Hackathon: AgroTech track, Problem Statement 1802 ("Blue-Green Agriculture"). Te
 │   ├── gujarat/           # region research (data brief)
 │   ├── plans/             # planning docs
 │   └── teammates/         # earlier teammate docs (need fixes, see index)
-├── data/                  # CSVs (+ climate JSON) the engine reads, every row sourced
-├── cropwise/              # engine: Python package, no UI code (docs/API.md §1)
-├── scripts/               # check_data, export_json, fetch_climate, hooks/pre-commit
-├── app/prototype/         # dashboard page, engine.js, data/*.json (exported)
-├── tests/                 # pytest; fixtures/ = TEST ONLY fake data
-├── requirements.txt       # numpy, scipy, pandas, pytest
-└── pyproject.toml         # pytest settings
+├── data/                  # CSVs the engine reads (every row sourced)
+├── cropwise/              # engine: plain Python package, no UI code
+├── app/                   # Streamlit dashboard + voice page
+└── tests/
 ```
-
-## Running the engine
-
-**Setup (once):**
-```text
-pip install -r requirements.txt
-git config core.hooksPath scripts/hooks
-```
-Use Python 3.11 or newer. Node.js is only needed for the Python vs browser parity test.
-
-**Everyday commands (from the repo root):**
-
-| Command | What it does | When |
-|---|---|---|
-| `python scripts/check_data.py` | Checks every CSV in `data/` (headers, sources, numbers, units) | After editing any data file |
-| `python -m pytest -q` | Runs all engine tests on fake data, plus the Python/JS parity test | Before every commit |
-| `python scripts/export_json.py` | Builds `app/prototype/data/*.json` for the dashboard from `data/` | After data changes; commit the JSON |
-| `python scripts/fetch_climate.py` | Downloads NASA POWER climate for each district HQ → `data/climate_gujarat.json` | When district coordinates change (needs internet) |
-
-**Try it in Python:**
-```python
-from cropwise.data import load_all
-from cropwise.models import SiteInput
-from cropwise.recommend import recommend
-
-ds = load_all()                                   # fake test crops: load_all("tests/fixtures") with district "Alpha"
-site = SiteInput("Ahmadabad", "saline", ece_low_dsm=6, ece_high_dsm=10, season="kharif")
-rec = recommend(site, ds)
-for r in rec.ranked:
-    print(r.crop, r.score, r.sim.p10_rs_ha, r.sim.p50_rs_ha, r.sim.p90_rs_ha, r.sim.prob_loss)
-for d in rec.dropped:
-    print("left out:", d.crop_id, d.detail)
-```
-Until teammates fill `data/crop_master.csv`, `prices_gujarat.csv` and `costs_gujarat.csv`, every real crop shows as "insufficient data". That's expected. Use `tests/fixtures` to see the engine working.
-
-**What to expect:**
-- **Errors only for invalid input,** each with a message. Examples: an unknown district, salinity low above high, a soil type that isn't saline/sodic/unknown, or data that fails `check_data.py`.
-- **Missing data is never guessed.** A crop without numbers appears under "left out" as "insufficient data", and reclaim vs switch returns `status = "insufficient_data"` with a list of what's missing.
-- **Same input, same answer:** the simulation is seeded.
-
-More detail: [docs/API.md](docs/API.md) §1 (modules), [docs/TESTING.md](docs/TESTING.md) (tests), [docs/DATABASE.md](docs/DATABASE.md) (data rules).

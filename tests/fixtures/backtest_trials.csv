@@ -1,5 +1,0 @@
-crop_id,variety,site,district_old_unit,ece_low_dsm,ece_high_dsm,yield_low_t_ha,yield_high_t_ha,years,source_id,source_page,accessed,notes
-hardy_b,H1,Overlap site,Alpha,9,10,2.2,2.4,,test_src,p1,2026-11-28,TEST ONLY
-grain_a,G1,Miss site,Alpha,10,10,3.5,3.8,,test_src,p1,2026-11-28,TEST ONLY
-hardy_b,H1,No ECe site,Alpha,,,2.0,2.5,,test_src,p1,2026-11-28,TEST ONLY
-mystery_d,M1,No tolerance site,Alpha,5,6,1.0,1.2,,test_src,p1,2026-11-28,TEST ONLY

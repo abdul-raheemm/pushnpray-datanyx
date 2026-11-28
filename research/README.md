@@ -29,13 +29,11 @@ A = multi-year trial, same zone · B = trial or official record, similar zone ·
 | [teammates/salt_tolerant_agriculture_literature_review.md](teammates/salt_tolerant_agriculture_literature_review.md) | Literature review, 6 papers | teammate | Input |
 | [teammates/salt_tolerant_crops_and_regions.md](teammates/salt_tolerant_crops_and_regions.md) | Crop and halophyte list, states | teammate | Input |
 
-## Known issues in teammate docs (task #18, checked 28 Nov 2026)
-| Issue | Status |
-|---|---|
-| 6.73 vs 6.745 Mha | **Fixed** in the SaltiGrow report: 6.73 Mha (6,727,468 ha, CSSRI manual Table 1) everywhere |
-| Rs 230 million vs Rs 230 billion | **Flagged, unresolved.** The report's own numbers point to ₹230 billion (₹23,000 crore), but the policy brief PDF blocks automated reading. Someone must open it in a browser and check. Marked UNVERIFIED in the report |
-| Kharif 2026-27 and Rabi 2027-28 MSP | **Verified** against PIB; both tables match exactly. Added to `data/sources.csv` |
-| Salicornia "High" vs "Insufficient data" | Not in the docs in this repo (it came from a doc not added here). The project rule stands: **grade D** until sourced |
-| USD 6.3 bn loss "ICAR 2025" | Not in the docs in this repo. The SaltiGrow report uses US$3 billion, attributed to Kumar et al. (2022). If 6.3 bn appears anywhere, attribute it to the CSSRI report via Krishi Jagran |
-| Farmer form asks for EC/pH | Not in the docs in this repo. The voice and farmer flow (UX_FLOWS flow 2) already uses observable questions |
-| Problem statement details (pond size, biomass, survival) | The SaltiGrow report already cites the ICAR-CIBA page ("above 98%" survival). Use the ICAR page figures |
+## Known issues in teammate docs (fix before reuse; task #18)
+- 6.73 vs 6.745 Mha: reconcile.
+- Possible Rs 230 million vs Rs 230 billion unit mix-up.
+- Rabi 2027-28 MSP: unverified.
+- Salicornia rated "High" in one doc and "Insufficient data" in another → grade D until sourced.
+- USD 6.3 bn loss: attribute it to the CSSRI report via Krishi Jagran, not "ICAR 2025".
+- Farmer form assumes farmers know EC/pH → replace with observable questions.
+- Problem statement details (pond size, "tripled biomass", 95% vs 98% survival) don't match the ICAR page → cite the ICAR page.

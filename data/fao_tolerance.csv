@@ -1,2 +1,17 @@
 crop,scientific_name,ece_threshold_dsm,ece_slope_pct_per_dsm,rating,source_id,source_page,accessed,notes
-Groundnut,Arachis hypogaea,3.2,29,MS,fao_id29,Table A1.1,2026-11-28,From data brief; re-check on page
+Groundnut,Arachis hypogaea,3.2,29,MS,fao_id29,Table A1.1,2026-11-28,Verified in Table A1.1 under Peanut / seed yield
+Cotton,Gossypium hirsutum,7.7,5.2,T,fao_id29,Table A1.1,2026-11-28,FAO entry for seed cotton yield
+Wheat,Triticum aestivum,6.0,7.1,MT,fao_id29,Table A1.1,2026-11-28,FAO entry for wheat grain yield
+Bajra (pearl millet),Pennisetum glaucum,,,,fao_id29,Table A1.1,2026-11-28,"No separate pearl millet row found in the supplied FAO table"
+Sorghum,Sorghum bicolor,6.8,16,MT,fao_id29,Table A1.1,2026-11-28,FAO entry for grain yield
+Castor,Ricinus communis,,,MS,fao_id29,Table A1.2,2026-11-28,"FAO A1.2 lists castor seed as MS* estimate; no threshold/slope"
+Cumin,Cuminum cyminum,,,,fao_id29,Table A1.1,2026-11-28,"No cumin row found in Table A1.1"
+Mustard,Brassica juncea,,,,fao_id29,Table A1.1,2026-11-28,"No mustard row found; rapeseed/canola entries are species-specific and not substituted"
+Rice,Oryza sativa,3.0,12,S,fao_id29,Table A1.1,2026-11-28,"Flooded-paddy values refer to soil-water EC while submerged; less tolerant during seedling stage"
+Maize,Zea mays,1.7,12,MS,fao_id29,Table A1.1,2026-11-28,FAO entry for ear fresh weight
+Chickpea,Cicer arietinum,,,MS,fao_id29,Table A1.1,2026-11-28,"FAO lists a qualitative MS rating but no threshold/slope"
+Sesame,Sesamum indicum,,,S,fao_id29,Table A1.1,2026-11-28,"FAO lists a qualitative S rating but no threshold/slope"
+Tomato,Lycopersicon lycopersicum,2.5,9.9,MS,fao_id29,Table A1.1,2026-11-28,FAO entry for fruit yield
+Onion,Allium cepa,1.2,16,S,fao_id29,Table A1.1,2026-11-28,FAO entry for bulb yield
+Banana,Musa acuminata,,,S,fao_id29,Table A1.2,2026-11-28,"FAO lists a qualitative S rating but no threshold/slope"
+Mango,Mangifera indica,,,S,fao_id29,Table A1.2,2026-11-28,"FAO lists a qualitative S rating; tolerance is complicated by foliar injury"

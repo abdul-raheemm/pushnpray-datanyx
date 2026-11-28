@@ -23,7 +23,7 @@ Claude Code, Cursor, Codex, Copilot and Windsurf all read this file. `CLAUDE.md`
 - **Engine stays UI-free.** `cropwise/` must never import Streamlit. Any change to yield or economics code needs a test.
 - **Saline ≠ sodic.** Don't apply saline thresholds to sodic soil without saying so.
 - **No machine-translated advice.** Farmer-facing text comes only from the reviewed Gujarati templates.
-- **No secrets in git.** Keys go in `.env` or the host's secrets store. The pre-commit hook (`scripts/hooks/pre-commit`, enabled with `git config core.hooksPath scripts/hooks`) blocks commits that look like they contain one. Never bypass it with `--no-verify`.
+- **No secrets in git.** Keys go in `.env` or the host's secrets store.
 - Don't reopen decisions in `docs/DECISIONS.md` without the team lead. If a request conflicts with one, stop and ask.
 - Stay inside the user's owned areas (TEAM.md → Ownership). If a task needs a change in someone else's area, write it under "Needs from others" in the user's file.
 

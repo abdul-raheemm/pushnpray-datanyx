@@ -4,65 +4,67 @@ Status: proposal. Role A owns the engine contract; once someone builds on it, ch
 
 ## 1. Engine (Python, `cropwise`)
 
-Status: **built** (DECISIONS #17–22). Libraries: numpy, scipy, pandas (`requirements.txt`). Plain functions + frozen dataclasses, no UI imports. Tests: `python -m pytest -q` (TESTING.md §2).
-
-### 1.1 How the parts fit
-```text
-data/*.csv ──► checks.py (rules) ──► data.py load_all() ──► Dataset
-                                                    │
-     recommend(site, ds, weights) ── gate ── simulate ── per_hectare ── rank ── sensitive
-                                                    │
-     tornado(crop, site) · compare(...) reclaim · district_impact(...) · backtest.run(...)
-                                                    │
-     scripts/export_json.py ──► app/prototype/data/*.json ──► app/prototype/engine.js (browser)
+### Input
+```python
+@dataclass
+class SiteInput:
+    district: str                 # old 15-district name, as in data CSV
+    soil_type: str                # "saline" | "sodic" | "unknown"
+    ece_low_dsm: float | None
+    ece_high_dsm: float | None
+    ph: float | None = None
+    esp_pct: float | None = None
+    water_source: str | None = None   # "well" | "canal" | "rain"
+    season: str | None = None         # "kharif" | "rabi" | "zaid"
+    area_ha: float | None = None
+    approximate: bool = False         # True when derived from farmer observations
 ```
 
-### 1.2 Modules
-| Module | Public functions / constants | What it does |
-|---|---|---|
-| `checks.py` | `SCHEMAS`, `problems(dir)`, `main(dir)` | All data rules: exact headers, numbers, enums, `source_id` exists, one row per key, seasons, no negatives (prices > 0), reclamation item names + units, ranges low ≤ high. `scripts/check_data.py` is a thin wrapper |
-| `models.py` | `SiteInput` (validates itself), `Dropped`, `SimResult`, `Nutrition`, `CropResult`, `Swing`, `SensitiveWarning`, `ReclaimResult`, `Impact`, `BacktestRow`, `Recommendation` | Data types passed between modules |
-| `data.py` | `load_all(dir) -> Dataset`, `DataError` | Refuses data that fails `checks.py`; joins crop + price + cost + nutrition on `commodity`; districts = areas + `district_meta`. Missing values are `None`, never NaN |
-| `units.py` | `q_ha_to_t_ha`, `rs_q_to_rs_t`, `lakh_ha_to_ha`, `t_to_100g_units` | Only place units are converted; negatives raise |
-| `distributions.py` | `lognormal_from_quantiles`, `pert`, `uniform`, `quantile_table`, `sample` | Price log-normal from P10/P90, yield PERT(low, mid, high), cost uniform. 101-point tables at probabilities (i + 0.5)/101; `sample` maps uniform draws onto a table |
-| `yield_model.py` | `relative_yield(ece, threshold, slope)` | Threshold-slope curve, 0–1, numbers or arrays |
-| `gate.py` | `gate(site, crops) -> (kept, dropped)`, `SCORING_FIELDS` | Rules in order: soil type → insufficient data (grade D or any scoring field missing) → salinity/pH/ESP above limit → season (perennial fits all) → water (rain-only drops `water_need = high`). Plus caveats |
-| `economics.py` | `simulate(crop, ece_low, ece_high, n=20000, seed=7, fixed_u=None, yield_factor=1)`, `crop_tables`, `INPUTS` | Vectorised Monte Carlo → P10/P50/P90 Rs/ha, loss chance, median harvest, all draws |
-| `nutrition.py` | `per_hectare(crop, yield_t_ha)` | kcal, protein kg, iron g, zinc g per ha; `non_food` for non-food crops; missing → `None` |
-| `ranking.py` | `rank(results, weights)`, `PRESETS`, `CRITERIA` | Min-max scale profit (high), loss chance (low), nutrition index, evidence (A 1 / B 0.75 / C 0.5); weighted 0–100 score with parts. Presets: balanced, income, nutrition, low_risk (design choices) |
-| `sensitivity.py` | `tornado(crop, site, n, seed) -> tuple[Swing]` | Hold each input at its P10 then P90 (same seed for the rest); biggest P50 swing first |
-| `sensitive.py` | `sensitive(site, fao_rows)` | FAO crops keeping < 90% yield at the site's highest ECe; never on sodic soil |
-| `recommend.py` | `recommend(site, ds, weights=PRESETS["balanced"], n=20000, seed=7) -> Recommendation`, `LIMITATIONS` | The entry point. Unknown district raises; nothing scorable returns an empty `ranked` (not an error) |
-| `reclaim.py` | `compare(site, usual, tolerant, reclamation, horizon_years=10, n, seed) -> ReclaimResult` | Saline: drainage to `target_ece_after_reclaim`. Sodic: gypsum; before it the usual crop gets `sodic_relative_yield_unreclaimed`. Returns cost after subsidy, gains, payback years (`None` = never pays back), totals over the horizon and `better` = reclaim / switch / unclear / neither. Missing data → `status = "insufficient_data"` with a `missing` list |
-| `impact.py` | `district_impact(district, soil_type, adoption_pct, gain_rs_ha_yr, extra_t_ha=None, public_cost_rs_ha=0)` | District hectares of that soil × adoption → extra income, tonnes, public cost |
-| `backtest.py` | `run(trials, crops)` | Predicted yield range at each trial's ECe vs published → overlaps / misses / cannot test (reason) |
-
-### 1.3 Browser copy (`app/prototype/engine.js`)
-- Exposes `CropwiseEngine` in the browser (or `require` in Node): `recommend`, `tornado`, `simulate`, `gate`, `rank`, `sensitive`, `perHectare`, `relativeYield`, `sampleTable`, `percentile`, `validateSite`.
-- Reads `crops.json`, `sensitive.json` and `meta.json`. Presets, criteria, grade scores and limitations come from `meta.json`, so they are never written twice.
-- Same rules, order and messages as Python. Random numbers: mulberry32, seeded.
-- **Parity (`tests/test_parity.py`):**
-  - Gate, warnings, caveats, yield curve, table sampling and percentiles match **exactly**.
-  - Simulated values: P10/P50/P90 within **2% of the P10–P90 spread**, loss chance within **2 points**, score within **2 points**, the same ranking order.
-- Reclaim, impact and back-test are not in JS yet. Port them when the dashboard needs them interactively (task #30).
-
-### 1.4 Export (`python scripts/export_json.py`)
-Writes `app/prototype/data/`:
-
-| File | Contents |
-|---|---|
-| `crops.json` | Each crop with `seasons` and `tables` ({yield, price, cost}, 101 points), or `null` when a scoring field is missing |
-| `districts.json` | District areas and meta |
-| `sensitive.json` | FAO tolerance rows |
-| `reclaim.json` | Reclamation items |
-| `backtest.json` | Back-test results |
-| `sources.json` | All sources |
-| `meta.json` | Engine settings |
-
-The JSON never contains NaN, and every `source_id` used exists in `sources.json`.
-
-### 1.5 Voice helpers (`cropwise.voice`, not built)
+### Entry point
 ```python
+def recommend(site: SiteInput, n_draws: int = 5000, seed: int = 0) -> Recommendation
+```
+
+### Output
+```python
+@dataclass
+class CropResult:
+    crop_id: str
+    crop: str
+    variety: str
+    p10_rs_ha: float
+    p50_rs_ha: float
+    p90_rs_ha: float
+    prob_loss: float              # 0–1
+    relative_yield_low: float     # at ece_high
+    relative_yield_high: float    # at ece_low
+    nutrition_kcal_ha: float | None
+    protein_kg_ha: float | None
+    evidence_grade: str           # A/B/C/D
+    caveats: list[str]
+    source_url: str
+
+@dataclass
+class Dropped:
+    crop_id: str
+    reason: str                   # "above_tolerance" | "wrong_soil_type" | "water" | "season" | "insufficient_data"
+
+@dataclass
+class Recommendation:
+    site: SiteInput
+    ranked: list[CropResult]      # sorted by p50 desc
+    dropped: list[Dropped]
+    limitations: list[str]
+```
+
+### Helpers (public)
+```python
+relative_yield(ece, threshold, slope_pct_per_dsm) -> float      # 0–1
+simulate_net_return(crop_row, ece_low, ece_high, n, seed) -> dict  # p10,p50,p90,prob_loss
+load_crops() -> pd.DataFrame
+load_districts() -> pd.DataFrame
+
+# voice (cropwise.voice)
 extract_slots(english_text: str) -> dict          # missing slots = None
 observations_to_site(slots: dict) -> SiteInput    # sets approximate=True
 ```
