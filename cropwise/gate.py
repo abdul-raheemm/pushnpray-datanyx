@@ -6,6 +6,11 @@ SCORING_FIELDS = ["ece_threshold_dsm", "ece_slope_pct_per_dsm", "yield_low_t_ha"
                   "price_p10_rs_t", "price_p90_rs_t", "cost_low_rs_ha", "cost_high_rs_ha"]
 
 
+def num(x):
+    """12.0 -> '12', 12.5 -> '12.5' (matches how engine.js prints numbers)."""
+    return f"{x:g}"
+
+
 def seasons(crop):
     return {s.strip() for s in (crop["season"] or "").split(";") if s.strip()}
 
@@ -20,11 +25,11 @@ def _drop_reason(site, crop):
         why = "grade D" if crop["evidence_grade"] == "D" else "missing " + ", ".join(missing)
         return "insufficient_data", f"Insufficient data ({why})."
     if crop["ece_max_dsm"] is not None and site.ece_low_dsm > crop["ece_max_dsm"]:
-        return "above_tolerance", f"Salinity {site.ece_low_dsm} dS/m is above this crop's limit of {crop['ece_max_dsm']} dS/m."
+        return "above_tolerance", f"Salinity {num(site.ece_low_dsm)} dS/m is above this crop's limit of {num(crop['ece_max_dsm'])} dS/m."
     if site.ph is not None and crop["ph_max"] is not None and site.ph > crop["ph_max"]:
-        return "above_tolerance", f"pH {site.ph} is above this crop's limit of {crop['ph_max']}."
+        return "above_tolerance", f"pH {num(site.ph)} is above this crop's limit of {num(crop['ph_max'])}."
     if site.esp_pct is not None and crop["esp_max"] is not None and site.esp_pct > crop["esp_max"]:
-        return "above_tolerance", f"ESP {site.esp_pct}% is above this crop's limit of {crop['esp_max']}%."
+        return "above_tolerance", f"ESP {num(site.esp_pct)}% is above this crop's limit of {num(crop['esp_max'])}%."
     crop_seasons = seasons(crop)
     if site.season and crop_seasons and site.season not in crop_seasons and "perennial" not in crop_seasons:
         return "season", f"Grown in {', '.join(sorted(crop_seasons))}, not {site.season}."
@@ -36,7 +41,7 @@ def _drop_reason(site, crop):
 def _caveats(site, crop):
     caveats = []
     if crop["ece_max_dsm"] is not None and site.ece_high_dsm > crop["ece_max_dsm"]:
-        caveats.append(f"Part of your salinity range is above this crop's limit ({crop['ece_max_dsm']} dS/m).")
+        caveats.append(f"Part of your salinity range is above this crop's limit ({num(crop['ece_max_dsm'])} dS/m).")
     if site.soil_type == "unknown":
         caveats.append(f"Soil type not known: tolerance values are for {crop['soil_type']} soil.")
     if site.water_source == "well":
