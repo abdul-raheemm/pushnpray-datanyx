@@ -57,7 +57,7 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`
 | 26 | Fill `district_meta.csv` | B | | todo | 19 | how: card 8 |
 | 27 | Add Gujarat trials to `backtest_trials.csv` | A | | todo | 19 | how: card 9 |
 | 28 | Climate fetch script (NASA POWER) | B | | todo | | how: card 11 |
-| 29 | Python engine `cropwise/` + JSON export + tests (numpy/scipy/pandas, ranking, sensitivity) | A | | todo | fixtures first; real data 20–25 | docs/API.md §1, TESTING.md §2 |
+| 29 | Python engine `cropwise/` + JSON export + tests (numpy/scipy/pandas, ranking, sensitivity, reclaim, impact, back-test) + `engine.js` | A | Syed | review | real data 20–25 | built on branch feat/engine; docs/API.md §1 |
 | 30 | Dashboard: load real JSON; add reclaim, impact, markets, climate | B | | todo | 29 | plan §D step 4 |
 
 ## Blockers (anyone adds, owner clears)

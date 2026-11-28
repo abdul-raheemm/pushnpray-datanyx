@@ -15,22 +15,23 @@ Engine tests use **fixture CSVs** in `tests/fixtures/`: small, obviously fake da
 
 | File | Checks |
 | ---- | ------ |
-| `test_check_data.py` | (built) real `data/` passes; bad numbers, unknown sources, wrong headers and scored-crop gaps are caught |
+| `test_check_data.py` | Real `data/` passes; bad numbers, unknown sources, wrong headers, duplicate keys, bad seasons, negative/zero prices, wrong reclamation units and scored-crop gaps are caught |
+| `test_data.py` | Joins on `commodity`; missing values are `None`; STATE TOTAL row dropped; real `data/` loads (15 districts, 2,222,000 ha); bad data raises `DataError` |
 | `test_units.py` | 14.6 q/ha → 1.46 t/ha; Rs/q × 10 = Rs/t; 1 lakh ha = 100,000 ha; round trips; negative input raises an error |
 | `test_distributions.py` | Log-normal fitted from P10/P90 gives back P10 and P90 within 1%; PERT stays inside low–high with its peak at the mode; quantile table has 101 points and never decreases |
 | `test_yield.py` | 1.0 at or below the threshold; exactly 1 − slope/100 one dS/m above; never below 0; works on numpy arrays; negative slope raises an error |
 | `test_gate.py` | Sodic drops saline-only crops (`wrong_soil_type`); grade D or missing price/cost → `insufficient_data`; ECe low above max → `above_tolerance`; season and water rules; "not sure" soil adds a caveat; every drop has a reason |
 | `test_economics.py` | Percentile order; same seed → identical, different seed → different; zero price → loss chance 1; all inputs fixed → exact hand-calculated profit; 20,000 draws in under 1 s |
 | `test_nutrition.py` | 2 t/ha × 100 kcal/100 g × edible 1.0 → 2,000,000 kcal/ha; edible fraction applied; non-food → `non_food`; missing → `None`, never 0 |
-| `test_ranking.py` | Each preset puts the expected fixture crop first (Income → highest P50; Nutrition → highest nutrition index; Low risk → lowest loss); score parts add up to the score; one crop only → score 100; weights normalised if they don't sum to 1 |
+| `test_ranking.py` | Hand-calculated scores: Income 75.0, Nutrition 79.64, Low risk 70.0 with the expected crop first; score parts add up to the score; one complete food crop → 100; missing nutrition scores 0; weights normalised; bad weights raise |
 | `test_sensitivity.py` | A crop with fixed price shows ~0 price swing; the input with the widest range has the biggest swing; results sorted by swing |
-| `test_warnings.py` | Groundnut at 6 dS/m → yield 18.8% of normal, i.e. an 81.2% loss ((6 − 3.2) × 29 = 81.2; threshold 3.2, slope 29); nothing on sodic soil |
-| `test_reclaim.py` | Payback = cost ÷ yearly gain (hand case); gain ≤ 0 → "never pays back"; sodic uses gypsum, saline uses drainage |
+| `test_sensitive.py` | Groundnut at 4–6 dS/m → 18.8%–76.8% of normal yield ((6 − 3.2) × 29 = 81.2% loss at 6); rating-only rows skipped; nothing on sodic soil |
+| `test_reclaim.py` | Hand cases: saline drainage (gain 24,000/yr, payback 4.5–6.3 yr, switch wins) and sodic gypsum (cost 4,000–9,000 after subsidy, reclaim wins); no gain → payback `None`; missing data → `insufficient_data` with a list, not an error |
 | `test_impact.py` | Hectares × adoption × gain adds up (hand case); 0% adoption → 0 |
 | `test_backtest.py` | Predicted range at the trial's ECe computed correctly; trial without ECe → "cannot test" |
 | `test_recommend.py` | End to end on fixtures: sorted by score, dropped list with reasons, limitations present, deterministic |
 | `test_export.py` | JSON has the expected keys; every number carries a `source_id` that exists in `sources.json`; bundle under 1 MB |
-| `test_parity.py` | Runs `engine.js` with Node on 5 fixed cases: P50 within 2%, loss chance within 2 points, ranking order identical. Skips with a message if Node is missing |
+| `test_parity.py` | Runs `engine.js` with Node on 5 sites covering every gate rule: drops, caveats, warnings and helper maths identical; P10/P50/P90 within 2% of the P10–P90 spread; loss and score within 2 points; same order; tornado order matches. Skips only if Node is missing |
 | `test_voice.py` | (later) Slot extraction on the 15–20 recorded test sentences (as translated text) |
 
 ## 3. Back-test (feature F6)
@@ -52,7 +53,7 @@ ruff check .
 
 ## 6. Pre-demo checklist
 - [ ] `python scripts/check_data.py` says "all good"
-- [ ] `pytest` green
+- [ ] `python -m pytest -q` green (118+ tests)
 - [ ] Deployed link opens on a phone and a laptop
 - [ ] Mic works on HTTPS (or the fallback shows)
 - [ ] Saline → sodic switch changes the list

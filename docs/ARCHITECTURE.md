@@ -38,6 +38,8 @@ Farmer (Gujarati voice, web mic)        Officials (dashboard)
 ```text
 cropwise/              # engine, no UI imports (details: docs/API.md §1)
 ├── __init__.py
+├── checks.py          # data rules (SCHEMAS); scripts/check_data.py wraps it
+├── models.py          # dataclasses passed between modules
 ├── units.py           # ALL unit conversions (q/ha, Rs/q, lakh ha...)
 ├── data.py            # pandas: load + validate CSVs, join on commodity
 ├── distributions.py   # log-normal / PERT fits, quantile tables (scipy)
@@ -47,7 +49,7 @@ cropwise/              # engine, no UI imports (details: docs/API.md §1)
 ├── nutrition.py       # kcal, protein, iron, zinc per ha
 ├── ranking.py         # weighted multi-criteria score + presets
 ├── sensitivity.py     # what drives the risk (tornado)
-├── warnings.py        # sensitive crops already grown
+├── sensitive.py       # sensitive crops already grown (not warnings.py: clashes with Python's module)
 ├── reclaim.py         # reclaim vs switch, payback
 ├── impact.py          # district impact planner
 ├── backtest.py        # model vs published trials

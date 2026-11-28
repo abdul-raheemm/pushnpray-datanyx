@@ -22,6 +22,8 @@
 | 18 | 2026-11-28 | Crops ranked by a **weighted multi-criteria score** (profit, loss risk, nutrition, evidence) with presets and user weights | Officials weigh income vs nutrition vs risk differently | Syed |
 | 19 | 2026-11-28 | **Sensitivity (tornado)** per crop: which input drives profit and risk | Shows officials what to fix (price support vs reclamation) | Syed |
 | 20 | 2026-11-28 | Price = log-normal fitted from P10/P90; yield = PERT; browser reads 101-point quantile tables; Python/JS parity within 2% | Realistic bad years without a stats library in the browser | Syed |
+| 21 | 2026-11-28 | Data rules moved to `cropwise/checks.py` (shared by checker and engine); `scripts/check_data.py` is a wrapper. Added: one row per key, season values, no negatives, prices > 0, exact reclamation items/units | One rulebook; data errors caught before the engine runs | Syed |
+| 22 | 2026-11-28 | Python and JS both sample from the exported 101-point tables; parity = exact for rules and messages, within 2% of the P10–P90 spread for simulated values. The warnings module is `sensitive.py` (name clash with Python) | Keeps the browser and the engine in step | Syed |
 
 ## Open (decide soon)
 - District boundaries: old-district map vs dissolve (owner B)
