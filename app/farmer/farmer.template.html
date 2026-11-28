@@ -83,6 +83,10 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--accent-ink);min-
 .facts .farmer{font-size:12px;color:var(--warn)}
 .place{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:4px;font-size:16px}
 .place b{font-size:18px}
+.place .maplink{display:flex;align-items:flex-start;gap:6px;color:var(--accent-ink);text-decoration:none;min-height:44px}
+.place .maplink svg{flex:none;width:20px;height:20px;margin-top:3px}
+.place .maplink b{text-decoration:underline;text-underline-offset:3px}
+.place .maphint{font-size:13px;color:var(--muted)}
 .place .tel{font:500 16px var(--mono);color:var(--accent-ink);text-decoration:none}
 .place .muted{color:var(--muted);font-size:14px}
 .copy{all:unset;cursor:pointer;font-size:14px;color:var(--accent-ink);text-decoration:underline;justify-self:start;min-height:32px}
@@ -184,7 +188,7 @@ const GU = {
   names: { cotton: 'કપાસ', wheat: 'ઘઉં', mustard: 'રાઈ', dill_seed: 'સુવા', forage_grass: 'ઘાસચારો', salvadora: 'પીલુ', cumin: 'જીરું',
     castor: 'દિવેલા', bajra: 'બાજરી', halophyte: 'ખારોપાટ વનસ્પતિ' }, yourKvk: 'તમારા જિલ્લાનું કૃષિ વિજ્ઞાન કેન્દ્ર (KVK)', nearKvk: 'તમારા વિસ્તારના અન્ય KVK',
   noKvk: 'તમારા જિલ્લાના KVKની વિગત હજી અમારી યાદીમાં નથી.', seedFrom: 'આ જાતનું બિયારણ (વિકસાવનાર સંસ્થા)', call: 'ફોન', mail: 'ઇમેઇલ',
-  copy: 'નંબર કૉપિ કરો', copied: 'કૉપિ થયું', askFirst: 'જતાં પહેલાં ફોન કરીને પૂછો; બિયારણ મળશે જ એવી ખાતરી નથી.',
+  copy: 'નંબર કૉપિ કરો', openMap: 'નામ દબાવો: Google Maps માં સ્થળ ખૂલશે', copied: 'કૉપિ થયું', askFirst: 'જતાં પહેલાં ફોન કરીને પૂછો; બિયારણ મળશે જ એવી ખાતરી નથી.',
 };
 const T = (k) => k.split('.').reduce((o, p) => o && o[p], GU);
 document.querySelectorAll('[data-t]').forEach((el) => (el.textContent = T(el.dataset.t)));
@@ -287,9 +291,14 @@ function moreHtml(c, open) {
 }
 
 // Where to ask: the district's own KVK first, then other KVKs in the same region, then each variety's developer.
-function placeHtml(name, lines, phone, email) {
+// Tapping a place name opens Google Maps searching for that place (a plain link; no map is embedded in the page).
+const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s-7-7-7-12a7 7 0 0 1 14 0c0 5-7 12-7 12z" fill="#A8322A"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg>';
+const mapsSearch = (q) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+const safeMaps = (u) => (/^https:\/\/(www\.)?google\.[a-z.]+\/maps\//.test(u || '') ? u : null);
+function placeHtml(name, lines, phone, email, mapUrl) {
   const first = (phone || '').split(';')[0].trim();
-  return `<div class="place"><b>${esc(name)}</b>${lines.filter(Boolean).map((l) => `<span class="muted">${esc(l)}</span>`).join('')}
+  const title = mapUrl ? `<a class="maplink" href="${esc(mapUrl)}" target="_blank" rel="noopener">${PIN}<b>${esc(name)}</b></a>` : `<b>${esc(name)}</b>`;
+  return `<div class="place">${title}${lines.filter(Boolean).map((l) => `<span class="muted">${esc(l)}</span>`).join('')}
     ${first ? `<span>${esc(GU.call)}: <a class="tel" href="tel:${esc(first.replace(/\s/g, ''))}">${esc(phone)}</a></span>
       <button type="button" class="copy" data-copy="${esc(first)}">${esc(GU.copy)}</button>` : ''}
     ${email ? `<span>${esc(GU.mail)}: <span class="tel" style="user-select:all">${esc(email)}</span></span>` : ''}</div>`;
@@ -297,12 +306,14 @@ function placeHtml(name, lines, phone, email) {
 function seedHtml(d) {
   const mine = D.kvks.filter((k) => k.district_old_unit === d.district_old_unit);
   const region = D.kvks.filter((k) => k.district_old_unit !== d.district_old_unit && byName[k.district_old_unit]?.region_id === d.region_id);
-  const kvk = (k) => placeHtml(k.kvk, [k.address, k.host], k.phone, k.email);
-  return `<h3 style="margin:0;font-size:18px">${esc(GU.yourKvk)}</h3>
+  const kvk = (k) => placeHtml(k.kvk, [k.address, k.host], k.phone, k.email, mapsSearch(`${k.kvk}, ${k.address}, Gujarat`));
+  return `<p class="note" style="margin:0">${esc(GU.openMap)}</p>
+    <h3 style="margin:0;font-size:18px">${esc(GU.yourKvk)}</h3>
     ${mine.length ? mine.map(kvk).join('') : `<p class="note">${esc(GU.noKvk)}</p>`}
     ${region.length ? `<h3 style="margin:0;font-size:18px">${esc(GU.nearKvk)}</h3>${region.map(kvk).join('')}` : ''}
     <h3 style="margin:0;font-size:18px">${esc(GU.allSeeds)}</h3>
-    ${D.seeds.map((s) => placeHtml(`${s.crop} ${s.variety}`, [s.source_name, s.district], '', s.contact.split(' ')[0])).join('')}
+    ${D.seeds.map((s) => placeHtml(`${s.crop} ${s.variety}: ${s.source_name}`, [s.district], '', s.contact.split(' ')[0],
+      safeMaps(s.maps_url) || mapsSearch(`${s.source_name}, ${s.district}`))).join('')}
     <p class="note">${esc(GU.askFirst)} KVK: ${srcName('jau_kvk')}, ${srcName('sdau_kvk')}, ${srcName('aau_kvk')}.</p>`;
 }
 
