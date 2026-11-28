@@ -34,7 +34,7 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`
 | 3 | Fill `crop_master.csv` for Gujarat (6–10 crops) from data brief §4 | A | | todo | | no source = no row |
 | 4 | `relative_yield` + `simulate_net_return` + tests | A | | todo | | API.md |
 | 5 | Gate (saline/sodic, water, season) + `recommend()` | A | | todo | 3, 4 | |
-| 6 | Streamlit skeleton: KPI tiles + district map + bar | B | | todo | | boundary decision |
+| 6 | Dashboard prototype (HTML/JS): KPIs, map, regions, recommender, sources, back-test | B | Syed | review | | app/prototype/; crop params are SAMPLE |
 | 7 | Ranked crop table + detail view | B | | todo | 5 | DESIGN_SYSTEM §4 |
 | 8 | Nutrition values per crop (sourced) | D | | todo | 3 | |
 | 9 | Back-test CSV + tab | A | | todo | 5 | TESTING §3 |

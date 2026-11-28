@@ -1,0 +1,773 @@
+<title>Cropwise Gujarat Dashboard</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: frosted glass panels over a soft green field; icon-free left district rail + main stage, light theme only (deliberate single look). */
+:root{
+  --bg:#E6F1DF; --bg-2:#D3E9C8;
+  --ink:#16301B; --muted:#53695A; --line:rgba(46,125,50,.18);
+  --accent:#2E7D32; --accent-deep:#1B5E20; --leaf:#7CB342; --mint:#CDE8C4;
+  --glass:rgba(255,255,255,.58); --glass-strong:rgba(255,255,255,.82); --glass-edge:rgba(255,255,255,.75);
+  --saline:#C9971E; --sodic:#7B5EA7; --warn:#B26A00; --bad:#B3261E;
+  --gA:#2E7D32; --gB:#5E9A2E; --gC:#B26A00; --gD:#8A918B;
+  --display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r-lg:22px; --r-md:14px; --r-sm:10px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:var(--body);font-size:14px;color:var(--ink);background:var(--bg);
+  background-image:
+    radial-gradient(900px 520px at 8% -6%, #BFE3B0 0%, transparent 60%),
+    radial-gradient(760px 520px at 100% 8%, #DDF0C9 0%, transparent 62%),
+    radial-gradient(900px 700px at 70% 110%, #B9DDB9 0%, transparent 60%),
+    linear-gradient(160deg,var(--bg) 0%,var(--bg-2) 100%);
+  background-attachment:fixed;min-height:100vh}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1440px;margin:0 auto;padding-block:16px 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.glass{background:var(--glass);border:1px solid var(--glass-edge);border-radius:var(--r-lg);
+  backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+  box-shadow:0 10px 30px rgba(27,94,32,.08),inset 0 1px 0 rgba(255,255,255,.8)}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:18px;font-weight:600} h3{font-size:15px;font-weight:600}
+.muted{color:var(--muted)} .small{font-size:12px}
+.num{font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent-deep)}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:10px 14px;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{flex:none}
+.brand b{font-family:var(--display);font-size:20px;letter-spacing:-.02em}
+.brand span{display:block;font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:4px;padding:4px;background:rgba(255,255,255,.55);border-radius:999px;border:1px solid var(--line);overflow-x:auto;max-width:100%}
+.tabs a{padding:7px 14px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:500;white-space:nowrap}
+.tabs a[aria-current="page"]{background:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(46,125,50,.3)}
+.spacer{flex:1}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.6);border:1px solid var(--line)}
+.seg button{border:0;background:transparent;padding:6px 12px;border-radius:999px;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.btn{border:1px solid var(--line);background:var(--glass-strong);padding:8px 14px;border-radius:999px;font-weight:600}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:hover{filter:brightness(.97)}
+
+.sample{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:#7A4A00;background:#FFE9B8;border:1px solid #F2C76B;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.banner{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;margin-bottom:16px;border-radius:var(--r-md);background:rgba(255,233,184,.7);border:1px solid #F2C76B;font-size:13px}
+
+/* shell */
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start}
+.rail{padding:14px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 86px);max-height:calc(100vh - 110px);overflow:auto}
+.rail h3{margin-bottom:4px}
+.rail ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
+.rail li button{width:100%;text-align:left;border:1px solid transparent;background:transparent;border-radius:var(--r-sm);padding:7px 8px;display:grid;gap:4px}
+.rail li button:hover{background:rgba(255,255,255,.6)}
+.rail li button[aria-pressed="true"]{background:var(--glass-strong);border-color:var(--line)}
+.rail li button.dim{opacity:.38}
+.rail .row{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.minibar{height:5px;border-radius:3px;background:rgba(46,125,50,.12);overflow:hidden;display:flex}
+.minibar i{display:block;height:100%}
+main{min-width:0;display:grid;gap:16px}
+[data-view]{display:grid;gap:16px}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.kpi{padding:16px 18px;display:grid;gap:6px;align-content:start}
+.kpi .lab{font-size:12px;color:var(--muted);font-weight:500}
+.kpi .val{font-family:var(--display);font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.05}
+.kpi .val small{font-size:15px;font-weight:500;color:var(--muted)}
+.kpi .src{font-size:12px;color:var(--muted)}
+.split{display:flex;height:8px;border-radius:4px;overflow:hidden}
+
+/* hero */
+.hero{padding:18px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:auto -10% -40% 20%;height:80%;background:radial-gradient(closest-side,rgba(124,179,66,.35),transparent);pointer-events:none}
+.panel-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.mapbox{position:relative}
+.mapbox svg{width:100%;height:auto;display:block}
+.tip{position:absolute;pointer-events:none;background:var(--glass-strong);border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px;font-size:12px;box-shadow:0 8px 20px rgba(0,0,0,.08);min-width:160px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.detail{background:rgba(255,255,255,.62);border:1px solid var(--line);border-radius:var(--r-md);padding:16px;display:grid;gap:12px;align-content:start;position:relative}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:rgba(255,255,255,.7);border-radius:var(--r-sm);padding:10px}
+.stat .lab{font-size:12px;color:var(--muted)}
+.stat .v{font-family:var(--display);font-size:20px;font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--mint);color:var(--accent-deep);font-weight:500}
+.chip.warn{background:#FCE7C3;color:#7A4A00}
+
+/* regions */
+.regions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.region{border:0;text-align:left;color:#fff;border-radius:var(--r-lg);padding:16px;display:grid;gap:8px;align-content:start;min-height:150px;
+  box-shadow:0 10px 24px rgba(27,94,32,.18);position:relative;overflow:hidden;transition:transform .15s ease}
+.region::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 45%);pointer-events:none}
+.region:hover{transform:translateY(-2px)}
+.region[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
+.region .rn{font-family:var(--display);font-weight:600;font-size:16px}
+.region .rv{font-family:var(--display);font-size:24px;font-weight:600}
+.region .rd{font-size:12px;opacity:.92;line-height:1.4}
+.r1{background:linear-gradient(140deg,#1B5E20,#2E7D32 55%,#43A047)}
+.r2{background:linear-gradient(140deg,#00695C,#26A69A)}
+.r3{background:linear-gradient(140deg,#4E6A1E,#7CB342)}
+.r4{background:linear-gradient(140deg,#2E7D5B,#66BB6A)}
+.r5{background:linear-gradient(140deg,#5D6B1F,#9E9D24)}
+
+.card{padding:18px}
+.chart{width:100%;height:320px}
+
+/* recommender */
+.rec{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+.form{padding:18px;display:grid;gap:14px}
+.field{display:grid;gap:6px}
+.field label,.field .lab{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+select,input[type=number]{width:100%;padding:8px 10px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--glass-strong)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.seg.full{display:flex;width:100%} .seg.full button{flex:1}
+.range-out{font-family:var(--display);font-weight:600;font-size:16px}
+.results{display:grid;gap:16px;min-width:0}
+.list{padding:8px 18px 18px}
+.croprow{display:grid;grid-template-columns:minmax(150px,1.3fr) minmax(180px,2fr) 90px 70px;gap:14px;align-items:center;padding:12px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:var(--r-sm)}
+.croprow:hover,.croprow[aria-selected="true"]{background:rgba(255,255,255,.7)}
+.croprow .nm b{display:block;font-family:var(--display);font-size:15px}
+.thead{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase;cursor:default;border-bottom:1px solid var(--line)}
+.thead:hover{background:transparent}
+.rbar{position:relative;height:28px}
+.rbar .axis{position:absolute;left:0;right:0;top:13px;height:2px;background:rgba(46,125,50,.15)}
+.rbar .zero{position:absolute;top:4px;bottom:4px;width:1px;background:var(--bad);opacity:.6}
+.rbar .span{position:absolute;top:9px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--leaf),var(--accent))}
+.rbar .p50{position:absolute;top:5px;width:3px;height:18px;border-radius:2px;background:var(--ink)}
+.rbar .lbl{position:absolute;top:-2px;font-size:12px;transform:translateX(-50%);white-space:nowrap}
+.say{font-size:13px}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 8px;border-radius:999px;color:#fff;font-weight:700;font-family:var(--display);font-size:13px}
+.badge.A{background:var(--gA)}.badge.B{background:var(--gB)}.badge.C{background:var(--gC)}.badge.D{background:var(--gD)}
+.loss{font-weight:600}
+.loss.lo{color:var(--accent)}.loss.mid{color:var(--warn)}.loss.hi{color:var(--bad)}
+.dropped{display:grid;gap:8px;margin-top:6px}
+.dropped div{display:flex;gap:10px;align-items:baseline;font-size:13px}
+.empty{padding:22px;border:1px dashed rgba(46,125,50,.35);border-radius:var(--r-md);background:rgba(255,255,255,.45)}
+.cropdetail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.cropdetail .chart{height:260px}
+.facts{background:rgba(255,255,255,.6);border-radius:var(--r-md);padding:12px 14px;font-size:13px;line-height:1.5}
+.warnbox{border-left:4px solid var(--warn);background:rgba(252,231,195,.65);padding:10px 14px;border-radius:var(--r-sm);font-size:13px}
+
+/* tables */
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:8px;border-bottom:1px solid var(--line)}
+.tbl td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tblwrap{overflow-x:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+ul.gaps{margin:8px 0 0;padding-left:18px;line-height:1.6}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:20;background:rgba(22,48,27,.35);display:grid;place-items:center;padding:16px}
+.modal .box{max-width:640px;width:100%;padding:20px;display:grid;gap:12px;background:var(--glass-strong)}
+.modal textarea{width:100%;min-height:260px;border-radius:var(--r-sm);border:1px solid var(--line);padding:12px;font:13px/1.5 var(--body);background:#fff;color:var(--ink)}
+.row-end{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+
+/* audience */
+body.dept .r-only{display:none!important}
+body:not(.dept) .d-only{display:none!important}
+
+@media (max-width:1180px){.regions{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:980px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .rail{position:static;max-height:none}
+  .rail ul{grid-auto-flow:column;grid-auto-columns:150px;overflow-x:auto;padding-bottom:4px}
+  .hero,.rec,.cropdetail,.two{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:620px){
+  .regions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpis{grid-template-columns:minmax(0,1fr)}
+  .croprow{grid-template-columns:minmax(0,1fr) 70px 44px}
+  .croprow>:nth-child(2){grid-column:1/-1;order:5}
+  .thead>.h-bar{display:none}
+  .top{position:static}
+  .kpi .val{font-size:26px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  body{background:#fff}
+  .top .tabs,.top .seg,.top .btn,.rail,.regions,.banner,.modal{display:none!important}
+  .glass{box-shadow:none;backdrop-filter:none;background:#fff;border-color:#ddd}
+}
+</style>
+
+<div class="wrap">
+  <header class="top glass">
+    <div class="brand">
+      <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="1" y="1" width="38" height="38" rx="12" fill="#2E7D32"/>
+        <path d="M8 29h24" stroke="#F4F1E6" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="2 3"/>
+        <path d="M20 28c0-8 2-13 9-16-1 7-4 11-9 12" fill="#AED581"/>
+        <path d="M20 28c0-6-2-10-8-12 0 6 3 9 8 10" fill="#DCEDC8"/>
+      </svg>
+      <div><b>Cropwise</b><span>From white crust to green crop</span></div>
+    </div>
+    <nav class="tabs" aria-label="Screens">
+      <a href="#overview" data-tab="overview">Overview</a>
+      <a href="#recommender" data-tab="recommender">Crop recommender</a>
+      <a href="#sources" data-tab="sources">Data quality</a>
+      <a href="#backtest" data-tab="backtest">Back-test</a>
+    </nav>
+    <div class="spacer"></div>
+    <div class="seg" role="group" aria-label="Audience">
+      <button id="aud-r" aria-pressed="true">Researcher</button>
+      <button id="aud-d" aria-pressed="false">Department</button>
+    </div>
+    <button class="btn primary" id="reportBtn">Report</button>
+  </header>
+
+  <div class="banner" role="note">
+    <span class="sample">Prototype</span>
+    <div>District areas, state totals and trial results are real and sourced. Crop return ranges use <b>sample model parameters</b> until the engine and crop table are filled. Look for the <span class="sample">Sample data</span> tag.</div>
+  </div>
+
+  <div class="shell">
+    <aside class="rail glass" aria-label="Districts">
+      <h3>Districts</h3>
+      <div class="small muted">Old 15-district boundaries · ICAR-CSSRI 2017</div>
+      <ul id="rail"></ul>
+    </aside>
+
+    <main>
+      <!-- OVERVIEW -->
+      <section data-view="overview">
+        <div class="kpis">
+          <div class="kpi glass">
+            <div class="lab">Salt-affected land in Gujarat</div>
+            <div class="val num">2.22 <small>Mha</small></div>
+            <div class="src">Range 2.10–2.23 Mha across 4 sources · ICAR-CSSRI</div>
+          </div>
+          <div class="kpi glass">
+            <div class="lab">Saline vs sodic</div>
+            <div class="val num">76<small>% saline</small></div>
+            <div class="split" aria-hidden="true"><i style="width:75.6%;background:var(--saline)"></i><i style="width:24.4%;background:var(--sodic)"></i></div>
+            <div class="src num">1,680,570 ha saline · 541,430 ha sodic</div>
+          </div>
+          <div class="kpi glass">
+            <div class="lab">Share of India's salt-affected land</div>
+            <div class="val num">≈33<small>%</small></div>
+            <div class="src">2.22 of 6.73 Mha (our arithmetic) · CSSRI</div>
+          </div>
+          <div class="kpi glass">
+            <div class="lab">Coastline</div>
+            <div class="val num">1,600 <small>km</small></div>
+            <div class="src">Longest in India · Kachchh ≈350 km</div>
+          </div>
+        </div>
+
+        <div class="hero glass">
+          <div>
+            <div class="panel-head">
+              <div><h2>Where the salt is</h2><div class="small muted">Bubble size = area. Click a district.</div></div>
+              <div class="seg" role="group" aria-label="Map layer">
+                <button data-metric="total" aria-pressed="true">Total</button>
+                <button data-metric="saline" aria-pressed="false">Saline</button>
+                <button data-metric="sodic" aria-pressed="false">Sodic</button>
+              </div>
+            </div>
+            <div class="mapbox" id="mapbox">
+              <svg id="map" viewBox="0 0 582 488" role="img" aria-label="Schematic map of Gujarat with district bubbles"></svg>
+              <div class="tip" id="tip" hidden></div>
+            </div>
+            <div class="legend">
+              <span><i style="background:var(--accent)"></i>Bubble at district HQ</span>
+              <span><i style="background:transparent;border:2px dashed var(--accent)"></i>Coastal (our assumption, verify)</span>
+              <span>Outline is schematic, not survey-accurate</span>
+            </div>
+          </div>
+          <div class="detail" id="detail"></div>
+        </div>
+
+        <div>
+          <div class="panel-head"><h2>Focus regions</h2><span class="small muted">Click to filter the map and districts</span></div>
+          <div class="regions" id="regions"></div>
+        </div>
+
+        <div class="card glass">
+          <div class="panel-head"><div><h2>Top districts by salt-affected area</h2><div class="small muted">Hectares, saline + sodic stacked · ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2</div></div></div>
+          <div class="chart" id="bar"></div>
+        </div>
+      </section>
+
+      <!-- RECOMMENDER -->
+      <section data-view="recommender" hidden>
+        <div class="rec">
+          <form class="form glass" id="recForm" onsubmit="return false">
+            <h2>Plot conditions</h2>
+            <div class="field"><label for="f-dist">District</label><select id="f-dist"></select></div>
+            <div class="field"><span class="lab">Soil type</span>
+              <div class="seg full" role="group" aria-label="Soil type">
+                <button type="button" data-soil="saline" aria-pressed="true">Saline</button>
+                <button type="button" data-soil="sodic" aria-pressed="false">Sodic</button>
+                <button type="button" data-soil="unknown" aria-pressed="false">Not sure</button>
+              </div>
+            </div>
+            <div class="field">
+              <span class="lab">Soil salinity range (ECe, dS/m)</span>
+              <div class="range-out num" id="eOut"></div>
+              <label class="small muted" for="f-elo">Low</label><input type="range" id="f-elo" min="0" max="30" step="0.5" value="6">
+              <label class="small muted" for="f-ehi">High</label><input type="range" id="f-ehi" min="0" max="30" step="0.5" value="10">
+            </div>
+            <div class="field" id="sodicFields" hidden>
+              <label for="f-ph">pH (optional)</label><input type="number" id="f-ph" min="6" max="11" step="0.1" placeholder="e.g. 9.0">
+              <label for="f-esp">ESP % (optional)</label><input type="number" id="f-esp" min="0" max="100" step="1" placeholder="e.g. 30">
+            </div>
+            <div class="field"><label for="f-water">Water source</label>
+              <select id="f-water"><option value="any">Any / not sure</option><option value="canal">Canal</option><option value="well">Well (may be saline)</option><option value="rain">Rain only</option></select></div>
+            <div class="field"><label for="f-season">Season</label>
+              <select id="f-season"><option value="any">Any</option><option value="kharif">Kharif (monsoon)</option><option value="rabi">Rabi (winter)</option></select></div>
+            <div class="small muted">Results update as you change inputs. 5,000 simulated seasons per crop.</div>
+          </form>
+
+          <div class="results">
+            <div class="glass list">
+              <div class="panel-head" style="padding-top:12px">
+                <div><h2 id="recTitle">Ranked crops</h2><div class="small muted" id="recSub"></div></div>
+                <span class="sample">Sample data</span>
+              </div>
+              <div id="recList"></div>
+            </div>
+            <div class="glass card" id="cropDetail"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SOURCES -->
+      <section data-view="sources" hidden>
+        <div class="two">
+          <div class="card glass">
+            <h2>Sources disagree on the state total</h2>
+            <div class="small muted" style="margin:4px 0 10px">We show the range, not one number.</div>
+            <div class="tblwrap"><table class="tbl" id="estTbl"></table></div>
+          </div>
+          <div class="card glass">
+            <h2>Evidence grades</h2>
+            <div class="tblwrap"><table class="tbl">
+              <tr><td><span class="badge A">A</span></td><td>Multi-year trial in the same agro-ecological zone</td></tr>
+              <tr><td><span class="badge B">B</span></td><td>Trial or official record from a similar zone, or one season</td></tr>
+              <tr><td><span class="badge C">C</span></td><td>Review, secondary source or journalistic report</td></tr>
+              <tr><td><span class="badge D">D</span></td><td>No direct data. Shown as "insufficient data", never guessed</td></tr>
+            </table></div>
+          </div>
+        </div>
+        <div class="card glass">
+          <h2>Crop evidence table</h2>
+          <div class="small muted" style="margin:4px 0 10px">Gujarat-specific findings from the data brief. Model parameters are not shown here because they are still samples.</div>
+          <div class="tblwrap"><table class="tbl" id="cropTbl"></table></div>
+        </div>
+        <div class="two">
+          <div class="card glass">
+            <h2>Known gaps</h2>
+            <ul class="gaps">
+              <li>No field-level salinity data for Gujarat. District totals and a 1 km raster are the best available.</li>
+              <li>District table is from the 2017 manual and uses old boundaries.</li>
+              <li>No Gujarat yields under salinity for wheat, cumin, castor or bajra.</li>
+              <li>No prices found for halophyte products (Salicornia, Suaeda).</li>
+              <li>Journalistic figures (IndiaSpend, Tata Trusts, Business Standard) are grade C.</li>
+              <li>Coastal flag in the district table is our own classification.</li>
+            </ul>
+          </div>
+          <div class="card glass">
+            <h2>Limitations</h2>
+            <ul class="gaps">
+              <li>Salinity varies within a field and across seasons, so we use ranges.</li>
+              <li>Tolerance data comes from trials at specific sites.</li>
+              <li>Prices are volatile. Ranges show source and date.</li>
+              <li>This supports decisions. It does not replace a soil test or extension advice.</li>
+              <li>Bubble map uses district HQs on a schematic outline.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card glass">
+          <h2>Sources</h2>
+          <div class="tblwrap"><table class="tbl" id="srcTbl"></table></div>
+        </div>
+      </section>
+
+      <!-- BACKTEST -->
+      <section data-view="backtest" hidden>
+        <div class="card glass">
+          <div class="panel-head">
+            <div><h2>Predicted vs published trial yields</h2><div class="small muted">Does the model land inside what real trials measured?</div></div>
+            <span class="sample">Sample parameters</span>
+          </div>
+          <div class="chart" id="btChart"></div>
+        </div>
+        <div class="card glass">
+          <div class="tblwrap"><table class="tbl" id="btTbl"></table></div>
+          <p class="small muted" style="margin:12px 0 0">These model parameters are placeholders and are not calibrated. A real back-test runs once the crop table is filled from sources. We will not tune the model to these trials without saying so.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="box glass" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h2 id="mTitle">Summary report</h2>
+    <label for="mText" class="small muted">Plain text of the current view. Copy it into a doc or email.</label>
+    <textarea id="mText" readonly></textarea>
+    <div class="row-end">
+      <span class="small muted" id="copyMsg" style="align-self:center"></span>
+      <button class="btn" id="printBtn" title="Works when opened from the repo file">Print</button>
+      <button class="btn" id="copyBtn">Copy summary</button>
+      <button class="btn primary" id="closeBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.0/plotly.min.js"></script>
+<script>
+// ---------- data (real, sourced) ----------
+const DIST = [
+ ['Kachchh',607336,13430,620766,27.9,'yes',23.25,69.67],
+ ['Banaskantha',211722,83240,294962,13.3,'no',24.17,72.43],
+ ['Ahmadabad',161479,116428,277907,12.5,'verify',23.02,72.57],
+ ['Mehsana',117684,126077,243761,11.0,'no',23.60,72.38],
+ ['Surendranagar',135170,98259,233429,10.5,'no',22.73,71.64],
+ ['Junagadh',39800,69358,109158,4.9,'yes',21.52,70.46],
+ ['Bhavnagar',78414,21249,99663,4.5,'yes',21.76,72.15],
+ ['Jamnagar',82389,13389,95778,4.3,'yes',22.47,70.06],
+ ['Bharuch',62561,0,62561,2.8,'yes',21.70,72.98],
+ ['Rajkot',57634,0,57634,2.6,'verify',22.30,70.80],
+ ['Amreli',42952,0,42952,1.9,'yes',21.60,71.22],
+ ['Kheda',37852,0,37852,1.7,'no',22.69,72.86],
+ ['Surat',26287,0,26287,1.2,'yes',21.17,72.83],
+ ['Valsad',15427,0,15427,0.7,'yes',20.61,72.93],
+ ['Vadodara',3863,0,3863,0.2,'no',22.31,73.18]
+].map(([name,saline,sodic,total,share,coastal,lat,lon])=>({name,saline,sodic,total,share,coastal,lat,lon})); // lat/lon = approx district HQ
+const byName = Object.fromEntries(DIST.map(d=>[d.name,d]));
+
+const REGIONS = [
+ {id:'kachchh',cls:'r1',name:'Kachchh',d:['Kachchh'],note:'Largest saline area. Sandy saline soils; native halophytes like Suaeda and Aeluropus.'},
+ {id:'saurashtra',cls:'r2',name:'Saurashtra coast',d:['Bhavnagar','Amreli','Junagadh','Jamnagar'],note:'Seawater ingress into groundwater; farmers report lost groundnut and millet yields (grade C).'},
+ {id:'bhal',cls:'r3',name:'Bhal & Bara tracts',d:['Ahmadabad','Bharuch','Vadodara'],note:'Saline black soils (Vertisols). Where desi cotton G Cot 23 was trialled.'},
+ {id:'south',cls:'r4',name:'South Gujarat coast',d:['Surat','Valsad'],note:'Smaller areas. 2003 plan named Olpad, Choryasi and Hansot as hotspots.'},
+ {id:'north',cls:'r5',name:'North Gujarat',d:['Banaskantha','Mehsana','Surendranagar'],note:'Inland saline and sodic land; the largest sodic share.'}
+];
+const regionOf = n => REGIONS.find(r=>r.d.includes(n));
+
+const ESTIMATES = [
+ ['2.222 Mha','1.68 saline · 0.54 sodic','ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2','https://krishi.icar.gov.in/jspui/bitstream/123456789/10792/1/Reclamation%20and%20Management.pdf'],
+ ['2.105 Mha','4.62 coastal saline · 10.98 inland saline · 5.45 inland alkali (lakh ha)','Chinchmalatpure, J. Indian Soc. Coastal Agric. Res. 36(2)','https://epubs.icar.org.in/index.php/JISCAR/article/view/89000'],
+ ['2.22 Mha','76% saline · 24% sodic','Agropedology paper (AAZ), GIS database','https://epubs.icar.org.in/index.php/AAZ/article/view/63743/26256'],
+ ['2.23 Mha','—','Sharma et al. (Frontiers), quoted by IndiaSpend (grade C until original checked)','https://www.indiaspend.com/agriculture/in-gujarat-agriculture-in-stress-due-to-saltwater-ingress-882484']
+];
+
+const SOURCES = [
+ ['ICAR-CSSRI RRS Bharuch, Technical Manual 2017/07','District table, crops, halophytes','https://krishi.icar.gov.in/jspui/bitstream/123456789/10792/1/Reclamation%20and%20Management.pdf'],
+ ['ICAR news: herbaceum cotton for saline soils of Gujarat','G Cot 23 trial yields','https://icar.org.in/node/2251'],
+ ['PSA livelihood portal: CSC-057','CSC-057 tolerance and yield','https://www.psa.gov.in/livelihood/10130'],
+ ['FAO Irrigation & Drainage Paper 29, Table A1.1','Crop salt tolerance (groundnut)','https://www.fao.org/3/Y4263E/y4263e0e.htm'],
+ ['Chinchmalatpure, coastal Gujarat (ISCAR)','Alternative state total','https://epubs.icar.org.in/index.php/JISCAR/article/view/89000'],
+ ['Halophytes of Kachchh (PMC10541406)','Halophyte species, Kachchh coastline','https://pmc.ncbi.nlm.nih.gov/articles/PMC10541406'],
+ ['IndiaSpend: Gujarat saltwater ingress','Saurashtra impacts (grade C)','https://www.indiaspend.com/agriculture/in-gujarat-agriculture-in-stress-due-to-saltwater-ingress-882484'],
+ ['Tata Trusts Horizons 2023','Salinity ingress in Saurashtra (grade C)','https://horizons.tatatrusts.org/2023/april/tata-trusts-horizons-no-longer-at-sea-cspc.html']
+];
+
+// Crops: `facts` + grade are sourced (data brief §4). `s` = SAMPLE model parameters, not sourced.
+const CROPS = [
+ {id:'gcot23',name:'Desi cotton',variety:'G Cot 23',soil:'saline',grade:'B',water:'medium',season:['kharif'],max:14,
+  facts:'Seed cotton 1.7–1.8 t/ha at 9.4–10.2 dS/m in Dhandhuka (Ahmedabad); yielded well up to 11.2 dS/m; 1.8–1.9 t/ha on-farm in Bhal & Bara.',src:'ICAR news; CSSRI manual',url:'https://icar.org.in/node/2251',food:'Fibre and cottonseed. Not a food crop.',
+  s:{thr:8,slope:5,y:[1.9,2.2],price:[55000,65000,72000],cost:[35000,45000]}},
+ {id:'csc057',name:'Desi cotton',variety:'CSC-057',soil:'saline',grade:'B',water:'medium',season:['kharif'],max:12,
+  facts:'Salt tolerant to ECe 9.0 dS/m. 14.6 q/ha seed cotton, 8.1% above the check variety.',src:'PSA livelihood portal',url:'https://www.psa.gov.in/livelihood/10130',food:'Fibre and cottonseed. Not a food crop.',
+  s:{thr:7.5,slope:5.5,y:[1.5,1.8],price:[55000,65000,72000],cost:[35000,45000]}},
+ {id:'dill',name:'Dill (suva)',variety:'Local',soil:'saline',grade:'B',water:'low',season:['rabi'],max:12,
+  facts:'2.6 q/ha seed on residual moisture. About Rs 16,500/ha net return, benefit-cost 2.75 under saline irrigation.',src:'CSSRI manual',url:'https://krishi.icar.gov.in/jspui/bitstream/123456789/10792/1/Reclamation%20and%20Management.pdf',food:'Spice seed. Nutrition per ha not yet sourced.',
+  s:{thr:5,slope:8,y:[0.24,0.30],price:[80000,100000,120000],cost:[8000,11000]}},
+ {id:'forage',name:'Forage grasses',variety:'Dichanthium / Leptochloa',soil:'saline',grade:'B',water:'low',season:['kharif','rabi'],max:14,
+  facts:'Suit soils up to 8–10 dS/m. 1.9 t/ha and 3.2 t/ha on moderately saline soils.',src:'CSSRI manual',url:'https://krishi.icar.gov.in/jspui/bitstream/123456789/10792/1/Reclamation%20and%20Management.pdf',food:'Livestock fodder (feeds via milk).',
+  s:{thr:8,slope:6,y:[2.5,3.5],price:[2500,3500,4500],cost:[6000,9000]}},
+ {id:'salvadora',name:'Salvadora persica',variety:'Tree',soil:'saline',grade:'C',water:'low',season:['kharif','rabi'],max:55,
+  facts:'Grows on saline black soil up to 55 dS/m. Salinity falls by year 4, allowing intercropping. About Rs 7,000/ha reported return.',src:'CSSRI manual',url:'https://krishi.icar.gov.in/jspui/bitstream/123456789/10792/1/Reclamation%20and%20Management.pdf',food:'Seed oil (non-edible uses). Not a food crop.',
+  s:{thr:20,slope:1.5,y:[0.4,0.8],price:[15000,20000,25000],cost:[3000,6000]}},
+ {id:'wheat',name:'Wheat',variety:'KRL series',soil:'both',grade:'D',facts:'Listed for Gujarat salt-affected zones. No Gujarat yield or salinity limit found.',src:'CSSRI manual, Table 7',food:'Staple grain'},
+ {id:'mustard',name:'Mustard',variety:'CS 52–58',soil:'sodic',grade:'D',facts:'Salt-tolerant cultivars, not proven for Gujarat.',src:'CSSRI manual, Table 7',food:'Edible oil'},
+ {id:'cumin',name:'Cumin',variety:'—',soil:'saline',grade:'D',facts:'Listed for Bhal / Middle Gujarat. No yields under salinity found.',src:'CSSRI manual',food:'Spice'},
+ {id:'castor',name:'Castor',variety:'—',soil:'saline',grade:'D',facts:'Listed for salt-affected zones. No yields under salinity found.',src:'CSSRI manual',food:'Non-edible oil'},
+ {id:'bajra',name:'Pearl millet (bajra)',variety:'—',soil:'saline',grade:'D',facts:'Listed for salt-affected zones. No yields under salinity found.',src:'CSSRI manual',food:'Staple grain'},
+ {id:'salicornia',name:'Salicornia',variety:'S. brachiata',soil:'saline',grade:'D',facts:'Grows naturally on the coast. Needs tidal flushing; plant-salt costs more than ordinary salt. No yield or price data.',src:'Down To Earth; CSMCRI',food:'Vegetable / plant salt'}
+];
+const SENSITIVE = [{name:'Groundnut',thr:3.2,slope:29,src:'FAO I&D 29, Table A1.1',note:'widely grown in Saurashtra'}];
+
+// ---------- engine (prototype) ----------
+const ry = (e,thr,slope)=>Math.min(1,Math.max(0,1-Math.max(0,e-thr)*slope/100)); // Maas-Hoffman threshold-slope
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function tri(u,a,m,b){const c=(m-a)/(b-a);return u<c?a+Math.sqrt(u*(b-a)*(m-a)):b-Math.sqrt((1-u)*(b-a)*(b-m))}
+function simulate(c,lo,hi,n=5000,seed=7){
+  const r=rng(seed),out=new Float64Array(n),s=c.s;
+  for(let i=0;i<n;i++){
+    const e=lo+(hi-lo)*r(), y=(s.y[0]+(s.y[1]-s.y[0])*r())*ry(e,s.thr,s.slope);
+    out[i]=y*tri(r(),...s.price)-(s.cost[0]+(s.cost[1]-s.cost[0])*r());
+  }
+  const sorted=Float64Array.from(out).sort(), q=p=>sorted[Math.floor(p*(n-1))];
+  let loss=0;for(const v of out)if(v<0)loss++;
+  return {p10:q(.1),p50:q(.5),p90:q(.9),loss:loss/n,draws:out};
+}
+function recommend(st){
+  const ranked=[],dropped=[],warn=[];
+  for(const c of CROPS){
+    if(st.soil==='sodic'&&c.soil==='saline'){dropped.push([c,'Evidence is for saline soil only']);continue}
+    if(c.grade==='D'){dropped.push([c,'Insufficient data (grade D)']);continue}
+    if(st.lo>c.max){dropped.push([c,`Above tolerance (max ≈${c.max} dS/m, sample)`]);continue}
+    if(st.season!=='any'&&!c.season.includes(st.season)){dropped.push([c,`Not a ${st.season} crop`]);continue}
+    if(st.water==='rain'&&c.water==='medium'){dropped.push([c,'Needs more water than rain alone gives']);continue}
+    const caveats=[];
+    if(st.hi>c.max)caveats.push('Part of your range is above this crop\'s limit.');
+    if(st.soil==='unknown')caveats.push('Soil type unknown: tolerance assumes saline soil.');
+    if(st.water==='well')caveats.push('Saline well water can add salt each season.');
+    ranked.push({c,...simulate(c,st.lo,st.hi),caveats,ryLo:ry(st.hi,c.s.thr,c.s.slope),ryHi:ry(st.lo,c.s.thr,c.s.slope)});
+  }
+  /* FAO thresholds are ECe-based; don't apply to sodic soil */ if(st.soil!=='sodic')for(const g of SENSITIVE){const a=ry(st.hi,g.thr,g.slope),b=ry(st.lo,g.thr,g.slope);if(a<.9)warn.push({...g,a,b})}
+  ranked.sort((x,y)=>y.p50-x.p50);
+  return {ranked,dropped,warn};
+}
+
+// ---------- helpers ----------
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const fmt=n=>Math.round(n).toLocaleString('en-IN');
+const rs=n=>(n<0?'−₹':'₹')+fmt(Math.abs(n));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const lossWord=p=>p<.1?['unlikely','lo']:p<.4?['possible','mid']:['likely','hi'];
+const C={ink:'#16301B',muted:'#53695A',accent:'#2E7D32',leaf:'#7CB342',saline:'#C9971E',sodic:'#7B5EA7',bad:'#B3261E',grid:'rgba(46,125,50,.12)'};
+const plotBase={paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter, system-ui, sans-serif',color:C.ink,size:12},margin:{l:56,r:16,t:10,b:44},hoverlabel:{bgcolor:'#fff',bordercolor:C.accent,font:{color:C.ink}}};
+const cfg={displayModeBar:false,responsive:true};
+const hasPlotly=()=>typeof Plotly!=='undefined';
+
+// ---------- state ----------
+const st={view:'overview',metric:'total',district:'Kachchh',region:null,aud:'r',soil:'saline',lo:6,hi:10,water:'any',season:'any',recDist:'Ahmadabad',crop:null};
+
+// ---------- map ----------
+const OUT=[[68.6,23.85],[68.9,24.1],[69.4,24.3],[70,24.45],[70.6,24.5],[71.1,24.65],[71.6,24.55],[72.1,24.6],[72.6,24.65],[73.1,24.45],[73.3,24.05],[73.7,23.75],[74,23.55],[74.3,23.25],[74.45,22.95],[74.2,22.5],[73.95,22.1],[74.1,21.6],[73.85,21.2],[73.6,20.85],[73.45,20.45],[73.2,20.2],[72.85,20.15],[72.75,20.5],[72.8,20.95],[72.65,21.3],[72.6,21.65],[72.65,22],[72.55,22.3],[72.35,22.3],[72.25,22],[72.15,21.7],[71.95,21.3],[71.6,21],[71.2,20.8],[70.8,20.75],[70.35,20.95],[69.95,21.25],[69.6,21.65],[69.2,22.05],[68.95,22.35],[69.15,22.45],[69.55,22.4],[69.95,22.5],[70.3,22.75],[70.5,22.95],[70.25,23.05],[69.9,22.85],[69.5,22.8],[69.1,22.85],[68.75,23.05],[68.45,23.35],[68.45,23.65]];
+const P=(lon,lat)=>[24+(lon-68)*0.92*88,24+(24.9-lat)*88];
+function drawMap(){
+  const svg=$('#map'), m=st.metric, max=Math.max(...DIST.map(d=>d[m]))||1;
+  const col=m==='saline'?C.saline:m==='sodic'?C.sodic:C.accent;
+  const sel=st.region?REGIONS.find(r=>r.id===st.region).d:null;
+  let h=`<defs><radialGradient id="land" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#F7FBF2"/><stop offset="1" stop-color="#E4F0DA"/></radialGradient></defs>`;
+  h+=`<path d="M${OUT.map(p=>P(...p).map(v=>v.toFixed(1)).join(',')).join('L')}Z" fill="url(#land)" stroke="#9CC58A" stroke-width="1.5"/>`;
+  h+=`<text x="40" y="420" fill="#6E8F78" font-size="13" font-style="italic">Arabian Sea</text><text x="56" y="236" fill="#6E8F78" font-size="12" font-style="italic">Gulf of Kachchh</text>`;
+  for(const d of [...DIST].sort((a,b)=>b[m]-a[m])){
+    const [x,y]=P(d.lon,d.lat), r=d[m]?4+Math.sqrt(d[m]/max)*36:3;
+    const dim=sel&&!sel.includes(d.name), on=st.district===d.name;
+    h+=`<g class="dot" data-n="${d.name}" tabindex="0" role="button" aria-label="${d.name}: ${fmt(d[m])} hectares ${m}" style="cursor:pointer;opacity:${dim?.25:1}">
+      <circle cx="${x}" cy="${y}" r="${r}" fill="${col}" fill-opacity="${d[m]?.55:.15}" stroke="${on?C.ink:'#fff'}" stroke-width="${on?3:1.5}" ${d.coastal==='yes'?'stroke-dasharray="4 3"':''}/>
+      <text x="${x}" y="${y+r+12}" text-anchor="middle" font-size="11" fill="${C.ink}" font-weight="${on?700:500}">${d.name}</text></g>`;
+  }
+  svg.innerHTML=h;
+  const tip=$('#tip'),box=$('#mapbox');
+  svg.querySelectorAll('.dot').forEach(g=>{
+    const d=byName[g.dataset.n];
+    g.onmousemove=e=>{const b=box.getBoundingClientRect();tip.hidden=false;
+      tip.innerHTML=`<b>${d.name}</b><div class="num">Total ${fmt(d.total)} ha</div><div class="num" style="color:${C.saline}">Saline ${fmt(d.saline)} ha</div><div class="num" style="color:${C.sodic}">Sodic ${fmt(d.sodic)} ha</div><div class="muted">${d.share}% of state</div>`;
+      let lx=e.clientX-b.left+14; if(lx>b.width-180)lx-=200; tip.style.left=lx+'px';tip.style.top=(e.clientY-b.top+10)+'px'};
+    g.onmouseleave=()=>tip.hidden=true;
+    g.onclick=()=>selectDistrict(d.name);
+    g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectDistrict(d.name)}};
+  });
+}
+
+function drawDetail(){
+  const el=$('#detail');
+  if(st.region&&!st.district){
+    const r=REGIONS.find(x=>x.id===st.region), ds=r.d.map(n=>byName[n]);
+    const t=ds.reduce((a,d)=>a+d.total,0),sa=ds.reduce((a,d)=>a+d.saline,0),so=ds.reduce((a,d)=>a+d.sodic,0);
+    el.innerHTML=`<div class="chip">Region</div><h2>${r.name}</h2><p class="muted" style="margin:0">${r.note}</p>
+      <div class="stats"><div class="stat"><div class="lab">Total</div><div class="v num">${fmt(t)} ha</div></div><div class="stat"><div class="lab">Share of state</div><div class="v num">${(t/2222000*100).toFixed(1)}%</div></div>
+      <div class="stat"><div class="lab">Saline</div><div class="v num" style="color:${C.saline}">${fmt(sa)}</div></div><div class="stat"><div class="lab">Sodic</div><div class="v num" style="color:${C.sodic}">${fmt(so)}</div></div></div>
+      <div class="small muted">Districts: ${r.d.join(', ')}</div>
+      <div class="row-end" style="justify-content:flex-start"><button class="btn" id="clearRegion">Clear filter</button></div>`;
+    $('#clearRegion').onclick=()=>{st.region=null;st.district='Kachchh';renderOverview()};
+    return;
+  }
+  const d=byName[st.district], r=regionOf(d.name), salPct=d.total?d.saline/d.total*100:0;
+  const soil=d.sodic/d.total>.4?'mixed saline and sodic':'mostly saline';
+  el.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip">${r?r.name:'Other district'}</span>${d.coastal==='yes'?'<span class="chip">Coastal</span>':d.coastal==='verify'?'<span class="chip warn">Coastal? verify</span>':''}</div>
+    <h2>${d.name}</h2>
+    <div class="stats">
+      <div class="stat"><div class="lab">Salt-affected</div><div class="v num">${fmt(d.total)} ha</div></div>
+      <div class="stat"><div class="lab">Rank / share</div><div class="v num">#${[...DIST].sort((a,b)=>b.total-a.total).indexOf(d)+1} · ${d.share}%</div></div>
+      <div class="stat"><div class="lab">Saline</div><div class="v num" style="color:${C.saline}">${fmt(d.saline)}</div></div>
+      <div class="stat"><div class="lab">Sodic</div><div class="v num" style="color:${C.sodic}">${fmt(d.sodic)}</div></div>
+    </div>
+    <div class="split" aria-hidden="true"><i style="width:${salPct}%;background:var(--saline)"></i><i style="width:${100-salPct}%;background:var(--sodic)"></i></div>
+    <p style="margin:0" class="d-only">${d.name} has about ${(d.total/100000).toFixed(1)} lakh ha of salt-affected land, ${soil}. ${d.sodic>0.4*d.total?'Sodic land needs different crops and usually gypsum.':'Salt-tolerant crops for saline land are the first option.'}</p>
+    <p style="margin:0" class="small muted r-only">Source: ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2 (old district boundaries). Coastal flag is our own classification.</p>
+    <div class="row-end" style="justify-content:flex-start"><button class="btn primary" id="goRec">Find crops for ${d.name}</button></div>`;
+  $('#goRec').onclick=()=>{st.recDist=d.name;st.soil=d.sodic>0.4*d.total?'unknown':'saline';location.hash='recommender'};
+}
+
+function drawRail(){
+  const sel=st.region?REGIONS.find(r=>r.id===st.region).d:null, max=DIST[0].total;
+  const cur=st.view==='recommender'?st.recDist:st.district;
+  $('#rail').innerHTML=[...DIST].sort((a,b)=>b.total-a.total).map(d=>`<li><button data-n="${d.name}" aria-pressed="${cur===d.name}" class="${sel&&!sel.includes(d.name)?'dim':''}">
+    <span class="row"><span>${d.name}</span><span class="num muted">${(d.total/1000).toFixed(0)}k</span></span>
+    <span class="minibar"><i style="width:${d.saline/max*100}%;background:var(--saline)"></i><i style="width:${d.sodic/max*100}%;background:var(--sodic)"></i></span></button></li>`).join('');
+  $$('#rail button').forEach(b=>b.onclick=()=>{
+    if(st.view==='recommender'){st.recDist=b.dataset.n;renderRec();drawRail()}
+    else{selectDistrict(b.dataset.n);if(st.view!=='overview')location.hash='overview'}});
+}
+
+function drawRegions(){
+  $('#regions').innerHTML=REGIONS.map(r=>{const t=r.d.reduce((a,n)=>a+byName[n].total,0);
+    return `<button class="region ${r.cls}" data-r="${r.id}" aria-pressed="${st.region===r.id}"><span class="rn">${r.name}</span><span class="rv num">${(t/100000).toFixed(2)} <small style="font-size:13px;font-weight:500">lakh ha</small></span><span class="rd">${r.note}</span></button>`}).join('');
+  $$('.region').forEach(b=>b.onclick=()=>{st.region=st.region===b.dataset.r?null:b.dataset.r;st.district=st.region?null:'Kachchh';renderOverview()});
+}
+
+function drawBar(){
+  if(!hasPlotly()){$('#bar').innerHTML='<p class="muted">Chart library did not load.</p>';return}
+  const ds=[...DIST].sort((a,b)=>b.total-a.total), sel=st.region?REGIONS.find(r=>r.id===st.region).d:null;
+  const op=ds.map(d=>sel&&!sel.includes(d.name)?.3:1);
+  Plotly.react('bar',[
+    {type:'bar',name:'Saline',x:ds.map(d=>d.name),y:ds.map(d=>d.saline),marker:{color:C.saline,opacity:op},hovertemplate:'%{x}<br>Saline %{y:,} ha<extra></extra>'},
+    {type:'bar',name:'Sodic',x:ds.map(d=>d.name),y:ds.map(d=>d.sodic),marker:{color:C.sodic,opacity:op},hovertemplate:'%{x}<br>Sodic %{y:,} ha<extra></extra>'}
+  ],{...plotBase,barmode:'stack',bargap:.35,legend:{orientation:'h',y:1.12,x:0},yaxis:{gridcolor:C.grid,tickformat:',',title:{text:'hectares',font:{size:11,color:C.muted}}},xaxis:{tickangle:-35}},cfg);
+  $('#bar').on&&$('#bar').removeAllListeners&&$('#bar').removeAllListeners('plotly_click');
+  $('#bar').on('plotly_click',e=>selectDistrict(e.points[0].x));
+}
+
+function selectDistrict(n){st.district=n;if(st.region&&!REGIONS.find(r=>r.id===st.region).d.includes(n))st.region=null;renderOverview()}
+function renderOverview(){drawMap();drawDetail();drawRail();drawRegions();drawBar()}
+
+// ---------- recommender ----------
+function bar(res,lo,hi){
+  const pct=v=>((v-lo)/(hi-lo)*100).toFixed(2)+'%';
+  return `<div class="rbar" title="P10 ${rs(res.p10)} · P50 ${rs(res.p50)} · P90 ${rs(res.p90)} per ha"><div class="axis"></div>
+   ${lo<0&&hi>0?`<div class="zero" style="left:${pct(0)}"></div>`:''}
+   <div class="span" style="left:${pct(res.p10)};width:calc(${pct(res.p90)} - ${pct(res.p10)})"></div>
+   <div class="p50" style="left:${pct(res.p50)}"></div>
+   <span class="lbl num r-only" style="left:${pct(res.p50)};top:-14px">${rs(res.p50)}</span></div>`;
+}
+function renderRec(){
+  $('#f-dist').value=st.recDist;
+  $$('[data-soil]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.soil===st.soil));
+  $('#sodicFields').hidden=st.soil!=='sodic';
+  $('#f-elo').value=st.lo;$('#f-ehi').value=st.hi;
+  $('#eOut').textContent=`${st.lo} – ${st.hi} dS/m`;
+  const d=byName[st.recDist], out=recommend(st);
+  $('#recTitle').textContent=`Ranked crops · ${d.name}`;
+  $('#recSub').textContent=`${st.soil==='unknown'?'Soil type not sure':st.soil[0].toUpperCase()+st.soil.slice(1)+' soil'} · ECe ${st.lo}–${st.hi} dS/m · net return per hectare, per season`;
+  const all=out.ranked.flatMap(r=>[r.p10,r.p90]), lo=Math.min(0,...all), hi=Math.max(1,...all), pad=(hi-lo)*.06;
+  let h='';
+  if(out.ranked.length){
+    h+=`<div class="croprow thead"><span>Crop</span><span class="h-bar">Net return P10–P90 (₹/ha) · bar = middle</span><span>Loss chance</span><span>Grade</span></div>`;
+    h+=out.ranked.map(r=>{const [w,cls]=lossWord(r.loss);return `<div class="croprow" role="button" tabindex="0" data-c="${r.c.id}" aria-selected="${st.crop===r.c.id}">
+      <div class="nm"><b>${r.c.name}</b><span class="small muted">${r.c.variety}</span></div>
+      <div>${bar(r,lo-pad,hi+pad)}<div class="say d-only">Typical return about ${rs(r.p50)} per ha. Could range ${rs(r.p10)} to ${rs(r.p90)}.</div></div>
+      <div class="loss ${cls} num">${Math.round(r.loss*100)}%<div class="small muted" style="font-weight:400">${w}</div></div>
+      <div><span class="badge ${r.c.grade}" title="Evidence grade ${r.c.grade}">${r.c.grade}</span></div></div>`}).join('');
+  }else{
+    h+=`<div class="empty"><h3>No crop has enough evidence for these conditions</h3><p class="muted" style="margin:6px 0 0">${st.soil==='sodic'?'Our Gujarat evidence is for saline soil. Sodic land usually needs gypsum before cropping. Candidates to research: wheat KRL series, mustard CS 52–58 (grade D, not proven in Gujarat).':'Try a lower salinity range or another season.'}</p></div>`;
+  }
+  if(out.warn.length)h+=out.warn.map(g=>`<div class="warnbox" style="margin-top:12px"><b>${g.name} warning.</b> Salt-sensitive (${g.note}). Expected yield ${Math.round(g.a*100)}–${Math.round(g.b*100)}% of normal at this salinity. <span class="small muted r-only">Threshold ${g.thr} dS/m, slope ${g.slope}%/dS/m · ${g.src}</span></div>`).join('');
+  if(out.dropped.length)h+=`<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">${out.dropped.length} crops left out, and why</summary><div class="dropped">${out.dropped.map(([c,why])=>`<div><span class="badge ${c.grade}">${c.grade}</span><span><b>${c.name}</b> <span class="muted">${c.variety!=='—'?c.variety:''}</span> · ${why}</span></div>`).join('')}</div></details>`;
+  $('#recList').innerHTML=h;
+  $$('.croprow[data-c]').forEach(r=>{const go=()=>{st.crop=r.dataset.c;renderRec()};r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+  if(!out.ranked.find(r=>r.c.id===st.crop))st.crop=out.ranked[0]?.c.id||null;
+  $$('.croprow[data-c]').forEach(r=>r.setAttribute('aria-selected',r.dataset.c===st.crop));
+  renderCrop(out);
+}
+function renderCrop(out){
+  const el=$('#cropDetail'), r=out.ranked.find(x=>x.c.id===st.crop);
+  if(!r){el.innerHTML='<h2>Crop detail</h2><p class="muted">Pick a crop to see its yield curve and return spread.</p>';return}
+  const c=r.c,[w]=lossWord(r.loss);
+  el.innerHTML=`<div class="panel-head"><div><h2>${c.name} · ${c.variety}</h2><div class="small muted">Click another row to compare</div></div><span class="badge ${c.grade}">${c.grade}</span></div>
+   <div class="stats" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px">
+    <div class="stat"><div class="lab">Middle return (P50)</div><div class="v num">${rs(r.p50)}</div></div>
+    <div class="stat"><div class="lab">Bad year (P10)</div><div class="v num">${rs(r.p10)}</div></div>
+    <div class="stat"><div class="lab">Good year (P90)</div><div class="v num">${rs(r.p90)}</div></div>
+    <div class="stat"><div class="lab">Chance of loss</div><div class="v num">${Math.round(r.loss*100)}% <span class="small muted">${w}</span></div></div></div>
+   <div class="cropdetail"><div><h3>Yield vs salinity</h3><div class="chart" id="ryChart"></div></div><div><h3>Simulated net return</h3><div class="chart" id="histChart"></div></div></div>
+   <div class="two" style="margin-top:12px">
+    <div class="facts"><b>What trials found.</b> ${esc(c.facts)}<div class="small muted r-only" style="margin-top:6px">Source: <a href="${c.url}" target="_blank" rel="noopener">${esc(c.src)}</a> · grade ${c.grade}</div></div>
+    <div class="facts"><b>Feeds?</b> ${esc(c.food)}<br><b>Caveats.</b> ${r.caveats.length?r.caveats.join(' '):'None beyond the general limitations.'}<div class="small muted" style="margin-top:6px"><span class="sample">Sample data</span> Yield curve, prices and costs are placeholder parameters.</div></div>
+   </div>`;
+  if(!hasPlotly())return;
+  const xs=Array.from({length:61},(_,i)=>i*0.5), y=xs.map(e=>ry(e,c.s.thr,c.s.slope)*100);
+  Plotly.newPlot('ryChart',[{x:xs,y,mode:'lines',line:{color:C.accent,width:3},fill:'tozeroy',fillcolor:'rgba(124,179,66,.15)',hovertemplate:'ECe %{x} dS/m<br>%{y:.0f}% of normal yield<extra></extra>'}],
+   {...plotBase,margin:{l:48,r:10,t:10,b:40},showlegend:false,shapes:[{type:'rect',x0:st.lo,x1:st.hi,y0:0,y1:105,fillcolor:'rgba(201,151,30,.18)',line:{width:0}}],
+    annotations:[{x:(st.lo+st.hi)/2,y:102,text:'your range',showarrow:false,font:{size:11,color:'#7A4A00'}}],
+    xaxis:{title:{text:'ECe (dS/m)',font:{size:11}},gridcolor:C.grid,range:[0,30]},yaxis:{title:{text:'% of normal yield',font:{size:11}},gridcolor:C.grid,range:[0,105]}},cfg);
+  Plotly.newPlot('histChart',[{x:Array.from(r.draws),type:'histogram',nbinsx:40,marker:{color:C.leaf,line:{color:'#fff',width:.5}},hovertemplate:'₹%{x:,.0f}<br>%{y} seasons<extra></extra>'}],
+   {...plotBase,margin:{l:48,r:10,t:10,b:40},showlegend:false,bargap:.02,
+    shapes:[['p10',C.muted],['p50',C.ink],['p90',C.muted]].map(([k,col])=>({type:'line',x0:r[k],x1:r[k],yref:'paper',y0:0,y1:1,line:{color:col,width:2,dash:k==='p50'?'solid':'dot'}})).concat(r.p10<0?[{type:'line',x0:0,x1:0,yref:'paper',y0:0,y1:1,line:{color:C.bad,width:1.5}}]:[]),
+    xaxis:{title:{text:'₹ per ha (lines: P10, P50, P90)',font:{size:11}},gridcolor:C.grid,tickformat:',.0f'},yaxis:{title:{text:'seasons',font:{size:11}},gridcolor:C.grid}},cfg);
+}
+
+// ---------- sources & backtest ----------
+function renderSources(){
+  $('#estTbl').innerHTML='<tr><th>Estimate</th><th>Split</th><th>Source</th></tr>'+ESTIMATES.map(e=>`<tr><td class="num"><b>${e[0]}</b></td><td>${e[1]}</td><td><a href="${e[3]}" target="_blank" rel="noopener">${e[2]}</a></td></tr>`).join('');
+  $('#cropTbl').innerHTML='<tr><th>Grade</th><th>Crop</th><th>Soil</th><th>What the source says</th><th>Source</th></tr>'+CROPS.map(c=>`<tr><td><span class="badge ${c.grade}">${c.grade}</span></td><td><b>${c.name}</b><div class="small muted">${c.variety}</div></td><td>${c.soil}</td><td>${esc(c.facts)}</td><td>${c.url?`<a href="${c.url}" target="_blank" rel="noopener">${esc(c.src)}</a>`:esc(c.src)}</td></tr>`).join('')
+    +SENSITIVE.map(g=>`<tr><td><span class="badge B">!</span></td><td><b>${g.name}</b><div class="small muted">sensitive</div></td><td>—</td><td>Threshold ${g.thr} dS/m, slope ${g.slope}% per dS/m. Shown as a warning.</td><td>${g.src}</td></tr>`).join('');
+  $('#srcTbl').innerHTML='<tr><th>Source</th><th>Used for</th></tr>'+SOURCES.map(s=>`<tr><td><a href="${s[2]}" target="_blank" rel="noopener">${s[0]}</a></td><td>${s[1]}</td></tr>`).join('');
+}
+const BT=[
+ {c:'gcot23',site:'Dhandhuka, Ahmedabad (Bhal)',e:[9.4,10.2],pub:[1.7,1.8],src:'ICAR news; CSSRI manual'},
+ {c:'csc057',site:'Site not stated (PSA listing)',e:[9,9],pub:[1.46,1.46],src:'PSA livelihood portal'},
+ {c:'gcot23',site:'Bhal & Bara on-farm',e:null,pub:[1.8,1.9],src:'CSSRI manual'}
+];
+function renderBacktest(){
+  const rows=BT.map(b=>{const c=CROPS.find(x=>x.id===b.c);
+    if(!b.e)return {...b,c,pred:null,verdict:'Cannot test: ECe not reported'};
+    const pred=[c.s.y[0]*ry(b.e[1],c.s.thr,c.s.slope),c.s.y[1]*ry(b.e[0],c.s.thr,c.s.slope)];
+    const ok=pred[0]<=b.pub[1]&&pred[1]>=b.pub[0];
+    return {...b,c,pred,verdict:ok?'Overlaps published':'Misses published'}});
+  $('#btTbl').innerHTML='<tr><th>Crop</th><th>Site</th><th>ECe (dS/m)</th><th>Published (t/ha)</th><th>Predicted (t/ha)</th><th>Result</th><th>Source</th></tr>'+rows.map(r=>`<tr><td><b>${r.c.name}</b> ${r.c.variety}</td><td>${r.site}</td><td class="num">${r.e?r.e[0]+(r.e[1]!==r.e[0]?'–'+r.e[1]:''):'—'}</td><td class="num">${r.pub[0]}${r.pub[1]!==r.pub[0]?'–'+r.pub[1]:''}</td><td class="num">${r.pred?r.pred.map(v=>v.toFixed(2)).join('–'):'—'}</td><td>${r.pred?`<span class="chip ${r.verdict.startsWith('Miss')?'warn':''}">${r.verdict}</span>`:`<span class="muted">${r.verdict}</span>`}</td><td class="small">${r.src}</td></tr>`).join('');
+  if(!hasPlotly())return;
+  const t=rows.filter(r=>r.pred), lab=t.map(r=>`${r.c.variety}<br>${r.site.split(',')[0]}`);
+  Plotly.react('btChart',[
+    {type:'scatter',mode:'markers',name:'Published',x:lab,y:t.map(r=>(r.pub[0]+r.pub[1])/2),error_y:{type:'data',array:t.map(r=>(r.pub[1]-r.pub[0])/2),color:C.ink,thickness:2,width:10},marker:{size:12,color:C.ink},hovertemplate:'Published %{y:.2f} t/ha<extra></extra>'},
+    {type:'scatter',mode:'markers',name:'Predicted (sample)',x:lab,y:t.map(r=>(r.pred[0]+r.pred[1])/2),error_y:{type:'data',array:t.map(r=>(r.pred[1]-r.pred[0])/2),color:C.leaf,thickness:6,width:0},marker:{size:12,color:C.accent,symbol:'diamond'},hovertemplate:'Predicted %{y:.2f} t/ha<extra></extra>'}
+  ],{...plotBase,legend:{orientation:'h',y:1.1,x:0},yaxis:{title:{text:'seed cotton (t/ha)',font:{size:11}},gridcolor:C.grid,range:[0,2.5]},xaxis:{}},cfg);
+}
+
+// ---------- report ----------
+function reportText(){
+  const lines=['CROPWISE · Gujarat salt-affected land · prototype summary','',
+    'State: 2.22 Mha salt-affected (range 2.10–2.23 Mha across sources); 1.68 Mha saline, 0.54 Mha sodic. Source: ICAR-CSSRI RRS Bharuch Technical Manual 2017/07.'];
+  if(st.district){const d=byName[st.district];lines.push('',`District: ${d.name} (old boundaries)`,`  Total ${fmt(d.total)} ha · saline ${fmt(d.saline)} ha · sodic ${fmt(d.sodic)} ha · ${d.share}% of state`)}
+  if(st.region){const r=REGIONS.find(x=>x.id===st.region);lines.push('',`Region filter: ${r.name} (${r.d.join(', ')})`)}
+  const out=recommend(st);
+  lines.push('',`Crop check for ${st.recDist}: ${st.soil} soil, ECe ${st.lo}–${st.hi} dS/m, season ${st.season}, water ${st.water}`);
+  if(out.ranked.length)out.ranked.forEach((r,i)=>lines.push(`  ${i+1}. ${r.c.name} (${r.c.variety}) · grade ${r.c.grade} · net ₹/ha P10 ${fmt(r.p10)} / P50 ${fmt(r.p50)} / P90 ${fmt(r.p90)} · loss chance ${Math.round(r.loss*100)}%`));
+  else lines.push('  No crop has enough evidence for these conditions.');
+  out.warn.forEach(g=>lines.push(`  Warning: ${g.name} yield ${Math.round(g.a*100)}–${Math.round(g.b*100)}% of normal at this salinity (${g.src}).`));
+  lines.push('','NOTE: crop returns use SAMPLE model parameters (prototype). Trial facts and areas are sourced.','Limitations: salinity varies within fields; tolerance data is site-specific; prices are volatile; not a substitute for a soil test.');
+  return lines.join('\n');
+}
+
+// ---------- wiring ----------
+function setView(v){
+  if(!['overview','recommender','sources','backtest'].includes(v))v='overview';
+  st.view=v;$$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);
+  $$('[data-tab]').forEach(a=>a.toggleAttribute('aria-current',false));$(`[data-tab="${v}"]`).setAttribute('aria-current','page');
+  if(v==='overview')renderOverview();else drawRail();if(v==='recommender')renderRec();if(v==='sources')renderSources();if(v==='backtest')renderBacktest();
+  if(hasPlotly())requestAnimationFrame(()=>$$(`[data-view="${v}"] .js-plotly-plot`).forEach(p=>Plotly.Plots.resize(p)));
+}
+addEventListener('hashchange',()=>{setView(location.hash.slice(1));scrollTo(0,0)});
+$$('[data-metric]').forEach(b=>b.onclick=()=>{st.metric=b.dataset.metric;$$('[data-metric]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawMap()});
+function setAud(a){st.aud=a;document.body.classList.toggle('dept',a==='d');$('#aud-r').setAttribute('aria-pressed',a==='r');$('#aud-d').setAttribute('aria-pressed',a==='d');try{localStorage.setItem('cw-aud',a)}catch(e){}}
+$('#aud-r').onclick=()=>setAud('r');$('#aud-d').onclick=()=>setAud('d');
+try{const a=localStorage.getItem('cw-aud');if(a)setAud(a)}catch(e){}
+$('#f-dist').innerHTML=DIST.map(d=>`<option>${d.name}</option>`).join('');
+$('#f-dist').onchange=e=>{st.recDist=e.target.value;renderRec();drawRail()};
+$$('[data-soil]').forEach(b=>b.onclick=()=>{st.soil=b.dataset.soil;renderRec()});
+$('#f-elo').oninput=e=>{st.lo=+e.target.value;if(st.lo>st.hi)st.hi=st.lo;renderRec()};
+$('#f-ehi').oninput=e=>{st.hi=+e.target.value;if(st.hi<st.lo)st.lo=st.hi;renderRec()};
+$('#f-water').onchange=e=>{st.water=e.target.value;renderRec()};
+$('#f-season').onchange=e=>{st.season=e.target.value;renderRec()};
+$('#reportBtn').onclick=()=>{$('#mText').value=reportText();$('#copyMsg').textContent='';$('#modal').hidden=false;$('#copyBtn').focus()};
+$('#closeBtn').onclick=()=>$('#modal').hidden=true;
+$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').hidden=true};
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').hidden=true});
+$('#printBtn').onclick=()=>{$('#modal').hidden=true;window.print()};
+$('#copyBtn').onclick=()=>{const t=$('#mText');navigator.clipboard.writeText(t.value).then(()=>$('#copyMsg').textContent='Copied',()=>{t.select();$('#copyMsg').textContent='Press Ctrl+C to copy'})};
+setView(location.hash.slice(1)||'overview');
+</script>

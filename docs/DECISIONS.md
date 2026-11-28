@@ -12,6 +12,7 @@
 | 8 | 2026-11-28 | Submission = **PPT + working demo** | Brief | Team |
 | 9 | 2026-11-28 | Data lives in CSVs under `data/`; no DB server | Speed, transparency | Proposed (Syed to confirm) |
 | 10 | 2026-11-28 | Repo layout and engine contract as in ARCHITECTURE.md / API.md | Parallel work without clashes | Proposed (Syed to confirm) |
+| 11 | 2026-11-28 | Dashboard demo = **HTML/JS prototype** (`app/prototype/`) in a light-green glass style, real data + tagged SAMPLE crop parameters; bubble map on a schematic outline | Closer to the reference design, fastest for the demo; Streamlit stays an option for the engine-backed app | Syed
 
 ## Open (decide soon)
 - District boundaries: old-district map vs dissolve (owner B)

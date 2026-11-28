@@ -14,7 +14,8 @@ Only you (and your AI) edit this file. Teammates' AIs read it, so keep it curren
 - Approach:
 
 ## Done
-- [time] [what] — [files touched]
+- 28 Nov: repo structure + requirement docs — docs/, AGENTS.md, research/, data/
+- 28 Nov: dashboard prototype + shared link — app/prototype/ (https://claude.ai/artifact/Uaehweu1aqxAuB2KMPSeFZ)
 
 ## Blockers
 -
