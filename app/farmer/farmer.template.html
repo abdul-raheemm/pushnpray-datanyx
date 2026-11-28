@@ -304,14 +304,15 @@ applyTexts();
 const ans = { district: null, soil: null, water: null, season: null, ece: null };
 const DISTRICTS = [...D.districts].sort((a, b) => b.total_ha - a.total_ha).map((d) => d.district_old_unit);
 const byName = Object.fromEntries(D.districts.map((d) => [d.district_old_unit, d]));
-const STEPS = {
+// Built on every render so the answer buttons always follow the chosen language.
+const steps = () => ({
   district: DISTRICTS.map((d) => [d, GU.district[d] || d, d]),
   soil: Object.entries(GU.soil).map(([k, [gu, en]]) => [k, gu, en]),
   water: Object.entries(GU.water).map(([k, [gu, en]]) => [k, gu, en]),
   season: Object.entries(GU.season).map(([k, [gu, en]]) => [k, gu, en]),
-};
+});
 function renderSteps() {
-  $('#steps').innerHTML = Object.entries(STEPS).map(([step, opts]) => `<section aria-labelledby="h-${step}">
+  $('#steps').innerHTML = Object.entries(steps()).map(([step, opts]) => `<section aria-labelledby="h-${step}">
     <h2 id="h-${step}"><span>${esc(GU.steps[step])}<span class="en">${esc(GU.stepsEn[step])}</span></span>${ans[step] ? `<span class="done">✓ ${esc(GU.done)}</span>` : ''}</h2>
     <div class="opts" role="group" aria-labelledby="h-${step}">${opts.map(([v, gu, en]) => `<button type="button" class="opt" data-step="${step}" data-v="${esc(v)}" aria-pressed="${ans[step] === v}">${esc(gu)}<span class="en">${esc(en)}</span></button>`).join('')}</div></section>`).join('');
   document.querySelectorAll('.opt').forEach((b) => (b.onclick = () => { ans[b.dataset.step] = b.dataset.v; update(); }));
