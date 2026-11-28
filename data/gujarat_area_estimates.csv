@@ -1,0 +1,5 @@
+estimate_ha,saline_ha,sodic_ha,source,source_url,notes
+2222000,1680570,541430,"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2",https://krishi.icar.gov.in/jspui/bitstream/123456789/10792/1/Reclamation%20and%20Management.pdf,"Primary figure; matches district CSV"
+2105000,,,"Chinchmalatpure, J. Indian Soc. Coastal Agric. Res. 36(2)",https://epubs.icar.org.in/index.php/JISCAR/article/view/89000,"21.05 lakh ha: 4.62 coastal saline, 10.98 inland saline, 5.45 inland alkali (lakh ha); different classification"
+2220000,,,"Agropedology paper (AAZ), GIS database western and central India",https://epubs.icar.org.in/index.php/AAZ/article/view/63743/26256,"22.2 lakh ha; 76% saline, 24% sodic"
+2230000,,,"Sharma et al. (Frontiers), quoted by IndiaSpend",https://www.indiaspend.com/agriculture/in-gujarat-agriculture-in-stress-due-to-saltwater-ingress-882484,"2.23 Mha; secondary quote, check original paper"

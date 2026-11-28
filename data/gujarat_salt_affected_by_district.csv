@@ -1,0 +1,17 @@
+district_old_unit,saline_ha,sodic_ha,total_ha,share_of_state_total_pct,coastal_assumed,source,note
+Kachchh,607336,13430,620766,27.9,yes,"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","Old district boundaries; coastal_assumed is our own classification, verify"
+Banaskantha,211722,83240,294962,13.3,no,"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","Old district boundaries; coastal_assumed is our own classification, verify"
+Ahmadabad,161479,116428,277907,12.5,verify,"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","Old district boundaries; coastal_assumed is our own classification, verify"
+Mehsana,117684,126077,243761,11.0,no,"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","Old district boundaries; coastal_assumed is our own classification, verify"
+Surendranagar,135170,98259,233429,10.5,no,"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","Old district boundaries; coastal_assumed is our own classification, verify"
+Junagadh,39800,69358,109158,4.9,yes,"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","Old district boundaries; coastal_assumed is our own classification, verify"
+Bhavnagar,78414,21249,99663,4.5,yes,"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","Old district boundaries; coastal_assumed is our own classification, verify"
+Jamnagar,82389,13389,95778,4.3,yes,"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","Old district boundaries; coastal_assumed is our own classification, verify"
+Bharuch,62561,0,62561,2.8,yes,"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","Old district boundaries; coastal_assumed is our own classification, verify"
+Rajkot,57634,0,57634,2.6,verify,"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","Old district boundaries; coastal_assumed is our own classification, verify"
+Amreli,42952,0,42952,1.9,yes,"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","Old district boundaries; coastal_assumed is our own classification, verify"
+Kheda,37852,0,37852,1.7,no,"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","Old district boundaries; coastal_assumed is our own classification, verify"
+Surat,26287,0,26287,1.2,yes,"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","Old district boundaries; coastal_assumed is our own classification, verify"
+Valsad,15427,0,15427,0.7,yes,"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","Old district boundaries; coastal_assumed is our own classification, verify"
+Vadodara,3863,0,3863,0.2,no,"ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2","Old district boundaries; coastal_assumed is our own classification, verify"
+STATE TOTAL,1680570,541430,2222000,100.0,,same table,totals match the source table
