@@ -31,3 +31,30 @@ def test_inline_scripts_parse(page, tmp_path):
         f = tmp_path / f"s{i}.js"
         f.write_text(body, encoding="utf-8")
         subprocess.run(["node", "--check", str(f)], check=True)
+
+
+@pytest.fixture(scope="module")
+def world_page():
+    return bd.build("world.template.html")
+
+
+def test_world_page_has_engine_world_and_data(world_page):
+    assert all(m not in world_page for m in ("/*@ENGINE@*/", "/*@WORLD@*/", "/*@DATA@*/"))
+    assert "CropwiseEngine = factory()" in world_page and "CropwiseWorld = factory()" in world_page
+    assert json.loads(re.search(r'<script type="importmap">(.*?)</script>', world_page, re.S).group(1))["imports"]["three"].startswith(
+        "https://cdn.jsdelivr.net/npm/three@0.160.0/")                      # pinned, on the artifact CDN allowlist
+
+
+def test_classic_dashboard_is_untouched_by_the_world_build(page):
+    assert page == (bd.APP / "dashboard.html").read_text(encoding="utf-8")   # committed output = fresh build
+    assert "CropwiseWorld" not in page
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
+def test_world_scripts_parse(world_page, tmp_path):
+    for i, body in enumerate(re.findall(r"<script>(.*?)</script>", world_page, re.S)):
+        (tmp_path / f"w{i}.js").write_text(body, encoding="utf-8")
+        subprocess.run(["node", "--check", str(tmp_path / f"w{i}.js")], check=True)
+    module = re.search(r'<script type="module">(.*?)</script>', world_page, re.S).group(1)
+    (tmp_path / "app.mjs").write_text(module, encoding="utf-8")
+    subprocess.run(["node", "--check", str(tmp_path / "app.mjs")], check=True)

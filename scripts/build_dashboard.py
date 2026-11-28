@@ -1,8 +1,10 @@
-"""Build the self-contained dashboard: template + engine.js + the JSON bundle in one HTML file.
+"""Build the self-contained dashboard pages: template + engine.js (+ world.js) + the JSON bundle in one HTML file.
 
 One file because the shared link blocks outside fetches and file:// blocks local ones.
 Run from the repo root:  python scripts/build_dashboard.py
-Edit app/prototype/dashboard.template.html (never dashboard.html / index.html, they are overwritten).
+Edit the *.template.html files, never the outputs below (they are overwritten).
+  dashboard.template.html -> dashboard.html (shared link) + index.html (opens from the folder)   classic dashboard
+  world.template.html     -> world.html     (shared link) + world_index.html                    3D salt-land survey
 """
 import json
 import sys
@@ -19,24 +21,33 @@ from export_json import bundle, climate  # noqa: E402
 APP = ROOT / "app" / "prototype"
 HEAD = ('<!doctype html>\n<html lang="en"><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n')
+PAGES = {"dashboard.template.html": ("dashboard.html", "index.html"),
+         "world.template.html": ("world.html", "world_index.html")}
+REQUIRED = ("/*@ENGINE@*/", "/*@DATA@*/null")
 
 
-def build(data_dir=DATA):
-    """Return the page fragment (for the artifact publish) with engine and data inlined."""
-    page = (APP / "dashboard.template.html").read_text(encoding="utf-8")
-    engine = (APP / "engine.js").read_text(encoding="utf-8")
+def build(template="dashboard.template.html", data_dir=DATA):
+    """Return the page fragment (for the artifact publish) with every slot in the template filled."""
+    page = (APP / template).read_text(encoding="utf-8")
     data = {k.removesuffix(".json"): v for k, v in bundle(load_all(data_dir), climate(data_dir)).items()}
-    text = json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False).replace("<", "\u003c")
-    for marker in ("/*@ENGINE@*/", "/*@DATA@*/null"):
-        if page.count(marker) != 1:
-            raise ValueError(f"template must contain {marker} exactly once")
-    if "</script" in engine.lower():
-        raise ValueError("engine.js must not contain </script")
-    return page.replace("/*@ENGINE@*/", engine).replace("/*@DATA@*/null", text)
+    slots = {
+        "/*@ENGINE@*/": (APP / "engine.js").read_text(encoding="utf-8"),
+        "/*@WORLD@*/": (APP / "world.js").read_text(encoding="utf-8"),
+        "/*@DATA@*/null": json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False).replace("<", "\u003c"),
+    }
+    for marker, text in slots.items():
+        n = page.count(marker)
+        if n > 1 or (n == 0 and marker in REQUIRED):
+            raise ValueError(f"{template} must contain {marker} exactly once")
+        if n and "</script" in text.lower():
+            raise ValueError(f"{marker} content must not contain </script")
+        page = page.replace(marker, text)
+    return page
 
 
 if __name__ == "__main__":
-    fragment = build()
-    (APP / "dashboard.html").write_text(fragment, encoding="utf-8")
-    (APP / "index.html").write_text(HEAD + fragment, encoding="utf-8")
-    print(f"wrote app/prototype/dashboard.html and index.html ({len(fragment.encode('utf-8')):,} bytes)")
+    for template, (fragment_name, full_name) in PAGES.items():
+        fragment = build(template)
+        (APP / fragment_name).write_text(fragment, encoding="utf-8")
+        (APP / full_name).write_text(HEAD + fragment, encoding="utf-8")
+        print(f"wrote app/prototype/{fragment_name} and {full_name} ({len(fragment.encode('utf-8')):,} bytes)")

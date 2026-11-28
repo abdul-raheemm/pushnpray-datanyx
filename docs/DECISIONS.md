@@ -25,6 +25,7 @@
 | 21 | 2026-11-28 | Data rules moved to `cropwise/checks.py` (shared by checker and engine); `scripts/check_data.py` is a wrapper. Added: one row per key, season values, no negatives, prices > 0, exact reclamation items/units | One rulebook; data errors caught before the engine runs | Syed |
 | 22 | 2026-11-28 | Python and JS both sample from the exported 101-point tables; parity = exact for rules and messages, within 2% of the P10–P90 spread for simulated values. The warnings module is `sensitive.py` (name clash with Python) | Keeps the browser and the engine in step | Syed |
 | 23 | 2026-11-29 | Dashboard is one self-contained HTML built by `scripts/build_dashboard.py` (template + engine.js + JSON bundle inlined). Edit `dashboard.template.html` only | The shared link blocks outside fetches and file:// blocks local ones; one file works everywhere | Syed |
+| 24 | 2026-11-29 | Second dashboard version "Cropwise World" (3D salt-land survey, `world.template.html` + `world.js`, Three.js 0.160 from jsDelivr) beside the classic one; same engine.js and data bundle; classic dashboard unchanged. Scene is illustration: shares follow CSSRI/NASA data, every number comes from the engine | A memorable demo without inventing data or risking the working dashboard | Syed |
 
 ## Open (decide soon)
 - District boundaries: old-district map vs dissolve (owner B)

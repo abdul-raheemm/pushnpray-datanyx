@@ -1,0 +1,344 @@
+/* Cropwise World: the 3D "salt-land survey" version of the dashboard.
+ * worldParams() turns one district's real figures + the engine result into a scene description (pure, tested in Node).
+ * mountWorld() draws it with Three.js, which the page passes in. The scene is an illustration: tile shares follow
+ * CSSRI 2017 areas and NASA POWER rain, the layout is generated, and nothing in it is a map.
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.CropwiseWorld = factory();
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  const N = 20;                                                    // tiles per side of the survey block
+  const PLOT = 4;                                                  // plot size in tiles
+  const PLOTS = [[5, 4], [11, 4], [5, 10], [11, 10]];             // top-left tile of plots 1-3; the 4th is the fallow plot
+  const SITES = { lab: [1, 1], mandi: [17, 1], weather: [1, 14], office: [17, 14] };  // 2x2 pads kept free for landmarks
+  const KIND = { cotton: "cotton", wheat: "wheat", forage_grass: "grass", salvadora: "tree", halophyte: "halophyte" };
+  const MONSOON = ["JUN", "JUL", "AUG", "SEP"];
+  const fmt = (n) => Math.round(n).toLocaleString("en-IN");
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function hash(s) {
+    let h = 2166136261;
+    for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  // Smooth value noise on the tile grid, so crust and sodic ground form patches instead of salt-and-pepper.
+  function noiseField(rand) {
+    const G = 6, g = Array.from({ length: G * G }, rand);
+    return (i, j) => {
+      const x = i / (N - 1) * (G - 1), z = j / (N - 1) * (G - 1);
+      const x0 = Math.min(G - 2, Math.floor(x)), z0 = Math.min(G - 2, Math.floor(z)), fx = x - x0, fz = z - z0;
+      const v = (a, b) => g[b * G + a];
+      return (v(x0, z0) * (1 - fx) + v(x0 + 1, z0) * fx) * (1 - fz) + (v(x0, z0 + 1) * (1 - fx) + v(x0 + 1, z0 + 1) * fx) * fz;
+    };
+  }
+
+  // shortcut: copied from dashboard.template.html (tests/test_world.py checks they agree); move to a shared file if a third page needs them.
+  // Starting soil type from the district's CSSRI split: one type >= 60% of the area, else "not sure" (mixed).
+  const defaultSoil = (d) => (d.sodic_ha >= 0.6 * d.total_ha ? "sodic" : d.saline_ha >= 0.6 * d.total_ha ? "saline" : "unknown");
+  // FAO season water need vs rain that can fall in the crop's season at the district HQ (NASA POWER).
+  function waterCheck(c, d) {
+    if (c.water_low_mm == null || !d.climate) return null;
+    const year = d.climate.annual.rain_mm, mon = MONSOON.reduce((a, m) => a + d.climate.months[m].rain_mm, 0);
+    const rabi = (c.season || "").includes("rabi") && !(c.season || "").includes("kharif");
+    const avail = rabi ? year - mon : year;
+    return { short: avail < c.water_low_mm, avail, need: `${fmt(c.water_low_mm)}–${fmt(c.water_high_mm)} mm`,
+      text: `Needs ${fmt(c.water_low_mm)}–${fmt(c.water_high_mm)} mm of water per season (FAO). ${rabi
+        ? `As a rabi crop it gets only the ${fmt(avail)} mm of rain falling outside Jun–Sep at ${d.hq_town}`
+        : `All of ${d.hq_town}'s yearly rain is ${fmt(year)} mm (${Math.round(mon / year * 100)}% in Jun–Sep)`}${avail < c.water_low_mm ? ", so rain alone cannot meet it: plan irrigation." : "; enough only if it falls when the crop needs it."}` };
+  }
+
+  // d: a district from the bundle; rec: CropwiseEngine.recommend() for it; maxTotal: largest district total_ha.
+  function worldParams(d, rec, maxTotal) {
+    const seed = hash(d.district_old_unit), rand = mulberry32(seed);
+    const crust = noiseField(rand), sodicNoise = noiseField(rand);
+    const at = (i, j) => j * N + i, tiles = new Array(N * N).fill("soil");
+    const fill = (i0, j0, w, h, type) => { for (let j = j0; j < j0 + h; j++) for (let i = i0; i < i0 + w; i++) tiles[at(i, j)] = type; };
+
+    const coastal = d.coastal === "yes";
+    if (coastal) for (let i = 0; i < N; i++) { const depth = rand() < 0.5 ? 3 : 2; for (let j = N - depth; j < N; j++) tiles[at(i, j)] = "sea"; }
+
+    const ranked = rec.ranked.slice(0, 3), best = Math.max(1, ...ranked.map((r) => r.sim.p50_rs_ha));
+    const plots = ranked.map((r, k) => ({
+      id: r.crop_id, rank: k + 1, crop: r.crop, variety: r.variety, kind: KIND[r.commodity] || "generic",
+      x: PLOTS[k][0], z: PLOTS[k][1], size: PLOT, height: (r.rel_yield_low + r.rel_yield_high) / 2,
+      tint: Math.max(0, r.sim.p50_rs_ha) / best, loss: r.sim.prob_loss >= 0.1,
+    }));
+    const fallow = rec.dropped.length ? { id: "fallow", x: PLOTS[3][0], z: PLOTS[3][1], size: PLOT, count: rec.dropped.length } : null;
+    plots.forEach((p) => fill(p.x, p.z, PLOT, PLOT, "plot"));
+    if (fallow) fill(fallow.x, fallow.z, PLOT, PLOT, "fallow");
+    Object.values(SITES).forEach(([i, j]) => fill(i, j, 2, 2, "site"));
+
+    // Crust covers more of the block in districts with more salt-affected land (Kachchh, the largest, ~90%).
+    const coverage = 0.3 + 0.6 * Math.sqrt(d.total_ha / maxTotal);
+    const salineShare = d.total_ha ? d.saline_ha / d.total_ha : 0, sodicShare = 1 - salineShare;
+    const land = [];
+    tiles.forEach((t, k) => { if (t === "soil") land.push(k); });
+    const score = (f) => (k) => f(k % N, Math.floor(k / N)) + rand() * 0.12;
+    const byCrust = land.map((k) => [k, score(crust)(k)]).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+    const affected = byCrust.slice(0, Math.round(coverage * land.length));
+    const bySodic = affected.map((k) => [k, score(sodicNoise)(k)]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
+    const nSodic = Math.round(sodicShare * affected.length);
+    bySodic.forEach((k, idx) => { tiles[k] = idx < nSodic ? "sodic" : "salt"; });
+
+    const rain = d.climate ? d.climate.annual.rain_mm : 0;
+    const ponds = rain >= 1500 ? 3 : rain >= 1000 ? 2 : rain >= 700 ? 1 : 0;
+    const low = land.filter((k) => tiles[k] === "soil").concat(byCrust.slice().reverse().filter((k) => tiles[k] !== "soil"));
+    low.slice(0, ponds).forEach((k) => { tiles[k] = "pond"; });
+
+    const counts = {};
+    tiles.forEach((t) => { counts[t] = (counts[t] || 0) + 1; });
+    return {
+      n: N, seed, tiles, counts, coastal, coverage, salineShare, sodicShare, ponds,
+      green: Math.min(1, Math.max(0, (rain - 400) / 1600)), rain,
+      plots, fallow, sites: SITES, saltBand: 0.12 + 0.55 * salineShare * coverage,
+    };
+  }
+
+  /* ---------- Three.js scene (browser only) ---------- */
+  function mountWorld(canvas, labelLayer, THREE, OrbitControls, opts) {
+    const P = opts.palette, reduce = !!opts.reducedMotion;
+    const small = Math.min(innerWidth, innerHeight) < 600;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(P.haze);
+    scene.fog = new THREE.Fog(P.haze, 42, 95);
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 220);
+    const HOME = new THREE.Vector3(21, 19, 25);
+    camera.position.copy(HOME);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = !reduce;
+    controls.dampingFactor = 0.09;
+    controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
+    controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
+    controls.screenSpacePanning = false;
+    controls.minDistance = 9; controls.maxDistance = 62;
+    controls.minPolarAngle = 0.3; controls.maxPolarAngle = 1.22;
+
+    // Low winter-morning sun: long soft shadows across the crust.
+    scene.add(new THREE.HemisphereLight(P.sky, P.ground, 1.25));
+    const sun = new THREE.DirectionalLight(P.sun, 2.7);
+    sun.position.set(-17, 10, 8);
+    sun.castShadow = true;
+    Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 70 });
+    sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
+    sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+    scene.add(sun);
+
+    const ring = new THREE.Mesh(new THREE.RingGeometry(3.02, 3.2, 4, 1, Math.PI / 4), new THREE.MeshBasicMaterial({ color: P.accent, transparent: true, opacity: 0.95, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2; ring.visible = false; ring.renderOrder = 2;
+    scene.add(ring);
+
+    let group = null, owned = [], labels = [], pickables = [], centers = {}, raf = 0, anims = [];
+    const keep = (x) => (owned.push(x), x);
+    const mat = (color, extra) => keep(new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.93, metalness: 0, flatShading: true }, extra)));
+    const v3 = new THREE.Vector3(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s3 = new THREE.Vector3(), col = new THREE.Color();
+
+    function clear() {
+      if (group) scene.remove(group);
+      owned.forEach((x) => x.dispose());
+      owned = []; pickables = []; centers = {};
+      labels.forEach((l) => l.el.remove()); labels = [];
+    }
+
+    function label(text, sub, pos, cls) {
+      const el = document.createElement("div");
+      el.className = "stake " + (cls || "");
+      el.innerHTML = `<span class="tag"><b></b>${sub ? "<i></i>" : ""}</span>`;
+      el.querySelector("b").textContent = text;
+      if (sub) el.querySelector("i").textContent = sub;
+      labelLayer.appendChild(el);
+      labels.push({ el, pos: pos.clone() });
+    }
+
+    // One instanced mesh per shape; place(i) returns [x, y, z, sx, sy, sz, rotY, colorOrNull].
+    function instanced(geo, material, count, place, castShadow) {
+      const mesh = new THREE.InstancedMesh(keep(geo), material, count);
+      for (let i = 0; i < count; i++) {
+        const [x, y, z, sx, sy, sz, ry, c] = place(i);
+        q.setFromAxisAngle(v3.set(0, 1, 0), ry || 0);
+        mesh.setMatrixAt(i, m4.compose(v3.set(x, y, z), q, s3.set(sx, sy, sz)));
+        if (c) mesh.setColorAt(i, c);
+      }
+      mesh.castShadow = !!castShadow; mesh.receiveShadow = true;
+      group.add(mesh);
+      return mesh;
+    }
+
+    function cropGroup(pl, cx, cz, rand) {
+      const g = new THREE.Group(), s = Math.max(0.14, pl.height), add = (mesh) => { group.remove(mesh); g.add(mesh); };
+      const leaf = col.set(P.cropLow).lerp(new THREE.Color(P.crop), 0.35 + 0.65 * pl.tint).clone();
+      const grid = (n, margin) => { const step = (pl.size - 2 * margin) / (n - 1); return (i) => [cx - pl.size / 2 + margin + (i % n) * step, cz - pl.size / 2 + margin + Math.floor(i / n) * step]; };
+      const jitter = () => (rand() - 0.5) * 0.12;
+      if (pl.kind === "cotton") {
+        const at = grid(6, 0.45);
+        add(instanced(new THREE.IcosahedronGeometry(0.24, 0), mat(leaf), 36, (i) => { const [x, z] = at(i); return [x + jitter(), 0.26 * s, z + jitter(), 1, 1.25 * s, 1, rand() * 6]; }, true));
+        add(instanced(new THREE.IcosahedronGeometry(0.065, 0), mat(P.boll, { roughness: 0.8 }), 36 * 3, (i) => { const [x, z] = at(Math.floor(i / 3)); const a = (i % 3) * 2.1 + rand(); return [x + Math.cos(a) * 0.14, 0.5 * s + rand() * 0.08, z + Math.sin(a) * 0.14, 1, 1, 1, 0]; }, true));
+      } else if (pl.kind === "wheat") {
+        const at = grid(13, 0.3), ear = col.set(P.wheat).lerp(leaf, 0.35).clone();
+        add(instanced(new THREE.ConeGeometry(0.05, 0.62, 4), mat(ear), 169, (i) => { const [x, z] = at(i); return [x + jitter() * 0.4, 0.31 * s, z + jitter() * 0.4, 1, s, 1, rand() * 6]; }, true));
+      } else if (pl.kind === "grass") {
+        const at = grid(8, 0.35);
+        add(instanced(new THREE.ConeGeometry(0.14, 0.42, 5), mat(leaf), 64, (i) => { const [x, z] = at(i); return [x + jitter(), 0.21 * s, z + jitter(), 1, s, 1, rand() * 6]; }, true));
+      } else if (pl.kind === "tree") {
+        const at = grid(2, 1);
+        add(instanced(new THREE.CylinderGeometry(0.07, 0.1, 0.7, 5), mat(P.bark), 4, (i) => { const [x, z] = at(i); return [x, 0.35 * s, z, 1, s, 1, 0]; }, true));
+        add(instanced(new THREE.IcosahedronGeometry(0.62, 0), mat(leaf), 4, (i) => { const [x, z] = at(i); return [x, 0.95 * s, z, 1, 0.7 * s, 1, rand() * 6]; }, true));
+      } else if (pl.kind === "halophyte") {
+        const at = grid(6, 0.45);
+        add(instanced(new THREE.CylinderGeometry(0.24, 0.3, 0.1, 6), mat(P.suaeda), 36, (i) => { const [x, z] = at(i); return [x + jitter(), 0.05 * s, z + jitter(), 1, s, 1, rand() * 6]; }, true));
+      } else {
+        const at = grid(5, 0.5);
+        add(instanced(new THREE.BoxGeometry(0.3, 0.4, 0.3), mat(leaf), 25, (i) => { const [x, z] = at(i); return [x, 0.2 * s, z, 1, s, 1, 0]; }, true));
+      }
+      return g;
+    }
+
+    function show(p) {
+      clear();
+      group = new THREE.Group();
+      scene.add(group);
+      const half = p.n / 2, rand = mulberry32(p.seed ^ 0x9e3779b9), C = (h) => new THREE.Color(h);
+      const pos = (i, j) => [i - half + 0.5, j - half + 0.5];
+      const farm = C(P.soil).lerp(C(P.green), 0.25 + 0.6 * p.green);
+
+      // Surface tiles: one instanced mesh, height steps encode the ground type.
+      instanced(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff), p.n * p.n, (k) => {
+        const t = p.tiles[k], [x, z] = pos(k % p.n, Math.floor(k / p.n)), j = rand() - 0.5;
+        const spec = {
+          sea: [-0.2, C(P.sea).offsetHSL(0, 0, j * 0.03)], pond: [-0.12, C(P.sea).offsetHSL(0, 0.04, 0.05)],
+          salt: [0.02 + j * 0.03, C(P.salt).offsetHSL(0, 0, j * 0.05)], sodic: [-0.04, C(P.sodic).offsetHSL(0, 0, j * 0.07)],
+          plot: [0, C(P.tilled)], fallow: [0, C(P.tilled).offsetHSL(0, -0.05, 0.06)], site: [0.01, C(P.pad)],
+        }[t] || [j * 0.03, farm.clone().offsetHSL(0, 0, j * 0.06)];
+        return [x, spec[0] - 0.2, z, 1, 0.4, 1, 0, spec[1]];
+      });
+
+      // Cut sides: the soil profile under the land (illustrative thicknesses).
+      let y = -0.4;
+      [[p.saltBand, P.salt], [1.25, P.vertisol], [0.06, P.water], [0.85, P.ochre]].forEach(([h, c]) => {
+        const layer = new THREE.Mesh(keep(new THREE.BoxGeometry(p.n, h, p.n)), mat(C(c).offsetHSL(0, -0.05, -0.04)));
+        layer.position.y = y - h / 2; layer.receiveShadow = true; group.add(layer); y -= h;
+      });
+      label("Soil profile", "salt · black soil · water table", new THREE.Vector3(half, -1.1, half), "side");
+
+      // Plots: furrows, crops grown to their simulated relative yield, a red flag when the chance of loss is 10% or more.
+      const furrowMat = mat(C(P.tilled).offsetHSL(0, 0, -0.07));
+      const plotArea = (pl) => { const [x0, z0] = pos(pl.x, pl.z); return [x0 - 0.5 + pl.size / 2, z0 - 0.5 + pl.size / 2]; };
+      [...p.plots, ...(p.fallow ? [p.fallow] : [])].forEach((pl) => {
+        const [cx, cz] = plotArea(pl);
+        centers[pl.id] = new THREE.Vector3(cx, 0, cz);
+        instanced(new THREE.BoxGeometry(pl.size - 0.3, 0.05, 0.1), furrowMat, 7, (i) => [cx, 0.025, cz - pl.size / 2 + 0.3 + i * (pl.size - 0.6) / 6, 1, 1, 1, 0]);
+        const hit = new THREE.Mesh(keep(new THREE.BoxGeometry(pl.size, 1.2, pl.size)), keep(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })));
+        hit.position.set(cx, 0.6, cz); hit.userData.id = pl.id; group.add(hit); pickables.push(hit);
+        if (pl.id === "fallow") { label(`${pl.count} crops not scored`, "open for reasons", new THREE.Vector3(cx, 0.1, cz), "fallow"); return; }
+        const crop = cropGroup(pl, cx, cz, rand);
+        group.add(crop);
+        if (reduce) crop.scale.y = 1; else { crop.scale.y = 0.001; grow(crop, 380 + pl.rank * 160); }
+        if (pl.loss) {
+          const pole = new THREE.Mesh(keep(new THREE.CylinderGeometry(0.025, 0.025, 1.3, 5)), mat(P.bark));
+          const flag = new THREE.Mesh(keep(new THREE.BoxGeometry(0.42, 0.26, 0.02)), mat(P.bad));
+          pole.position.set(cx + pl.size / 2 - 0.3, 0.65, cz - pl.size / 2 + 0.3); flag.position.set(pole.position.x + 0.22, 1.15, pole.position.z);
+          pole.castShadow = flag.castShadow = true; group.add(pole, flag);
+        }
+        label(`${pl.rank} · ${pl.crop}`, pl.variety, new THREE.Vector3(cx - pl.size / 2 + 0.2, 0.15, cz - pl.size / 2 + 0.2), "plot");
+      });
+      ring.visible = false;
+      home();
+    }
+
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    function grow(obj, delay) {
+      const start = performance.now() + delay;
+      anims.push((now) => { const t = Math.min(1, Math.max(0, (now - start) / 900)); obj.scale.y = Math.max(0.001, ease(t)); return t < 1; });
+      request();
+    }
+    function glide(toTarget, toCam) {
+      if (reduce) { controls.target.copy(toTarget); camera.position.copy(toCam); request(); return; }
+      const t0 = controls.target.clone(), c0 = camera.position.clone(), start = performance.now();
+      anims = anims.filter((a) => !a.glide);
+      const a = (now) => { const t = Math.min(1, (now - start) / 850), e = ease(t); controls.target.lerpVectors(t0, toTarget, e); camera.position.lerpVectors(c0, toCam, e); return t < 1; };
+      a.glide = true; anims.push(a); request();
+    }
+    function home() { ring.visible = false; glide(new THREE.Vector3(0, 0, 0), HOME.clone().multiplyScalar(camera.aspect < 0.8 ? 1.45 : 1)); }
+    function focus(id) {
+      const c = centers[id];
+      if (!c) { home(); return; }
+      ring.position.set(c.x, 0.07, c.z); ring.visible = true;
+      const dir = camera.position.clone().sub(controls.target).normalize();
+      glide(c.clone(), c.clone().add(dir.multiplyScalar(camera.aspect < 0.8 ? 22 : 17)));
+    }
+
+    function placeLabels() {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      for (const l of labels) {
+        v3.copy(l.pos).project(camera);
+        const off = v3.z > 1 || Math.abs(v3.x) > 1.1 || Math.abs(v3.y) > 1.1;
+        l.el.style.visibility = off ? "hidden" : "visible";
+        if (!off) l.el.style.transform = `translate(${((v3.x + 1) / 2 * w).toFixed(1)}px,${((1 - v3.y) / 2 * h).toFixed(1)}px)`;
+      }
+    }
+    function frame(now) {
+      raf = 0;
+      anims = anims.filter((a) => a(now));
+      const moving = controls.update();
+      const lim = N / 2 + 2;                                    // keep the block in view while panning
+      controls.target.x = Math.max(-lim, Math.min(lim, controls.target.x)); controls.target.z = Math.max(-lim, Math.min(lim, controls.target.z));
+      renderer.render(scene, camera);
+      placeLabels();
+      if (anims.length || moving) request();
+    }
+    function request() { if (!raf) raf = requestAnimationFrame(frame); }
+    controls.addEventListener("change", request);
+
+    function resize() {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (!w || !h) return;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h; camera.fov = camera.aspect < 0.8 ? 42 : 30;
+      // On tall phone screens the panels fill the lower half, so draw the scene higher up.
+      if (camera.aspect < 0.8) camera.setViewOffset(w, h, 0, h * 0.2, w, h); else camera.clearViewOffset();
+      camera.updateProjectionMatrix();
+      request();
+    }
+    new ResizeObserver(resize).observe(canvas);
+    resize();
+
+    // Click (not drag) picks a plot; hover shows a pointer over plots.
+    const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+    const hitId = (e) => {
+      const r = canvas.getBoundingClientRect();
+      ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      const hit = ray.intersectObjects(pickables, false)[0];
+      return hit ? hit.object.userData.id : null;
+    };
+    let down = null;
+    canvas.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
+    canvas.addEventListener("pointerup", (e) => {
+      if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6) opts.onPick(hitId(e));
+      down = null;
+    });
+    canvas.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" && !e.buttons) canvas.style.cursor = hitId(e) ? "pointer" : "grab"; });
+
+    return { show, focus, home, resize };
+  }
+
+  return { N, worldParams, mountWorld, defaultSoil, waterCheck, mulberry32, hash };
+});
