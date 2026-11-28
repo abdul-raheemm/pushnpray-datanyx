@@ -6,6 +6,7 @@ Cropwise helps decide which salt-tolerant crop to grow on salt-affected land, wh
 Hackathon: AgroTech track, Problem Statement 1802 ("Blue-Green Agriculture"). Team Cropwise.
 
 ## Start here
+0. **Once per clone:** `git config core.hooksPath scripts/hooks`. This turns on the check that blocks commits containing API keys, passwords or `.env` files.
 1. Read [AGENTS.md](AGENTS.md). It holds the rules for people and AI tools in this repo.
 2. Read [docs/CONTEXT.md](docs/CONTEXT.md) for the one-screen overview.
 3. Read [docs/team/TEAM.md](docs/team/TEAM.md) to see who is doing what right now.

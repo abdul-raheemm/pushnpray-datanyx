@@ -15,6 +15,14 @@ There are no user accounts in the demo. The app is public and read-only.
 | BHASHINI_USER_ID / BHASHINI_API_KEY | voice backup | private |
 | DATA_GOV_IN_API_KEY, AGMARKNET_RESOURCE_ID | prices | private / not secret |
 
+## 2a. Pre-commit secret check
+- **Turn it on once per clone:** `git config core.hooksPath scripts/hooks`.
+- **What it blocks:**
+  - `.env` files (but not `.env.example`), `secrets.toml`, `*.pem`/`*.key`/`*.p12`, `id_rsa*`, credentials/service-account JSON;
+  - added lines that look like OpenAI-style, AWS, GitHub, Google or Slack keys, private key blocks, or `api_key/secret/token/password = <16+ characters>`.
+- **If it blocks you:** move the value to `.env` and read it with `os.environ`. Don't use `git commit --no-verify`. If you think it's a false alarm, show the line to the team lead.
+- **Limits:** it only checks your own commits, after the hook is turned on, and only known key shapes. It's a safety net, not a guarantee.
+
 ## 3. Farmer data and privacy
 - Voice audio is sent to the STT provider only. Don't store audio or transcripts on our side by default.
 - If test recordings are kept for evaluation: get consent, store them outside git, and record no names or phone numbers.
