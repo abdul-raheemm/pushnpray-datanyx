@@ -1,0 +1,45 @@
+import importlib.util
+import json
+from pathlib import Path
+
+from tests.conftest import FIXTURES
+
+spec = importlib.util.spec_from_file_location("export_json", Path(__file__).parent.parent / "scripts" / "export_json.py")
+ex = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(ex)
+
+
+def load(out, name):
+    return json.loads((out / name).read_text(encoding="utf-8"))
+
+
+def test_bundle_files_and_size(tmp_path):
+    written = ex.export(FIXTURES, tmp_path)
+    assert set(written) == {"crops.json", "districts.json", "sensitive.json", "reclaim.json", "sources.json", "meta.json"}
+    assert sum(written.values()) < 1_000_000
+
+
+def test_tables_only_for_scorable_crops(tmp_path):
+    ex.export(FIXTURES, tmp_path)
+    crops = {c["crop_id"]: c for c in load(tmp_path, "crops.json")}
+    assert crops["hardy_b"]["tables"]["price"][50] > 0 and len(crops["hardy_b"]["tables"]["yield"]) == 101
+    assert crops["mystery_d"]["tables"] is None and crops["noprice_b"]["tables"] is None
+    assert crops["sodic_c"]["seasons"] == ["kharif", "rabi"]
+
+
+def test_every_source_id_exists(tmp_path):
+    ex.export(FIXTURES, tmp_path)
+    known = {s["source_id"] for s in load(tmp_path, "sources.json")}
+    used = {c[f] for c in load(tmp_path, "crops.json") for f in ex.SOURCE_FIELDS if c[f]}
+    used |= {r["source_id"] for name in ("sensitive.json", "reclaim.json") for r in load(tmp_path, name)}
+    assert used and used <= known
+
+
+def test_meta_carries_engine_settings(tmp_path):
+    ex.export(FIXTURES, tmp_path)
+    meta = load(tmp_path, "meta.json")
+    assert meta["presets"]["income"]["profit"] == 0.6 and meta["inputs"] == ["salinity", "yield", "price", "cost"]
+
+
+def test_real_data_exports(tmp_path):
+    assert ex.export(out_dir=tmp_path)["districts.json"] > 0

@@ -51,6 +51,16 @@ def test_duplicate_key_and_bad_season(tmp_path, capsys):
     assert "season 'winter'" in out
 
 
+def test_negative_and_zero_price_rejected(tmp_path, capsys):
+    write(tmp_path, "sources.csv", ["s1,x,https://x,y,2020,official,2026-11-28,"])
+    write(tmp_path, "prices_gujarat.csv", ["cotton,0,5,6,10,2024-01-01,2025-01-01,m,,,B,s1,2026-11-28,"])
+    write(tmp_path, "costs_gujarat.csv", ["cotton,-5,4,A2+FL,2024,B,s1,p,2026-11-28,"])
+    assert cd.main(tmp_path) == 1
+    out = capsys.readouterr().out
+    assert "price_p10_rs_t = 0 must be above 0" in out
+    assert "cost_low_rs_ha = -5 cannot be negative" in out
+
+
 def test_wrong_header(tmp_path, capsys):
     (tmp_path / "nutrition.csv").write_text("commodity,energy\n", encoding="utf-8")
     assert cd.main(tmp_path) == 1

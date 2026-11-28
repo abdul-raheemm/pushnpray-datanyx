@@ -56,6 +56,8 @@ UNIQUE_KEYS = {
     "prices_gujarat.csv": "commodity", "costs_gujarat.csv": "commodity", "nutrition.csv": "commodity",
     "reclamation.csv": "item", "district_meta.csv": "district_old_unit",
 }
+SIGNED = {"lat", "lon"}                                                 # the only numbers allowed below 0
+POSITIVE = {"price_p10_rs_t", "price_p50_rs_t", "price_p90_rs_t"}       # log-normal prices need > 0
 SEASONS = {"kharif", "rabi", "zaid", "perennial"}  # crop_master.season: one or more, separated by ";"
 # A crop that the engine will score (grade A-C) must have these filled.
 CROP_SCORED_NEEDS = ["ece_threshold_dsm", "ece_slope_pct_per_dsm", "yield_low_t_ha", "yield_high_t_ha", "source_id"]
@@ -100,9 +102,14 @@ def check_file(path, known_sources):
                     continue
                 if is_numeric(col):
                     try:
-                        float(val.replace(",", ""))
+                        number = float(val.replace(",", ""))
                     except ValueError:
                         errors.append(f"{where}: {col} = '{val}' is not a number (no units or text in number columns).")
+                    else:
+                        if col in POSITIVE and number <= 0:
+                            errors.append(f"{where}: {col} = {val} must be above 0.")
+                        elif col not in SIGNED and number < 0:
+                            errors.append(f"{where}: {col} = {val} cannot be negative.")
                 if col in ENUMS and val not in ENUMS[col]:
                     errors.append(f"{where}: {col} = '{val}' must be one of {sorted(ENUMS[col])}.")
             if "source_id" in row and name != "sources.csv":
