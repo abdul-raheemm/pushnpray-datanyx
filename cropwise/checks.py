@@ -50,6 +50,8 @@ ENUMS = {
     "is_food": {"yes", "no"},
     "source_type": {"official", "peer-reviewed", "portal", "news", "dataset", "other"},
 }
+# Same column name, different meaning in one file: seed_sources.source_type is the kind of institution.
+FILE_ENUMS = {"seed_sources.csv": {"source_type": {"ICAR", "NSC", "state corp", "KVK", "SAU"}}}
 # One row per key: the engine joins these files on it.
 UNIQUE_KEYS = {
     "sources.csv": "source_id", "crop_master.csv": "crop_id", "fao_tolerance.csv": "crop",
@@ -130,8 +132,9 @@ def check_file(path, known_sources):
                             errors.append(f"{where}: {col} = {val} must be above 0.")
                         elif col not in SIGNED and number < 0:
                             errors.append(f"{where}: {col} = {val} cannot be negative.")
-                if col in ENUMS and val not in ENUMS[col]:
-                    errors.append(f"{where}: {col} = '{val}' must be one of {sorted(ENUMS[col])}.")
+                allowed = FILE_ENUMS.get(name, {}).get(col, ENUMS.get(col))
+                if allowed and val not in allowed:
+                    errors.append(f"{where}: {col} = '{val}' must be one of {sorted(allowed)}.")
             if "source_id" in row and name != "sources.csv":
                 sid = (row["source_id"] or "").strip()
                 if not sid:

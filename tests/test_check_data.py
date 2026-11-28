@@ -79,3 +79,12 @@ def test_wrong_header(tmp_path, capsys):
     (tmp_path / "nutrition.csv").write_text("commodity,energy\n", encoding="utf-8")
     assert cd.main(tmp_path) == 1
     assert "header does not match" in capsys.readouterr().out
+
+
+def test_seed_source_type_is_institution(tmp_path, capsys):
+    write(tmp_path, "sources.csv", ["s1,x,https://x,y,2020,official,2026-11-28,"])
+    write(tmp_path, "seed_sources.csv", ["Cotton,G Cot 23,Station,ICAR,Bharuch,a@b,https://m,2026-11-28,web,",
+                                         "Cotton,X,Shop,official,Bharuch,a@b,https://m,2026-11-28,web,"])
+    assert cd.main(tmp_path) == 1
+    out = capsys.readouterr().out
+    assert "seed_sources.csv line 3: source_type = 'official'" in out and "line 2" not in out

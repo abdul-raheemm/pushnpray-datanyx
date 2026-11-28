@@ -1,8 +1,8 @@
 item,value_low,value_high,unit,applies_to,evidence_grade,source_id,source_page,accessed,notes
-gypsum_requirement,,,t/ha,sodic,D,cssri_manual_2017,CSSRI manual PDF not directly extractable,2026-11-28,insufficient data
-gypsum_price,,,Rs/t,sodic,D,cssri_manual_2017,CSSRI manual PDF not directly extractable,2026-11-28,insufficient data
-gypsum_subsidy,,,%,sodic,D,cssri_manual_2017,Official Gujarat scheme page not verified,2026-11-28,insufficient data
-subsurface_drainage_cost,,,Rs/ha,both,D,cssri_manual_2017,CSSRI manual PDF not directly extractable,2026-11-28,insufficient data
-years_to_reclaim,,,years,both,D,cssri_manual_2017,CSSRI manual PDF not directly extractable,2026-11-28,insufficient data
-target_ece_after_reclaim,,,dS/m,both,D,cssri_manual_2017,CSSRI manual PDF not directly extractable,2026-11-28,insufficient data
-sodic_relative_yield_unreclaimed,,,fraction,sodic,D,cssri_manual_2017,CSSRI manual PDF not directly extractable,2026-11-28,insufficient data
+gypsum_requirement,,,t/ha,sodic,D,cssri_manual_2017,CSSRI manual PDF not directly extractable,2026-11-28,Insufficient data: CSSRI manual (krishi.icar.gov.in) unreachable on 28 Nov 2026; no other reachable source found.
+gypsum_price,,,Rs/t,sodic,D,cssri_manual_2017,CSSRI manual PDF not directly extractable,2026-11-28,Insufficient data: CSSRI manual (krishi.icar.gov.in) unreachable on 28 Nov 2026; no other reachable source found.
+gypsum_subsidy,,,%,sodic,D,cssri_manual_2017,Official Gujarat scheme page not verified,2026-11-28,Insufficient data: CSSRI manual (krishi.icar.gov.in) unreachable on 28 Nov 2026; no other reachable source found.
+subsurface_drainage_cost,140500,155500,Rs/ha,both,B,cssri_ssd_2024,Table 5,2026-11-28,"Heavy textured soils incl. Vertisols (clay >30%), 30 m drain spacing: gravity outlet Rs 1,40,500/ha, pumped outlet Rs 1,55,500/ha (2024). Excludes conveyance pipe (+Rs 66,000/ha if outlet up to 1 km away), tree removal, roads. No subsidy applied."
+years_to_reclaim,1,1,years,both,C,cssri_ssd_2016,Impact (Gohana),2026-11-28,Drainage: crop gains reported from the first kharif season after installation (wheat 2.4 -> 3.6 t/ha drained vs undrained). Our reading; payback quoted as 3-5 years.
+target_ece_after_reclaim,4,4,dS/m,both,C,cssri_ssd_2016,Introduction,2026-11-28,Assumption: drainage brings soil to the saline threshold. CSSRI defines saline soils as ECe > 4 dS/m; no post-drainage ECe reported. Conservative.
+sodic_relative_yield_unreclaimed,,,fraction,sodic,D,cssri_manual_2017,CSSRI manual PDF not directly extractable,2026-11-28,Insufficient data: CSSRI manual (krishi.icar.gov.in) unreachable on 28 Nov 2026; no other reachable source found.
