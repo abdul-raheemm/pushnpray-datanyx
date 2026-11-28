@@ -18,6 +18,10 @@
 | 14 | 2026-11-28 | Nutrition per ha = **energy, protein, iron, zinc** (IFCT 2017) | Covers what nutrition programmes track | Syed |
 | 15 | 2026-11-28 | In scope: **reclaim vs switch, government impact planner, market panel, climate panel** | Officials' decisions need them | Syed |
 | 16 | 2026-11-28 | Data is collected via `docs/DATA_RETRIEVAL.md` and validated by `scripts/check_data.py`; schemas live in `SCHEMAS` | Anyone can collect with their AI tool without breaking files | Syed |
+| 17 | 2026-11-28 | Engine uses **numpy, scipy, pandas** (not plain Python) | Faster simulation, fitted distributions, easier data joins | Syed |
+| 18 | 2026-11-28 | Crops ranked by a **weighted multi-criteria score** (profit, loss risk, nutrition, evidence) with presets and user weights | Officials weigh income vs nutrition vs risk differently | Syed |
+| 19 | 2026-11-28 | **Sensitivity (tornado)** per crop: which input drives profit and risk | Shows officials what to fix (price support vs reclamation) | Syed |
+| 20 | 2026-11-28 | Price = log-normal fitted from P10/P90; yield = PERT; browser reads 101-point quantile tables; Python/JS parity within 2% | Realistic bad years without a stats library in the browser | Syed |
 
 ## Open (decide soon)
 - District boundaries: old-district map vs dissolve (owner B)

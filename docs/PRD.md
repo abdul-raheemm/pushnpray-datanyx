@@ -42,11 +42,19 @@ Status: draft, 28 Nov 2026. Sources: `docs/CONTEXT.md` and `research/plans/final
 - **Acceptance:** sodic and saline inputs give different crop lists; a crop above its tolerance is dropped and the reason is shown; a crop with missing data is shown as grade D "insufficient data", never scored.
 
 ### F2. Economics (must)
-- Monte Carlo, about 5,000 draws, over salinity range, yield and price (triangular).
+- Monte Carlo over salinity range, yield (PERT), price (log-normal fitted from mandi P10/P90) and cost: 20,000 draws in Python, 5,000 in the browser.
 - **Acceptance:** output gives P10, P50 and P90 net return in Rs/ha plus the probability of loss; a fixed seed gives reproducible output; price and cost show their source and date.
 
+### F2a. Weighted ranking (must)
+- Score each crop 0–100 on profit, loss risk, nutrition and evidence; presets (Balanced, Income, Nutrition, Low risk) plus custom weights.
+- **Acceptance:** changing the preset re-ranks instantly; each score shows its parts; non-food crops score 0 on nutrition, with a label.
+
+### F2b. What drives the risk (should)
+- Per crop, a tornado chart of how salinity, yield, price and cost each swing P50 profit and loss chance.
+- **Acceptance:** sorted by swing size; a fixed input shows no swing.
+
 ### F3. Nutrition per hectare (must)
-- Edible yield × nutrient content. Nutrient content is sourced per row.
+- Edible yield × nutrient content (energy, protein, iron, zinc; IFCT 2017). Nutrient content is sourced per row.
 - **Acceptance:** shown next to economics; missing content shows "insufficient data".
 
 ### F4. Dashboard (must)
