@@ -25,7 +25,7 @@ body{margin:0;background:var(--haze);color:var(--ink);font:14px/1.45 var(--displ
 
 /* Survey stakes: a thin pole down to the point it marks, a tag on top. */
 .stake{position:absolute;left:0;top:0;will-change:transform}
-.stake .tag{position:absolute;left:0;bottom:34px;display:grid;gap:0;padding:3px 7px 4px;background:var(--sheet-solid);border:1px solid var(--edge);border-left:3px solid var(--accent);white-space:nowrap;box-shadow:0 1px 0 rgba(0,0,0,.05)}
+.stake .tag{position:absolute;left:0;bottom:34px;display:grid;gap:1px;padding:5px 9px 6px;background:var(--sheet-solid);border:1px solid var(--edge);border-left:3px solid var(--accent);white-space:nowrap;box-shadow:0 1px 0 rgba(0,0,0,.05)}
 .stake::after{content:"";position:absolute;left:0;bottom:0;width:1.5px;height:34px;background:var(--vertisol);opacity:.75}
 .stake b{font-size:12.5px;font-stretch:80%;font-weight:700;letter-spacing:.01em}
 .stake i{font:400 11.5px/1.2 var(--mono);font-style:normal;color:var(--muted)}
@@ -134,6 +134,7 @@ select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(
 .field{display:grid;gap:5px}
 .field input[type=number],.field select{font:500 14px var(--mono);padding:6px 8px;border:1px solid var(--edge);border-radius:3px;background:var(--sheet-solid);color:var(--ink);width:100%;box-sizing:border-box}
 .field small{font-size:12px;color:var(--muted)}
+.field input[aria-invalid="true"]{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
 .ec{position:relative;height:46px;margin:2px 0 0}
 .ec .bar{position:absolute;left:0;right:0;top:14px;height:12px;background:linear-gradient(90deg,#E9E7DF,#D9CFB8 40%,#C7A77A 70%,#A9805A);border:1px solid var(--edge)}
 .ec .band{position:absolute;top:10px;height:20px;border:2px solid var(--ink);background:rgba(46,125,50,.25);box-sizing:border-box}
@@ -161,15 +162,16 @@ body:not(.dept) .d-only{display:none!important}
 @media (max-width:900px){
   .kpis{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 30vh + 26px);left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));width:auto;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .kpi{padding:7px 9px}.kpi b{font-size:14px;white-space:nowrap}.kpi small{font-size:11px}
-  .plots{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));width:auto;max-height:30vh;padding-top:8px;bottom:max(12px,env(safe-area-inset-bottom,0px))}
+  .plots{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));width:auto;height:30vh;max-height:none;padding-top:8px;bottom:max(12px,env(safe-area-inset-bottom,0px))}
   .detail{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));width:auto;top:auto;max-height:62vh;bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:5;box-shadow:0 -10px 30px rgba(30,35,31,.18)}
   .legend,.hint,.tracker,.modes .classic{display:none}
-  .top{gap:6px;flex-wrap:nowrap;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+  .top{gap:6px;flex-wrap:wrap;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
   .brand{padding:6px 9px;flex:none}.brand b{font-size:15px}.ctl{padding:5px 9px 6px;flex:none}
-  .ctls{flex-wrap:nowrap;overflow-x:auto;min-width:0;scrollbar-width:none}.ctls::-webkit-scrollbar{display:none}
+  .ctls{flex-wrap:nowrap;overflow-x:auto;min-width:0;scrollbar-width:none;order:3;flex:1 1 100%}
+  .modes{margin-left:auto;padding:0 8px}.ctls::-webkit-scrollbar{display:none}
   .plots header{padding:0 12px 6px}.plots button{padding:6px 12px}
 }
-@media (max-width:520px){ .brand span,.brand div{display:none} .kpi small,.kpi .lossbar{display:none} .kpi .eyebrow{font-size:11px;letter-spacing:.05em} }
+@media (max-width:520px){ .stake i{display:none} .brand span,.brand div{display:none} .kpi small,.kpi .lossbar{display:none} .kpi .eyebrow{font-size:11px;letter-spacing:.05em} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important} }
 </style>
 
@@ -789,7 +791,7 @@ body:not(.dept) .d-only{display:none!important}
       renderer.setSize(w, h, false);
       camera.aspect = w / h; camera.fov = camera.aspect < 0.8 ? 42 : 30;
       // On tall phone screens the panels fill the lower half, so draw the scene higher up.
-      if (camera.aspect < 0.8) camera.setViewOffset(w, h, 0, h * 0.2, w, h); else camera.clearViewOffset();
+      if (camera.aspect < 0.8) camera.setViewOffset(w, h, 0, h * 0.14, w, h); else camera.clearViewOffset();
       camera.updateProjectionMatrix();
       request();
     }

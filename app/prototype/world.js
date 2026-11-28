@@ -356,7 +356,7 @@
       renderer.setSize(w, h, false);
       camera.aspect = w / h; camera.fov = camera.aspect < 0.8 ? 42 : 30;
       // On tall phone screens the panels fill the lower half, so draw the scene higher up.
-      if (camera.aspect < 0.8) camera.setViewOffset(w, h, 0, h * 0.2, w, h); else camera.clearViewOffset();
+      if (camera.aspect < 0.8) camera.setViewOffset(w, h, 0, h * 0.14, w, h); else camera.clearViewOffset();
       camera.updateProjectionMatrix();
       request();
     }
