@@ -13,8 +13,8 @@
  "districts": {
   "Ahmadabad": {
    "hq_town": "Ahmedabad",
-   "lat": 23.0219,
-   "lon": 72.5797,
+   "lat": 23.0225,
+   "lon": 72.5714,
    "months": {
     "JAN": {
      "t2m_c": 19.93,
@@ -98,8 +98,8 @@
   },
   "Amreli": {
    "hq_town": "Amreli",
-   "lat": 21.6167,
-   "lon": 71.2333,
+   "lat": 21.6032,
+   "lon": 71.2221,
    "months": {
     "JAN": {
      "t2m_c": 21.02,
@@ -183,8 +183,8 @@
   },
   "Banaskantha": {
    "hq_town": "Palanpur",
-   "lat": 24.1667,
-   "lon": 72.4333,
+   "lat": 24.1717,
+   "lon": 72.4383,
    "months": {
     "JAN": {
      "t2m_c": 19.07,
@@ -268,8 +268,8 @@
   },
   "Bharuch": {
    "hq_town": "Bharuch",
-   "lat": 21.6974,
-   "lon": 72.9736,
+   "lat": 21.7051,
+   "lon": 72.9959,
    "months": {
     "JAN": {
      "t2m_c": 22.31,
@@ -353,8 +353,8 @@
   },
   "Bhavnagar": {
    "hq_town": "Bhavnagar",
-   "lat": 21.7697,
-   "lon": 72.1447,
+   "lat": 21.7645,
+   "lon": 72.1519,
    "months": {
     "JAN": {
      "t2m_c": 20.61,
@@ -438,8 +438,8 @@
   },
   "Jamnagar": {
    "hq_town": "Jamnagar",
-   "lat": 22.47,
-   "lon": 70.07,
+   "lat": 22.4707,
+   "lon": 70.0577,
    "months": {
     "JAN": {
      "t2m_c": 20.25,
@@ -523,8 +523,8 @@
   },
   "Junagadh": {
    "hq_town": "Junagadh",
-   "lat": 21.52,
-   "lon": 70.47,
+   "lat": 21.5222,
+   "lon": 70.4579,
    "months": {
     "JAN": {
      "t2m_c": 20.93,
@@ -608,93 +608,93 @@
   },
   "Kachchh": {
    "hq_town": "Bhuj",
-   "lat": 23.2519,
-   "lon": 69.6696,
+   "lat": 23.242,
+   "lon": 69.6669,
    "months": {
     "JAN": {
-     "t2m_c": 18.74,
-     "t2m_highest_c": 34.07,
-     "t2m_lowest_c": 3.24,
+     "t2m_c": 19.24,
+     "t2m_highest_c": 32.64,
+     "t2m_lowest_c": 5.43,
      "rain_mm": 0.9
     },
     "FEB": {
-     "t2m_c": 21.9,
-     "t2m_highest_c": 37.94,
-     "t2m_lowest_c": 3.44,
-     "rain_mm": 1.1
+     "t2m_c": 21.86,
+     "t2m_highest_c": 36.72,
+     "t2m_lowest_c": 5.92,
+     "rain_mm": 0.6
     },
     "MAR": {
-     "t2m_c": 26.62,
-     "t2m_highest_c": 42.56,
-     "t2m_lowest_c": 8.43,
-     "rain_mm": 0.9
+     "t2m_c": 25.9,
+     "t2m_highest_c": 41.13,
+     "t2m_lowest_c": 10.21,
+     "rain_mm": 0.6
     },
     "APR": {
-     "t2m_c": 30.27,
-     "t2m_highest_c": 45.97,
-     "t2m_lowest_c": 16.72,
+     "t2m_c": 29.04,
+     "t2m_highest_c": 42.51,
+     "t2m_lowest_c": 17.63,
      "rain_mm": 2.1
     },
     "MAY": {
-     "t2m_c": 31.77,
-     "t2m_highest_c": 45.84,
-     "t2m_lowest_c": 18.85,
-     "rain_mm": 1.6
+     "t2m_c": 30.44,
+     "t2m_highest_c": 43.71,
+     "t2m_lowest_c": 19.63,
+     "rain_mm": 1.9
     },
     "JUN": {
-     "t2m_c": 32.01,
-     "t2m_highest_c": 45.23,
-     "t2m_lowest_c": 25.31,
-     "rain_mm": 33.3
+     "t2m_c": 30.79,
+     "t2m_highest_c": 41.34,
+     "t2m_lowest_c": 25.68,
+     "rain_mm": 43.8
     },
     "JUL": {
-     "t2m_c": 30.22,
-     "t2m_highest_c": 42.23,
-     "t2m_lowest_c": 24.7,
-     "rain_mm": 140.7
+     "t2m_c": 29.25,
+     "t2m_highest_c": 38.24,
+     "t2m_lowest_c": 25.21,
+     "rain_mm": 165.2
     },
     "AUG": {
-     "t2m_c": 28.66,
-     "t2m_highest_c": 39.9,
-     "t2m_lowest_c": 22.71,
-     "rain_mm": 152.5
+     "t2m_c": 27.91,
+     "t2m_highest_c": 35.73,
+     "t2m_lowest_c": 22.8,
+     "rain_mm": 171.1
     },
     "SEP": {
-     "t2m_c": 28.53,
-     "t2m_highest_c": 42.37,
-     "t2m_lowest_c": 20.59,
-     "rain_mm": 74.7
+     "t2m_c": 27.86,
+     "t2m_highest_c": 40.34,
+     "t2m_lowest_c": 21.29,
+     "rain_mm": 87.6
     },
     "OCT": {
-     "t2m_c": 28.07,
-     "t2m_highest_c": 43.21,
-     "t2m_lowest_c": 15.87,
-     "rain_mm": 7.4
+     "t2m_c": 27.63,
+     "t2m_highest_c": 40.97,
+     "t2m_lowest_c": 17.09,
+     "rain_mm": 6.8
     },
     "NOV": {
-     "t2m_c": 24.6,
-     "t2m_highest_c": 39.68,
-     "t2m_lowest_c": 10.59,
-     "rain_mm": 6.6
+     "t2m_c": 24.69,
+     "t2m_highest_c": 38.25,
+     "t2m_lowest_c": 12.05,
+     "rain_mm": 8.1
     },
     "DEC": {
-     "t2m_c": 19.92,
-     "t2m_highest_c": 34.6,
-     "t2m_lowest_c": 3.11,
-     "rain_mm": 1.2
+     "t2m_c": 20.56,
+     "t2m_highest_c": 33.73,
+     "t2m_lowest_c": 5.27,
+     "rain_mm": 0.6
     }
    },
    "annual": {
-    "t2m_c": 26.79,
-    "t2m_highest_c": 45.97,
-    "t2m_lowest_c": 3.11,
-    "rain_mm": 423.0
+    "t2m_c": 26.28,
+    "t2m_highest_c": 43.71,
+    "t2m_lowest_c": 5.27,
+    "rain_mm": 489.3
    }
   },
   "Kheda": {
    "hq_town": "Nadiad",
-   "lat": 22.7,
-   "lon": 72.87,
+   "lat": 22.6916,
+   "lon": 72.8634,
    "months": {
     "JAN": {
      "t2m_c": 20.54,
@@ -778,8 +778,8 @@
   },
   "Mehsana": {
    "hq_town": "Mehsana",
-   "lat": 23.6,
-   "lon": 72.4,
+   "lat": 23.587,
+   "lon": 72.3693,
    "months": {
     "JAN": {
      "t2m_c": 19.61,
@@ -863,8 +863,8 @@
   },
   "Rajkot": {
    "hq_town": "Rajkot",
-   "lat": 22.2943,
-   "lon": 70.7958,
+   "lat": 22.3039,
+   "lon": 70.8022,
    "months": {
     "JAN": {
      "t2m_c": 19.63,
@@ -948,8 +948,8 @@
   },
   "Surat": {
    "hq_town": "Surat",
-   "lat": 21.205,
-   "lon": 72.84,
+   "lat": 21.1702,
+   "lon": 72.8311,
    "months": {
     "JAN": {
      "t2m_c": 22.94,
@@ -1033,8 +1033,8 @@
   },
   "Surendranagar": {
    "hq_town": "Surendranagar",
-   "lat": 22.725,
-   "lon": 71.6333,
+   "lat": 22.7271,
+   "lon": 71.6486,
    "months": {
     "JAN": {
      "t2m_c": 20.03,
@@ -1118,8 +1118,8 @@
   },
   "Vadodara": {
    "hq_town": "Vadodara",
-   "lat": 22.3,
-   "lon": 73.2,
+   "lat": 22.3072,
+   "lon": 73.1812,
    "months": {
     "JAN": {
      "t2m_c": 20.54,
@@ -1203,8 +1203,8 @@
   },
   "Valsad": {
    "hq_town": "Valsad",
-   "lat": 20.6333,
-   "lon": 72.9333,
+   "lat": 20.5992,
+   "lon": 72.9342,
    "months": {
     "JAN": {
      "t2m_c": 23.22,

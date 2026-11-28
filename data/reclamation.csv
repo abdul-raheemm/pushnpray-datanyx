@@ -1,1 +1,8 @@
 item,value_low,value_high,unit,applies_to,evidence_grade,source_id,source_page,accessed,notes
+gypsum_requirement,,,t/ha,sodic,D,cssri_manual_2017,CSSRI manual PDF not directly extractable,2026-11-28,insufficient data
+gypsum_price,,,Rs/t,sodic,D,cssri_manual_2017,CSSRI manual PDF not directly extractable,2026-11-28,insufficient data
+gypsum_subsidy,,,%,sodic,D,cssri_manual_2017,Official Gujarat scheme page not verified,2026-11-28,insufficient data
+subsurface_drainage_cost,,,Rs/ha,both,D,cssri_manual_2017,CSSRI manual PDF not directly extractable,2026-11-28,insufficient data
+years_to_reclaim,,,years,both,D,cssri_manual_2017,CSSRI manual PDF not directly extractable,2026-11-28,insufficient data
+target_ece_after_reclaim,,,dS/m,both,D,cssri_manual_2017,CSSRI manual PDF not directly extractable,2026-11-28,insufficient data
+sodic_relative_yield_unreclaimed,,,fraction,sodic,D,cssri_manual_2017,CSSRI manual PDF not directly extractable,2026-11-28,insufficient data

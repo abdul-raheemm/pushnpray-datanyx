@@ -23,7 +23,10 @@ def test_unknown_crop():
     assert run([trial], [])[0].verdict == "cannot test: crop not in crop_master"
 
 
-def test_real_trials_cannot_be_tested_until_crop_table_is_filled():
+def test_real_trials_give_known_verdicts():
     from cropwise.data import load_all
     ds = load_all()
-    assert {r.verdict for r in run(ds.trials, ds.crops)} == {"cannot test: crop not in crop_master"}
+    rows = run(ds.trials, ds.crops)
+    allowed = {"overlaps", "misses"} | {v for v in (r.verdict for r in rows) if v.startswith("cannot test: ")}
+    assert rows and {r.verdict for r in rows} <= allowed
+    assert all(r.crop_id in {c["crop_id"] for c in ds.crops} for r in rows)  # no unknown crop ids in real data
