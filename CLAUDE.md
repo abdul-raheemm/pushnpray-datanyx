@@ -20,7 +20,7 @@ Last updated: 2026-11-29 by Syed (team lead). Deadline: Sun 29 Nov 2026, about 1
 
 ## Where things stand
 - `main`: real data merged (CEDA prices for cotton and wheat, CPI-adjusted costs, 3 scorable crops (G Cot 23, CSC-057, KRL wheat), CSSRI drainage costs, district coordinates and climate).
-- Branch `feat/dashboard-wiring`: the dashboard runs entirely on `engine.js` plus the real data bundle. It adds priority presets, a climate block, a tornado chart and real back-test independence. Tests: `tests/test_real_data.py`, `tests/test_build_dashboard.py`. Not pushed until the lead says so.
+- Branch `feat/dashboard-wiring`: the dashboard runs entirely on `engine.js` plus the real data bundle. It adds priority presets, a climate block, a tornado chart and real back-test independence. Tests: `tests/test_real_data.py`, `tests/test_build_dashboard.py`. Also: soil type pre-set from each district's CSSRI split, a note saying what the district does and doesn't change, and a rain-fed water check (FAO need in `data/crop_water.csv` vs NASA rain). Not pushed until the lead says so.
 - Shared preview link: the claude.ai artifact published from `app/prototype/dashboard.html` (the lead has the link).
 
 ## Next, in the lead's order
@@ -29,5 +29,6 @@ Last updated: 2026-11-29 by Syed (team lead). Deadline: Sun 29 Nov 2026, about 1
 3. Voice: Sarvam speech-to-text on the farmer page (menu-first, text answer cards). Test with our own Gujarati sentences, since no speaker is available.
 
 ## Open gaps / waiting on the lead
+- District mandi prices (prices are still the Gujarat state average): CEDA's API returned HTTP 500 on 29 Nov 00:45 IST. Retry with the CEDA UI (State = Gujarat, District = same-name current district, Monthly), save to `research/market/`, and extend `scripts/build_prices.py`.
 - Data: gypsum requirement and price; prices for mustard, cumin, castor, bajra and dill; mandis per district; verify the ₹230 million vs billion figure (policy brief, UNVERIFIED).
 - Lead decisions: roles A–D, approval of the back-translation check for Gujarati templates, the judging rubric.

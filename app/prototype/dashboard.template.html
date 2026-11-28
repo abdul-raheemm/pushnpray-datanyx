@@ -330,7 +330,7 @@ body:not(.dept) .d-only{display:none!important}
           <div class="results">
             <div class="glass list">
               <div class="panel-head" style="padding-top:12px">
-                <div><h2 id="recTitle">Ranked crops</h2><div class="small muted" id="recSub"></div></div>
+                <div><h2 id="recTitle">Ranked crops</h2><div class="small muted" id="recSub"></div><div class="small" id="recNote" style="margin-top:4px"></div></div>
                 <span class="chip" id="recGrade"></span>
               </div>
               <div id="recList"></div>
@@ -456,6 +456,21 @@ const REGIONS = Object.entries(REGION_INFO).map(([id, r]) => ({ id, ...r, d: DIS
   .filter((r) => r.d.length);
 const regionOf = (n) => REGIONS.find((r) => r.d.includes(n));
 const CROP = Object.fromEntries(D.crops.map((c) => [c.crop_id, c]));
+// Starting soil type from the district's CSSRI split: one type >= 60% of the area, else "not sure" (mixed).
+const defaultSoil = (d) => (d.sodic >= 0.6 * d.total ? 'sodic' : d.saline >= 0.6 * d.total ? 'saline' : 'unknown');
+const MONSOON = ['JUN', 'JUL', 'AUG', 'SEP'];
+// FAO season water need vs rain that can fall in the crop's season at the district HQ (NASA POWER).
+// Kharif can use at most the whole year's rain; rabi at most the rain outside Jun-Sep. Only says "short" when even that is below need.
+function waterCheck(c, d) {
+  if (c.water_low_mm == null || !d.climate) return null;
+  const year = d.climate.annual.rain_mm, mon = MONSOON.reduce((a, m) => a + d.climate.months[m].rain_mm, 0);
+  const rabi = (c.season || '').includes('rabi') && !(c.season || '').includes('kharif');
+  const avail = rabi ? year - mon : year;
+  return { short: avail < c.water_low_mm, avail, need: `${fmt(c.water_low_mm)}–${fmt(c.water_high_mm)} mm`,
+    text: `Needs ${fmt(c.water_low_mm)}–${fmt(c.water_high_mm)} mm of water per season (FAO). ${rabi
+      ? `As a rabi crop it gets only the ${fmt(avail)} mm of rain falling outside Jun–Sep at ${d.hq}`
+      : `All of ${d.hq}'s yearly rain is ${fmt(year)} mm (${Math.round(mon / year * 100)}% in Jun–Sep)`}${avail < c.water_low_mm ? ', so rain alone cannot meet it: plan irrigation.' : '; enough only if it falls when the crop needs it.'}` };
+}
 const ESTIMATES = [  // gujarat_area_estimates.csv
   ['2.222 Mha', '1.68 saline · 0.54 sodic', 'ICAR-CSSRI RRS Bharuch Technical Manual 2017/07, Table 2', 'cssri_manual_2017'],
   ['2.105 Mha', '4.62 coastal saline · 10.98 inland saline · 5.45 inland alkali (lakh ha)', 'Chinchmalatpure, J. Indian Soc. Coastal Agric. Res. 36(2)', 'chinchmalatpure_iscar'],
@@ -466,6 +481,8 @@ const ESTIMATES = [  // gujarat_area_estimates.csv
 // ---------- state ----------
 const st = { view: 'overview', metric: 'total', district: DIST[0].name, region: null, aud: 'r', soil: 'saline', lo: 6, hi: 10,
   water: 'any', season: 'any', recDist: 'Ahmadabad', crop: null, preset: 'balanced' };
+st.soil = defaultSoil(byName[st.recDist]);
+const pickRecDistrict = (n) => { st.recDist = n; st.soil = defaultSoil(byName[n]); };
 const site = () => ({ district: st.recDist, soil_type: st.soil, ece_low_dsm: st.lo, ece_high_dsm: st.hi,
   water_source: st.water === 'any' ? null : st.water, season: st.season === 'any' ? null : st.season,
   ph: $('#f-ph').value === '' ? null : +$('#f-ph').value, esp_pct: $('#f-esp').value === '' ? null : +$('#f-esp').value });
@@ -540,7 +557,7 @@ function drawDetail() {
     <p style="margin:0" class="d-only">${esc(d.name)} has about ${(d.total / 100000).toFixed(1)} lakh ha of salt-affected land, ${mostlySodic ? 'mixed saline and sodic. Sodic land needs different crops and usually gypsum.' : 'mostly saline. Salt-tolerant crops for saline land are the first option.'}</p>
     <p style="margin:0" class="small muted r-only">Areas: ${srcLink('cssri_manual_2017')} Table 2 (old district boundaries). HQ: ${srcLink('wikipedia_gujarat_district_hqs')}.</p>
     <div class="row-end" style="justify-content:flex-start"><button class="btn primary" id="goRec">Find crops for ${esc(d.name)}</button></div>`;
-  $('#goRec').onclick = () => { st.recDist = d.name; st.soil = mostlySodic ? 'unknown' : 'saline'; location.hash = 'recommender'; };
+  $('#goRec').onclick = () => { pickRecDistrict(d.name); location.hash = 'recommender'; };
 }
 
 function drawRail() {
@@ -550,7 +567,7 @@ function drawRail() {
     <span class="row"><span>${esc(d.name)}</span><span class="num muted">${(d.total / 1000).toFixed(0)}k</span></span>
     <span class="minibar"><i style="width:${d.saline / max * 100}%;background:var(--saline)"></i><i style="width:${d.sodic / max * 100}%;background:var(--sodic)"></i></span></button></li>`).join('');
   $$('#rail button').forEach((b) => (b.onclick = () => {
-    if (st.view === 'recommender') { st.recDist = b.dataset.n; renderRec(); drawRail(); }
+    if (st.view === 'recommender') { pickRecDistrict(b.dataset.n); renderRec(); drawRail(); }
     else { selectDistrict(b.dataset.n); if (st.view !== 'overview') location.hash = 'overview'; }
   }));
 }
@@ -599,6 +616,9 @@ function renderRec() {
   $('#recTitle').textContent = `Ranked crops · ${st.recDist}`;
   $('#recSub').textContent = `${st.soil === 'unknown' ? 'Soil type not sure' : st.soil[0].toUpperCase() + st.soil.slice(1) + ' soil'} · ECe ${st.lo}–${st.hi} dS/m · net return per hectare, per season · priority: ${st.preset.replace('_', ' ')}`;
   $('#recGrade').textContent = `${out.ranked.length} scored · ${out.dropped.length} left out`;
+  const rd = byName[st.recDist], pc = (v) => Math.round(v / rd.total * 100);
+  $('#recNote').innerHTML = `Soil type starts from ${esc(rd.name)}'s official split (${pc(rd.saline)}% saline, ${pc(rd.sodic)}% sodic; CSSRI 2017): change it to match your plot. `
+    + `${esc(priceNote())} Yields and costs are Gujarat-wide, so two districts with the same soil inputs give the same return.`;
   const all = out.ranked.flatMap((r) => [r.sim.p10_rs_ha, r.sim.p90_rs_ha]), lo = Math.min(0, ...all), hi = Math.max(1, ...all), pad = (hi - lo) * 0.06;
   let h = '';
   if (out.ranked.length) {
@@ -607,7 +627,8 @@ function renderRec() {
       return `<div class="croprow" role="button" tabindex="0" data-c="${esc(r.crop_id)}" aria-selected="${st.crop === r.crop_id}">
       <div class="nm"><b>${esc(r.crop)}</b><span class="small muted">${esc(r.variety)} · score ${r.score.toFixed(0)}</span></div>
       <div>${bar(r.sim, lo - pad, hi + pad)}<div class="say d-only">Typical return about ${rs(r.sim.p50_rs_ha)} per ha. Could range ${rs(r.sim.p10_rs_ha)} to ${rs(r.sim.p90_rs_ha)}.</div>
-        <div class="small muted r-only">${esc(nutText(r.nutrition))}</div></div>
+        <div class="small muted r-only">${esc(nutText(r.nutrition))}</div>
+        ${(() => { const w = st.water === 'rain' && waterCheck(CROP[r.crop_id], rd); return w && w.short ? `<div class="small" style="color:var(--bad)">Rain-fed: needs ${w.need}, only about ${fmt(w.avail)} mm of rain in season. Plan irrigation.</div>` : ''; })()}</div>
       <div class="loss ${cls} num">${Math.round(r.sim.prob_loss * 100)}%<div class="small muted" style="font-weight:400">${w}</div></div>
       <div><span class="badge ${r.evidence_grade}" title="Evidence grade ${r.evidence_grade}">${r.evidence_grade}</span></div></div>`; }).join('');
   } else {
@@ -641,6 +662,7 @@ function renderCrop(out) {
    <div style="margin-top:12px"><h3>What drives the risk?</h3><div class="small muted">How far the middle return moves when each input goes from its own bad (P10) to good (P90) value.</div><div class="chart" id="tornadoChart" style="height:220px"></div></div>
    <div class="two" style="margin-top:12px">
     <div class="facts"><b>What the sources say.</b> ${esc(c.notes)}<div class="small muted r-only" style="margin-top:6px">Sources: ${r.source_ids.map(srcLink).join(', ')} · grade ${c.evidence_grade}</div></div>
+    ${(() => { const w = waterCheck(c, byName[st.recDist]); return w ? `<div class="facts"><b>Water.</b> ${esc(w.text)}<div class="small muted r-only" style="margin-top:6px">Sources: ${srcLink(c.water_source_id)}, ${srcLink('nasa_power')}</div></div>` : ''; })()}
     <div class="facts"><b>Feeds?</b> ${esc(nutText(r.nutrition))}<br><b>Caveats.</b> ${r.caveats.length ? r.caveats.map(esc).join(' ') : 'None beyond the general limitations.'}
       <div class="small muted" style="margin-top:6px">Score ${r.score.toFixed(0)}: ${Object.entries(r.score_parts).map(([k, v]) => `${k} ${v.toFixed(0)}`).join(' · ')}</div></div>
    </div>`;
@@ -719,7 +741,7 @@ $('#aud-r').onclick = () => setAud('r'); $('#aud-d').onclick = () => setAud('d')
 try { const a = localStorage.getItem('cw-aud'); if (a) setAud(a); } catch (e) {}
 $('#f-dist').innerHTML = DIST.map((d) => `<option>${esc(d.name)}</option>`).join('');
 $('#f-preset').innerHTML = Object.keys(META.presets).map((k) => `<option value="${k}">${k.replace('_', ' ').replace(/^./, (x) => x.toUpperCase())}</option>`).join('');
-$('#f-dist').onchange = (e) => { st.recDist = e.target.value; renderRec(); drawRail(); };
+$('#f-dist').onchange = (e) => { pickRecDistrict(e.target.value); renderRec(); drawRail(); };
 $('#f-preset').onchange = (e) => { st.preset = e.target.value; renderRec(); };
 $$('[data-soil]').forEach((b) => (b.onclick = () => { st.soil = b.dataset.soil; renderRec(); }));
 $('#f-elo').oninput = (e) => { st.lo = +e.target.value; if (st.lo > st.hi) st.hi = st.lo; renderRec(); };
@@ -733,6 +755,7 @@ $('#modal').onclick = (e) => { if (e.target.id === 'modal') $('#modal').hidden =
 addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#modal').hidden = true; });
 $('#printBtn').onclick = () => { $('#modal').hidden = true; window.print(); };
 $('#copyBtn').onclick = () => { const t = $('#mText'); navigator.clipboard.writeText(t.value).then(() => ($('#copyMsg').textContent = 'Copied'), () => { t.select(); $('#copyMsg').textContent = 'Press Ctrl+C to copy'; }); };
+function priceNote() { return 'Prices are the Gujarat state average (CEDA).'; }
 const priced = D.crops.filter((c) => c.period_end).map((c) => c.period_end).sort();
 if (priced.length) $('#pricePeriod').textContent = `to ${priced[priced.length - 1].slice(0, 7)}`;
 setView(location.hash.slice(1) || 'overview');

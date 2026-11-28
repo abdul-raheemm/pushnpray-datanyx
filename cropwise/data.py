@@ -15,6 +15,7 @@ JOINS = {
     "costs_gujarat.csv": (["cost_low_rs_ha", "cost_high_rs_ha"], "cost_source_id"),
     "nutrition.csv": (["food_part", "edible_fraction", "energy_kcal_100g", "protein_g_100g",
                        "iron_mg_100g", "zinc_mg_100g"], "nutrition_source_id"),
+    "crop_water.csv": (["water_low_mm", "water_high_mm"], "water_source_id"),
 }
 
 

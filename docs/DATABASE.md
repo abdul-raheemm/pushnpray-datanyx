@@ -28,6 +28,7 @@ The checker also enforces:
 | `gujarat_area_estimates.csv` | Competing state totals | KPI range | A | Done | — |
 | `sources.csv` | Every source: id, title, url, type, accessed | all | D | 14 rows | [card 1](DATA_RETRIEVAL.md) |
 | `crop_master.csv` | Crops: salt tolerance, yield, season, grade | gate, yield curve, crop detail | A | Header only | [card 2](DATA_RETRIEVAL.md) |
+| `crop_water.csv` | FAO season water need (mm) per commodity | rain-fed water check (dashboard) | A | 2 rows (cotton, wheat) | — |
 | `fao_tolerance.csv` | FAO threshold/slope for common crops | warnings, reclaim vs switch | A | 1 row | [card 3](DATA_RETRIEVAL.md) |
 | `prices_gujarat.csv` | Mandi price P10/P50/P90, MSP | economics, market panel | B/D | Header only | [card 4](DATA_RETRIEVAL.md) |
 | `costs_gujarat.csv` | Cost of cultivation Rs/ha | economics, reclaim vs switch | D | Header only | [card 5](DATA_RETRIEVAL.md) |

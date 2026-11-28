@@ -30,16 +30,18 @@ SCHEMAS = {
     "backtest_trials.csv": ["crop_id", "variety", "site", "district_old_unit", "ece_low_dsm", "ece_high_dsm",
                             "yield_low_t_ha", "yield_high_t_ha", "years", "source_id", "source_page",
                             "accessed", "notes"],
+    "crop_water.csv": ["commodity", "water_low_mm", "water_high_mm", "basis", "evidence_grade",
+                       "source_id", "source_page", "accessed", "notes"],
     "seed_sources.csv": ["crop", "variety", "source_name", "source_type", "district", "contact", "maps_url",
                          "last_verified", "verified_by", "notes"],
 }
 # Older files with their own source columns: only checked for being readable.
 LEGACY = {"gujarat_salt_affected_by_district.csv", "gujarat_area_estimates.csv"}
 
-NUMERIC_SUFFIXES = ("_dsm", "_t_ha", "_rs_t", "_rs_ha", "_100g", "_pct_per_dsm", "_days")
+NUMERIC_SUFFIXES = ("_dsm", "_t_ha", "_rs_t", "_rs_ha", "_100g", "_pct_per_dsm", "_days", "_mm")
 NUMERIC_EXACT = {"ph_max", "esp_max", "lat", "lon", "value_low", "value_high", "edible_fraction", "n_obs"}
 RANGE_PAIRS = [("yield_low_t_ha", "yield_high_t_ha"), ("cost_low_rs_ha", "cost_high_rs_ha"),
-               ("ece_low_dsm", "ece_high_dsm"), ("value_low", "value_high"),
+               ("ece_low_dsm", "ece_high_dsm"), ("water_low_mm", "water_high_mm"), ("value_low", "value_high"),
                ("price_p10_rs_t", "price_p50_rs_t"), ("price_p50_rs_t", "price_p90_rs_t")]
 ENUMS = {
     "evidence_grade": {"A", "B", "C", "D"},
@@ -55,7 +57,7 @@ FILE_ENUMS = {"seed_sources.csv": {"source_type": {"ICAR", "NSC", "state corp", 
 # One row per key: the engine joins these files on it.
 UNIQUE_KEYS = {
     "sources.csv": "source_id", "crop_master.csv": "crop_id", "fao_tolerance.csv": "crop",
-    "prices_gujarat.csv": "commodity", "costs_gujarat.csv": "commodity", "nutrition.csv": "commodity",
+    "prices_gujarat.csv": "commodity", "costs_gujarat.csv": "commodity", "nutrition.csv": "commodity", "crop_water.csv": "commodity",
     "reclamation.csv": "item", "district_meta.csv": "district_old_unit",
 }
 SIGNED = {"lat", "lon"}                                                 # the only numbers allowed below 0
