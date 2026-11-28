@@ -11,7 +11,8 @@ AREA_NUMERIC = ["saline_ha", "sodic_ha", "total_ha", "share_of_state_total_pct"]
 
 # Columns taken from each economics/nutrition file; source_id renamed so one crop record keeps all four.
 JOINS = {
-    "prices_gujarat.csv": (["price_p10_rs_t", "price_p50_rs_t", "price_p90_rs_t", "period_end"], "price_source_id"),
+    "prices_gujarat.csv": (["price_p10_rs_t", "price_p50_rs_t", "price_p90_rs_t", "period_end", "msp_rs_t", "msp_season"],
+                           "price_source_id"),
     "costs_gujarat.csv": (["cost_low_rs_ha", "cost_high_rs_ha"], "cost_source_id"),
     "nutrition.csv": (["food_part", "edible_fraction", "energy_kcal_100g", "protein_g_100g",
                        "iron_mg_100g", "zinc_mg_100g"], "nutrition_source_id"),

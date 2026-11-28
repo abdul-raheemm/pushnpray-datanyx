@@ -211,7 +211,42 @@
       return g;
     }
 
-    function show(p) {
+    // Landmarks: small models built in code, each standing on its 2x2 pad.
+    function part(g, geo, color, x, y, z, ry) {
+      const m = new THREE.Mesh(keep(geo), typeof color === "object" && color.isMaterial ? color : mat(color));
+      m.position.set(x, y, z); if (ry) m.rotation.y = ry; m.castShadow = m.receiveShadow = true; g.add(m); return m;
+    }
+    const p_sites = new Set(["lab", "mandi", "weather", "office"]);
+    const BOX = (w, h, d) => new THREE.BoxGeometry(w, h, d), CYL = (r, h, n) => new THREE.CylinderGeometry(r, r, h, n || 8);
+    const LANDMARKS = {
+      lab: ["Soil lab", "salinity test · inputs", (g) => {          // soil-testing lab with an EC probe outside
+        part(g, BOX(1.3, 0.8, 1.1), P.wall, 0, 0.4, 0); part(g, BOX(1.46, 0.08, 1.26), P.vertisol, 0, 0.84, 0);
+        part(g, BOX(0.3, 0.5, 0.03), P.accent, -0.25, 0.25, 0.56); part(g, BOX(0.36, 0.22, 0.03), P.glass, 0.3, 0.5, 0.56);
+        part(g, CYL(0.025, 1.15, 5), P.metal, 0.82, 0.58, 0.45); part(g, CYL(0.16, 0.05, 16), P.wall, 0.82, 1.18, 0.45).rotation.x = Math.PI / 2;
+      }],
+      mandi: ["Mandi", "market prices · costs", (g) => {             // open market shed with cotton bales and wheat sacks
+        [[-0.7, -0.5], [0.7, -0.5], [-0.7, 0.5], [0.7, 0.5]].forEach(([x, z]) => part(g, CYL(0.05, 0.9, 6), P.metal, x, 0.45, z));
+        const roof = part(g, new THREE.CylinderGeometry(0.78, 0.78, 1.7, 3), P.roof, 0, 1.12, 0); roof.rotation.z = Math.PI / 2; roof.scale.set(1, 1, 1.45);
+        [[-0.4, 0], [0, 0], [-0.2, 0.0]].forEach(([x], k) => part(g, BOX(0.36, 0.26, 0.5), P.boll, x, 0.13 + (k === 2 ? 0.26 : 0), -0.1));
+        [0.35, 0.6].forEach((x) => part(g, CYL(0.13, 0.36, 7), P.sack, x, 0.18, 0.15));
+      }],
+      weather: ["Weather station", "NASA POWER climate", (g) => {    // Stevenson screen, rain gauge and wind mast
+        [[-0.2, -0.15], [0.2, -0.15], [-0.2, 0.15], [0.2, 0.15]].forEach(([x, z]) => part(g, CYL(0.025, 0.6, 5), P.metal, x - 0.2, 0.3, z));
+        part(g, BOX(0.56, 0.46, 0.44), P.wall, -0.2, 0.83, 0); part(g, BOX(0.62, 0.05, 0.5), P.wall, -0.2, 1.08, 0);
+        part(g, CYL(0.1, 0.36, 12), P.metal, 0.5, 0.18, 0.35);
+        part(g, CYL(0.025, 1.7, 5), P.metal, 0.55, 0.85, -0.4);
+        [0, 2.1, 4.2].forEach((a) => part(g, new THREE.SphereGeometry(0.06, 6, 4), P.wall, 0.55 + Math.cos(a) * 0.16, 1.72, -0.4 + Math.sin(a) * 0.16));
+      }],
+      office: ["District office", "area · share · split", (g) => {   // two-storey block with a porch
+        part(g, BOX(1.6, 1.05, 1.1), P.office, 0, 0.525, -0.1); part(g, BOX(1.72, 0.08, 1.22), P.vertisol, 0, 1.09, -0.1);
+        [0.32, 0.75].forEach((y) => [-0.55, -0.2, 0.2, 0.55].forEach((x) => part(g, BOX(0.18, 0.2, 0.02), P.glass, x, y, 0.46)));
+        [-0.5, -0.17, 0.17, 0.5].forEach((x) => part(g, CYL(0.04, 0.5, 6), P.wall, x, 0.25, 0.72));
+        part(g, BOX(1.3, 0.06, 0.42), P.wall, 0, 0.52, 0.62);
+      }],
+    };
+
+    function show(p, o) {
+      o = Object.assign({ keepCamera: false, animate: true }, o);
       clear();
       group = new THREE.Group();
       scene.add(group);
@@ -250,7 +285,7 @@
         if (pl.id === "fallow") { label(`${pl.count} crops not scored`, "open for reasons", new THREE.Vector3(cx, 0.1, cz), "fallow"); return; }
         const crop = cropGroup(pl, cx, cz, rand);
         group.add(crop);
-        if (reduce) crop.scale.y = 1; else { crop.scale.y = 0.001; grow(crop, 380 + pl.rank * 160); }
+        if (reduce || !o.animate) crop.scale.y = 1; else { crop.scale.y = 0.001; grow(crop, 380 + pl.rank * 160); }
         if (pl.loss) {
           const pole = new THREE.Mesh(keep(new THREE.CylinderGeometry(0.025, 0.025, 1.3, 5)), mat(P.bark));
           const flag = new THREE.Mesh(keep(new THREE.BoxGeometry(0.42, 0.26, 0.02)), mat(P.bad));
@@ -259,8 +294,16 @@
         }
         label(`${pl.rank} · ${pl.crop}`, pl.variety, new THREE.Vector3(cx - pl.size / 2 + 0.2, 0.15, cz - pl.size / 2 + 0.2), "plot");
       });
-      ring.visible = false;
-      home();
+      Object.entries(p.sites).forEach(([id, [i, j]]) => {
+        const [x0, z0] = pos(i, j), [name, sub, make] = LANDMARKS[id], g = new THREE.Group();
+        g.position.set(x0 + 0.5, 0, z0 + 0.5); make(g); group.add(g);
+        centers[id] = g.position.clone();
+        const hit = new THREE.Mesh(keep(BOX(2, 1.8, 2)), keep(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })));
+        hit.position.set(g.position.x, 0.9, g.position.z); hit.userData.id = id; group.add(hit); pickables.push(hit);
+        label(name, sub, new THREE.Vector3(g.position.x, 1.3, g.position.z), "site");
+      });
+      if (!o.keepCamera) home();
+      request();
     }
 
     const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -280,7 +323,7 @@
     function focus(id) {
       const c = centers[id];
       if (!c) { home(); return; }
-      ring.position.set(c.x, 0.07, c.z); ring.visible = true;
+      ring.position.set(c.x, 0.07, c.z); ring.scale.setScalar(p_sites.has(id) ? 0.55 : 1); ring.visible = true;
       const dir = camera.position.clone().sub(controls.target).normalize();
       glide(c.clone(), c.clone().add(dir.multiplyScalar(camera.aspect < 0.8 ? 22 : 17)));
     }

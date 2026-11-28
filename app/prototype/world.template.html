@@ -31,6 +31,7 @@ body{margin:0;background:var(--haze);color:var(--ink);font:14px/1.45 var(--displ
 .stake i{font:400 11.5px/1.2 var(--mono);font-style:normal;color:var(--muted)}
 .stake.fallow .tag{border-left-color:var(--gD)}
 .stake.side .tag{border-left-color:var(--ochre);bottom:12px}.stake.side::after{height:12px}
+.stake.site .tag{border-left-color:var(--vertisol);bottom:22px}.stake.site::after{height:22px}
 
 /* Panels are field sheets: square-ish, hairline edge, frosted. */
 .sheet{background:var(--sheet);border:1px solid var(--edge);border-radius:4px;backdrop-filter:blur(10px) saturate(1.1);-webkit-backdrop-filter:blur(10px) saturate(1.1)}
@@ -60,7 +61,7 @@ select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(
 .kpi small{font-size:12px;color:var(--muted)}
 .kpi .lossbar{height:4px;background:var(--rule);margin-top:4px}.kpi .lossbar i{display:block;height:100%;background:var(--accent)}
 
-.plots{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));width:330px;max-height:42vh;overflow:auto;padding:12px 0 6px;scrollbar-width:none}
+.plots{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));width:330px;max-height:46vh;overflow:auto;padding:12px 0 6px;scrollbar-width:none}
 .plots::-webkit-scrollbar{display:none}
 .plots header{padding:0 14px 8px}
 .plots h2{margin:0;font-size:15px;font-stretch:80%;font-weight:800}
@@ -111,12 +112,58 @@ select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(
 .fallback h2{margin:0 0 6px;font-stretch:80%}
 .hint{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);font:400 12px var(--mono);color:var(--muted);background:var(--sheet);padding:5px 10px;border:1px solid var(--rule);border-radius:3px;pointer-events:none;white-space:nowrap}
 
+/* Mode switch, tabs, tracker */
+.seg{display:inline-flex;border:1px solid var(--edge);border-radius:3px;overflow:hidden;align-self:center}
+.seg button{all:unset;cursor:pointer;padding:5px 10px;font:600 12.5px var(--display);font-stretch:85%;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--sheet-solid)}
+.modes{display:flex;align-items:center;gap:10px;padding:0 12px}
+.classic{font:500 12px var(--mono);color:var(--accent-ink);white-space:nowrap}
+.tabs{display:flex;gap:0;padding:0 14px;border-bottom:1px solid var(--rule)}
+.tabs button{all:unset;cursor:pointer;padding:6px 10px 7px;font:600 13px var(--display);font-stretch:85%;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;padding:10px 14px}
+.kv dt{font-size:12.5px;color:var(--muted)}.kv dd{margin:0;font:500 13px var(--mono);text-align:right}
+.tracker{position:absolute;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom,0px));display:flex;padding:0;margin:0;list-style:none;counter-reset:step}
+.tracker li{counter-increment:step}
+.tracker button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:1px;padding:7px 12px 8px;border-left:1px solid var(--rule);min-width:92px}
+.tracker li:first-child button{border-left:0}
+.tracker button:hover{background:rgba(46,125,50,.07)}
+.tracker .eyebrow::before{content:counter(step) " ";color:var(--accent);font-family:var(--mono)}
+.tracker b{font:500 12px var(--mono);white-space:nowrap}
+/* Panel parts */
+.field{display:grid;gap:5px}
+.field input[type=number],.field select{font:500 14px var(--mono);padding:6px 8px;border:1px solid var(--edge);border-radius:3px;background:var(--sheet-solid);color:var(--ink);width:100%;box-sizing:border-box}
+.field small{font-size:12px;color:var(--muted)}
+.ec{position:relative;height:46px;margin:2px 0 0}
+.ec .bar{position:absolute;left:0;right:0;top:14px;height:12px;background:linear-gradient(90deg,#E9E7DF,#D9CFB8 40%,#C7A77A 70%,#A9805A);border:1px solid var(--edge)}
+.ec .band{position:absolute;top:10px;height:20px;border:2px solid var(--ink);background:rgba(46,125,50,.25);box-sizing:border-box}
+.ec .tick{position:absolute;top:28px;width:1px;height:8px;background:var(--ink)}
+.ec .tl{position:absolute;top:34px;transform:translateX(-50%);font:400 11px var(--mono);color:var(--muted);white-space:nowrap}
+.ec .th{position:absolute;top:0;height:30px;width:2px;background:var(--bad)}
+.ec .thl{position:absolute;top:-2px;font:500 11px var(--mono);color:var(--bad);white-space:nowrap;transform:translateX(4px)}
+.ranges{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ranges label{display:grid;gap:2px;font-size:12px;color:var(--muted)}
+.ranges input{accent-color:var(--accent);width:100%}
+.drivers{display:grid;gap:6px}
+.drv{display:grid;grid-template-columns:118px 1fr;gap:8px;align-items:center;font-size:12.5px}
+.drv .t{position:relative;height:14px;background:var(--rule)}
+.drv .t::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ink)}
+.drv .lo,.drv .hi{position:absolute;top:2px;height:10px}
+.drv .lo{background:var(--ochre)}.drv .hi{background:var(--accent)}
+.rain{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;align-items:end;height:90px;border-bottom:1px solid var(--edge)}
+.rain i{display:block;background:var(--sea);min-height:2px}
+.months{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;font:400 11px var(--mono);color:var(--muted);text-align:center}
+.price{display:grid;gap:4px;padding-top:8px;border-top:1px solid var(--rule)}
+.price h3{margin:0;font-size:15px;font-stretch:85%}
+body.dept .r-only{display:none!important}
+body:not(.dept) .d-only{display:none!important}
+@media (max-width:1560px){ .legend{display:none} }
 @media (max-width:900px){
   .kpis{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 30vh + 26px);left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));width:auto;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .kpi{padding:7px 9px}.kpi b{font-size:14px;white-space:nowrap}.kpi small{font-size:11px}
   .plots{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));width:auto;max-height:30vh;padding-top:8px;bottom:max(12px,env(safe-area-inset-bottom,0px))}
   .detail{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));width:auto;top:auto;max-height:62vh;bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:5;box-shadow:0 -10px 30px rgba(30,35,31,.18)}
-  .legend,.hint{display:none}
+  .legend,.hint,.tracker,.modes .classic{display:none}
   .top{gap:6px;flex-wrap:nowrap;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
   .brand{padding:6px 9px;flex:none}.brand b{font-size:15px}.ctl{padding:5px 9px 6px;flex:none}
   .ctls{flex-wrap:nowrap;overflow-x:auto;min-width:0;scrollbar-width:none}.ctls::-webkit-scrollbar{display:none}
@@ -142,6 +189,10 @@ select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(
       <label class="ctl" for="w-preset"><span class="eyebrow">Priority</span><select id="w-preset"></select></label>
       <div class="ctl"><span class="eyebrow">Soil ECe</span><span class="fixed" id="w-ece"></span></div>
     </div>
+    <div class="modes sheet">
+      <div class="seg" role="group" aria-label="Wording"><button type="button" id="m-r" aria-pressed="true">Researcher</button><button type="button" id="m-d" aria-pressed="false">Department</button></div>
+      <a class="classic" href="https://claude.ai/artifact/Uaehweu1aqxAuB2KMPSeFZ" target="_blank" rel="noopener">Classic dashboard ↗</a>
+    </div>
   </header>
 
   <section class="kpis" aria-label="District summary">
@@ -151,8 +202,13 @@ select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(
   </section>
 
   <section class="plots sheet" aria-labelledby="plotsTitle">
-    <header><h2 id="plotsTitle">Plots</h2><p id="plotsSub"></p></header>
-    <table><tbody id="plotRows"></tbody></table>
+    <header><h2 id="plotsTitle">Survey</h2><p id="plotsSub"></p></header>
+    <div class="tabs" role="tablist" aria-label="Survey lists">
+      <button role="tab" id="t-fields" aria-selected="true" aria-controls="tabBody">Plots</button>
+      <button role="tab" id="t-sites" aria-selected="false" aria-controls="tabBody">Landmarks</button>
+      <button role="tab" id="t-district" aria-selected="false" aria-controls="tabBody">District</button>
+    </div>
+    <div id="tabBody" role="tabpanel"></div>
   </section>
 
   <aside class="detail sheet" id="detail" hidden aria-live="polite"></aside>
@@ -160,8 +216,9 @@ select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(
   <div class="legend sheet" aria-label="Legend">
     <div class="sw"><span><i style="background:var(--salt)"></i>Salt crust (saline)</span><span><i style="background:var(--sodic)"></i>Sodic ground</span><span><i style="background:#7C8A55"></i>Farmland</span><span><i style="background:var(--sea)"></i>Sea / pond</span><span><i style="background:var(--bad)"></i>Loss flag</span></div>
     <p>Illustration, not a map. Crust and sodic shares follow the district's CSSRI 2017 split; crust cover grows with its salt-affected area (Kachchh largest); greenery and ponds follow NASA POWER rain. Crop height = expected share of normal yield at this salinity.</p>
+    <p>Drag to pan · right-drag to turn · scroll to zoom · click a plot or building.</p>
   </div>
-  <div class="hint" id="hint">drag to pan · right-drag to turn · scroll to zoom · click a plot</div>
+  <ol class="tracker sheet" id="tracker" aria-label="How the recommendation is made"></ol>
 
   <div class="fallback" id="fallback" hidden><div class="sheet"><h2>3D view unavailable</h2><p class="note" id="fallbackMsg"></p><p class="note">The plots list and the district figures still run on the live engine.</p></div></div>
 </div>
@@ -173,49 +230,79 @@ select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(
 <script type="module">
 // Built by scripts/build_dashboard.py from world.template.html; engine.js, world.js and data/*.json are embedded above.
 const D = window.CROPWISE_DATA, E = window.CropwiseEngine, W = window.CropwiseWorld, META = D.meta;
-const $ = (s) => document.querySelector(s);
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const fmt = (n) => Math.round(n).toLocaleString('en-IN');
 const rs = (n) => (n < 0 ? '−₹' : '₹') + fmt(Math.abs(n));
+const signed = (n) => (n < 0 ? '−₹' : '+₹') + fmt(Math.abs(n));
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SRC = Object.fromEntries(D.sources.map((s) => [s.source_id, s]));
 const srcLink = (id) => (SRC[id] && /^https:\/\//.test(SRC[id].url) ? `<a href="${esc(SRC[id].url)}" target="_blank" rel="noopener">${esc(id)}</a>` : esc(id));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cap = (s) => s.replace(/_/g, ' ').replace(/^./, (x) => x.toUpperCase());
 
 const DIST = [...D.districts].sort((a, b) => b.total_ha - a.total_ha);
 const byName = Object.fromEntries(DIST.map((d) => [d.district_old_unit, d]));
 const maxTotal = DIST[0].total_ha, stateTotal = DIST.reduce((a, d) => a + d.total_ha, 0);
 const REGION_NAME = { kachchh: 'Kachchh', saurashtra: 'Saurashtra', bhal: 'Bhal & Bara tracts', south: 'South Gujarat coast', north: 'North Gujarat' };
 const CROP = Object.fromEntries(D.crops.map((c) => [c.crop_id, c]));
+const SITES = ['lab', 'mandi', 'weather', 'office'];
+const SITE_NAME = { lab: 'Soil lab', mandi: 'Mandi', weather: 'Weather station', office: 'District office' };
+const INPUT_LABEL = { salinity: 'Soil salinity', yield: 'Yield', price: 'Market price', cost: 'Cost of cultivation' };
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const fromHash = () => DIST.find((d) => slug(d.district_old_unit) === location.hash.slice(1))?.district_old_unit;
 
-const st = { district: fromHash() || 'Kachchh', season: 'any', preset: 'balanced', lo: 6, hi: 10, sel: null };
-let rec = null, params = null, world = null;
+// soil: null = start from the district's split; ph/esp: '' = not tested
+const st = { district: fromHash() || 'Kachchh', season: 'any', preset: 'balanced', lo: 6, hi: 10, soil: null, water: 'any', ph: '', esp: '',
+  sel: null, tab: 'fields', mode: 'r' };
+let rec = null, params = null, world = null, error = '';
 
 // ---------- controls ----------
 const groups = {};
 DIST.forEach((d) => (groups[d.region_id] ||= []).push(d));
 $('#w-dist').innerHTML = Object.keys(REGION_NAME).filter((r) => groups[r]).map((r) =>
   `<optgroup label="${esc(REGION_NAME[r])}">${groups[r].map((d) => `<option value="${esc(d.district_old_unit)}">${esc(d.district_old_unit)}</option>`).join('')}</optgroup>`).join('');
-$('#w-preset').innerHTML = Object.keys(META.presets).map((k) => `<option value="${k}">${k.replace('_', ' ').replace(/^./, (x) => x.toUpperCase())}</option>`).join('');
+$('#w-preset').innerHTML = Object.keys(META.presets).map((k) => `<option value="${k}">${cap(k)}</option>`).join('');
 $('#w-dist').onchange = (e) => { location.hash = slug(e.target.value); };
-$('#w-season').onchange = (e) => { st.season = e.target.value; run(false); };
-$('#w-preset').onchange = (e) => { st.preset = e.target.value; run(false); };
-addEventListener('hashchange', () => { const n = fromHash(); if (n && n !== st.district) { st.district = n; st.sel = null; run(true); } });
+$('#w-season').onchange = (e) => { st.season = e.target.value; run('inputs'); };
+$('#w-preset').onchange = (e) => { st.preset = e.target.value; run('inputs'); };
+addEventListener('hashchange', () => { const n = fromHash(); if (n && n !== st.district) { st.district = n; st.soil = null; st.sel = null; run('district'); } });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && st.sel) select(null); });
+function setMode(m) {
+  st.mode = m; document.body.classList.toggle('dept', m === 'd');
+  $('#m-r').setAttribute('aria-pressed', m === 'r'); $('#m-d').setAttribute('aria-pressed', m === 'd');
+  try { localStorage.setItem('cw-world-mode', m); } catch (e) { /* storage blocked: mode just isn't remembered */ }
+}
+$('#m-r').onclick = () => setMode('r'); $('#m-d').onclick = () => setMode('d');
+try { const m = localStorage.getItem('cw-world-mode'); if (m === 'd' || m === 'r') setMode(m); } catch (e) { /* storage blocked */ }
+['fields', 'sites', 'district'].forEach((k) => ($(`#t-${k}`).onclick = () => { st.tab = k; renderTabs(); }));
+$('.tabs').onkeydown = (e) => {
+  const order = ['fields', 'sites', 'district'], i = order.indexOf(st.tab);
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  st.tab = order[(i + (e.key === 'ArrowRight' ? 1 : 2)) % 3]; renderTabs(); $(`#t-${st.tab}`).focus();
+};
 
 // ---------- engine ----------
-function run(rebuildCamera) {
+const soilNow = (d) => st.soil || W.defaultSoil(d);
+const siteNow = (d) => ({ district: st.district, soil_type: soilNow(d), ece_low_dsm: st.lo, ece_high_dsm: st.hi,
+  season: st.season === 'any' ? null : st.season, water_source: st.water === 'any' ? null : st.water,
+  ph: st.ph === '' ? null : +st.ph, esp_pct: st.esp === '' ? null : +st.esp });
+
+// how: 'district' = new district (camera home, crops grow) · 'inputs' = same district, new inputs (camera stays)
+function run(how) {
   const d = byName[st.district];
   $('#w-dist').value = st.district; $('#w-season').value = st.season; $('#w-preset').value = st.preset;
   $('#w-ece').textContent = `${st.lo}–${st.hi} dS/m`;
-  rec = E.recommend({ district: st.district, soil_type: W.defaultSoil(d), ece_low_dsm: st.lo, ece_high_dsm: st.hi,
-    season: st.season === 'any' ? null : st.season, water_source: null }, D, META.presets[st.preset], { n: 5000 });
+  try { rec = E.recommend(siteNow(d), D, META.presets[st.preset], { n: 5000 }); error = ''; }
+  catch (e) { error = e.message; if (!rec) throw e; return labOut(); }
   params = W.worldParams(d, rec, maxTotal);
-  renderKpis(d); renderPlots(d);
-  if (world) world.show(params);
-  if (st.sel && !(st.sel === 'fallow' ? params.fallow : rec.ranked.find((r) => r.crop_id === st.sel))) st.sel = null;
-  if (st.sel) select(st.sel); else $('#detail').hidden = true;
+  renderKpis(d); renderTabs(); renderTracker(d);
+  if (world) world.show(params, { keepCamera: how === 'inputs', animate: how !== 'inputs' });
+  const exists = (id) => SITES.includes(id) || (id === 'fallow' ? params.fallow : rec.ranked.find((r) => r.crop_id === id));
+  if (st.sel && !exists(st.sel)) st.sel = null;
+  if (!st.sel) { $('#detail').hidden = true; return; }
+  if (st.sel === 'lab' && how === 'inputs') { labRefresh(); return; }
+  select(st.sel, { focus: how !== 'inputs' });
 }
 
 function renderKpis(d) {
@@ -225,42 +312,97 @@ function renderKpis(d) {
   $('#k-best').textContent = best ? `${rs(best.sim.p50_rs_ha)}/ha` : 'No crop scored';
   $('#k-best-sub').textContent = best ? `${best.crop} (${best.variety}), per season` : 'Not enough evidence for this soil';
   $('#k-loss').textContent = best ? `${Math.round(best.sim.prob_loss * 100)}%` : '–';
-  $('#k-loss-sub').textContent = best ? `of 5,000 simulated seasons lose money` : '';
+  $('#k-loss-sub').textContent = best ? 'of 5,000 simulated seasons lose money' : '';
   $('#k-lossbar').style.width = best ? `${Math.max(1, best.sim.prob_loss * 100)}%` : '0';
   $('#k-lossbar').style.background = best && best.sim.prob_loss >= 0.1 ? 'var(--bad)' : 'var(--accent)';
 }
 
+// ---------- survey tabs ----------
 const soilWord = { saline: 'saline', sodic: 'sodic', unknown: 'mixed (not sure)' };
-function renderPlots(d) {
-  $('#plotsSub').textContent = `${soilWord[W.defaultSoil(d)]} soil from district split · ECe ${st.lo}–${st.hi} dS/m · ${st.season === 'any' ? 'any season' : st.season}`;
-  const rows = rec.ranked.slice(0, 3).map((r, i) => `<tr><td><button data-id="${esc(r.crop_id)}" aria-pressed="${st.sel === r.crop_id}">
-      <span class="rk">${i + 1}</span><span class="nm"><b>${esc(r.crop)}</b><span>${esc(r.variety)}</span></span>
-      <span class="p50">${rs(r.sim.p50_rs_ha)}</span><span class="ls ${r.sim.prob_loss >= 0.1 ? 'hi' : ''}">${Math.round(r.sim.prob_loss * 100)}%</span></button></td></tr>`);
-  if (rec.dropped.length) rows.push(`<tr><td><button data-id="fallow" aria-pressed="${st.sel === 'fallow'}"><span class="rk">–</span>
-      <span class="nm"><b>Fallow plot</b><span>${rec.dropped.length} crops not scored</span></span><span class="p50"></span><span class="ls"></span></button></td></tr>`);
-  $('#plotRows').innerHTML = rows.join('') || '<tr><td style="padding:10px 14px">No crops for this district and season.</td></tr>';
-  document.querySelectorAll('#plotRows button').forEach((b) => (b.onclick = () => select(b.dataset.id)));
+function priced() {           // one row per priced commodity, in ranked order first
+  const seen = new Set(), out = [];
+  [...rec.ranked.map((r) => CROP[r.crop_id]), ...D.crops].forEach((c) => {
+    if (c.price_p50_rs_t != null && !seen.has(c.commodity)) { seen.add(c.commodity); out.push(c); }
+  });
+  return out;
+}
+function siteLine(id, d) {
+  const c = d.climate;
+  return {
+    lab: `ECe ${st.lo}–${st.hi} dS/m · ${soilWord[soilNow(d)]}`,
+    mandi: priced().map((x) => `${cap(x.commodity)} ₹${fmt(x.price_p50_rs_t / 10)}/q`).join(' · '),
+    weather: c ? `${fmt(c.annual.rain_mm)} mm/yr · ${c.annual.t2m_c.toFixed(1)} °C` : 'not fetched',
+    office: `${fmt(d.total_ha)} ha · #${DIST.indexOf(d) + 1} of ${DIST.length}`,
+  }[id];
+}
+function renderTabs() {
+  const d = byName[st.district];
+  ['fields', 'sites', 'district'].forEach((k) => $(`#t-${k}`).setAttribute('aria-selected', st.tab === k));
+  $('#plotsSub').textContent = `${soilWord[soilNow(d)]} soil${st.soil ? ' (set in soil lab)' : ' from district split'} · ECe ${st.lo}–${st.hi} dS/m · ${st.season === 'any' ? 'any season' : st.season}`;
+  const row = (id, rk, name, sub, a, b, hi) => `<tr><td><button data-id="${esc(id)}" aria-pressed="${st.sel === id}">
+    <span class="rk">${rk}</span><span class="nm"><b>${esc(name)}</b><span>${esc(sub)}</span></span><span class="p50">${a}</span><span class="ls ${hi ? 'hi' : ''}">${b}</span></button></td></tr>`;
+  let html;
+  if (st.tab === 'fields') {
+    const rows = rec.ranked.slice(0, 3).map((r, i) => row(r.crop_id, i + 1, r.crop, r.variety, rs(r.sim.p50_rs_ha), `${Math.round(r.sim.prob_loss * 100)}%`, r.sim.prob_loss >= 0.1));
+    if (rec.dropped.length) rows.push(row('fallow', '–', 'Fallow plot', `${rec.dropped.length} crops not scored`, '', ''));
+    html = `<table>${rows.join('') || '<tr><td style="padding:10px 14px">No crop is scored for these inputs.</td></tr>'}</table>`;
+  } else if (st.tab === 'sites') {
+    html = `<table>${SITES.map((id, i) => row(id, String.fromCharCode(65 + i), SITE_NAME[id], siteLine(id, d), '', '')).join('')}</table>`;
+  } else {
+    const c = d.climate, pct = (v) => `${Math.round(v / d.total_ha * 100)}%`;
+    html = `<dl class="kv"><dt>Salt-affected land</dt><dd>${fmt(d.total_ha)} ha</dd><dt>Saline</dt><dd>${fmt(d.saline_ha)} ha · ${pct(d.saline_ha)}</dd>
+      <dt>Sodic</dt><dd>${fmt(d.sodic_ha)} ha · ${pct(d.sodic_ha)}</dd><dt>Rank in Gujarat</dt><dd>#${DIST.indexOf(d) + 1} of ${DIST.length}</dd>
+      <dt>Share of state</dt><dd>${(d.total_ha / stateTotal * 100).toFixed(1)}%</dd><dt>Region</dt><dd>${esc(REGION_NAME[d.region_id] || '–')}</dd>
+      <dt>Coast</dt><dd>${d.coastal === 'yes' ? 'coastal' : d.coastal === 'no' ? 'inland' : 'to verify'}</dd><dt>HQ</dt><dd>${esc(d.hq_town)}</dd>
+      ${c ? `<dt>Rain at HQ</dt><dd>${fmt(c.annual.rain_mm)} mm/yr</dd>` : ''}</dl>`;
+  }
+  $('#tabBody').innerHTML = html;
+  $$('#tabBody button').forEach((b) => (b.onclick = () => select(b.dataset.id)));
 }
 
-// ---------- detail ----------
-function select(id) {
+function renderTracker(d) {
+  const best = rec.ranked[0], period = priced()[0]?.period_end;
+  const steps = [['Soil test', `${st.lo}–${st.hi} dS/m`, 'lab'], ['Suitability', `${rec.ranked.length} kept · ${rec.dropped.length} out`, params.fallow ? 'fallow' : best?.crop_id],
+    ['Simulate', '5,000 seasons', best?.crop_id], ['Rank', best ? `${best.variety} first` : 'none scored', best?.crop_id],
+    ['Market', period ? `prices to ${period.slice(0, 7)}` : 'no prices', 'mandi'], ['Plan', best ? `${rs(best.sim.p50_rs_ha)}/ha` : '–', 'office']];
+  $('#tracker').innerHTML = steps.map(([n, v, id]) => `<li><button type="button" data-id="${esc(id || '')}" ${id ? '' : 'disabled'}><span class="eyebrow">${n}</span><b>${esc(v)}</b></button></li>`).join('');
+  $$('#tracker button').forEach((b) => (b.onclick = () => b.dataset.id && select(b.dataset.id)));
+}
+
+// ---------- detail panels ----------
+function select(id, o) {
+  o = Object.assign({ focus: true }, o);
   st.sel = id;
-  document.querySelectorAll('#plotRows button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === id));
+  $$('#tabBody button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === id));
   const el = $('#detail');
   if (!id) { el.hidden = true; world && world.home(); return; }
-  el.innerHTML = id === 'fallow' ? fallowHtml() : cropHtml(rec.ranked.find((r) => r.crop_id === id));
+  const d = byName[st.district];
+  el.innerHTML = `<button class="close" type="button" aria-label="Close panel">close ✕</button>` + (
+    id === 'fallow' ? fallowHtml() : id === 'lab' ? labHtml(d) : id === 'mandi' ? mandiHtml() : id === 'weather' ? weatherHtml(d)
+      : id === 'office' ? officeHtml(d) : cropHtml(rec.ranked.find((r) => r.crop_id === id), d));
   el.hidden = false;
   el.querySelector('.close').onclick = () => select(null);
-  world && world.focus(id);
+  if (id === 'lab') labWire();
+  if (o.focus && world) world.focus(id);
 }
 
-function cropHtml(r) {
-  const c = CROP[r.crop_id], d = byName[st.district], rank = rec.ranked.indexOf(r) + 1;
+function driversHtml(r, d) {
+  const sw = E.tornado(CROP[r.crop_id], siteNow(d), META, { n: 3000 }), base = r.sim.p50_rs_ha;
+  const m = Math.max(1, ...sw.flatMap((s) => [Math.abs(s.p50_at_low - base), Math.abs(s.p50_at_high - base)]));
+  const bar = (v, cls) => { const w = Math.abs(v - base) / m * 50; return `<i class="${cls}" style="left:${v < base ? 50 - w : 50}%;width:${w}%"></i>`; };
+  return `<div class="drivers"><span class="eyebrow">What moves the typical return</span>
+    ${sw.map((s) => `<div class="drv" title="${INPUT_LABEL[s.input]}: ${signed(s.p50_at_low - base)} at its bad value, ${signed(s.p50_at_high - base)} at its good value">
+      <span>${INPUT_LABEL[s.input]}</span><span class="t">${bar(s.p50_at_low, 'lo')}${bar(s.p50_at_high, 'hi')}</span></div>`).join('')}
+    <small class="r-only" style="font-size:12px;color:var(--muted)">Each input moved alone from its own P10 (ochre) to P90 (green); bar = change in the typical return.</small></div>`;
+}
+
+function cropHtml(r, d) {
+  const c = CROP[r.crop_id], rank = rec.ranked.indexOf(r) + 1;
   const all = rec.ranked.flatMap((x) => [x.sim.p10_rs_ha, x.sim.p90_rs_ha]), lo = Math.min(0, ...all), hi = Math.max(1, ...all);
   const at = (v) => `${((v - lo) / (hi - lo) * 100).toFixed(1)}%`, w = W.waterCheck(c, d);
-  return `<button class="close" type="button" aria-label="Close crop details">close ✕</button>
-    <div><span class="eyebrow">Plot ${rank} of ${Math.min(3, rec.ranked.length)} · score ${r.score.toFixed(0)}</span>
+  return `<div><span class="eyebrow">Plot ${rank} of ${Math.min(3, rec.ranked.length)}<span class="r-only"> · score ${r.score.toFixed(0)}</span></span>
       <h2>${esc(r.crop)}</h2><div class="sub">${esc(r.variety)} · evidence grade <span class="badge ${r.evidence_grade}">${r.evidence_grade}</span></div></div>
+    <p class="note d-only">On this land a typical season returns about ${rs(r.sim.p50_rs_ha)} per hectare after costs; a bad year about ${rs(r.sim.p10_rs_ha)}. ${Math.round(r.sim.prob_loss * 100)}% of simulated seasons lose money.</p>
     <div class="range"><span class="eyebrow">Net return per hectare, per season</span>
       <div class="track" role="img" aria-label="Bad year ${rs(r.sim.p10_rs_ha)}, typical ${rs(r.sim.p50_rs_ha)}, good year ${rs(r.sim.p90_rs_ha)}">
         ${lo < 0 ? `<span class="zero" style="left:${at(0)}"></span>` : ''}
@@ -269,18 +411,109 @@ function cropHtml(r) {
       <div class="trio"><div><span class="eyebrow">Bad year P10</span><b>${rs(r.sim.p10_rs_ha)}</b></div><div><span class="eyebrow">Typical P50</span><b>${rs(r.sim.p50_rs_ha)}</b></div><div><span class="eyebrow">Good year P90</span><b>${rs(r.sim.p90_rs_ha)}</b></div></div></div>
     <div class="row2"><div class="cell"><span class="eyebrow">Chance of loss</span><b>${Math.round(r.sim.prob_loss * 100)}%</b></div>
       <div class="cell"><span class="eyebrow">Yield vs normal soil</span><b>${Math.round(r.rel_yield_low * 100)}–${Math.round(r.rel_yield_high * 100)}%</b></div></div>
-    <p class="note">At ECe ${st.lo}–${st.hi} dS/m this crop keeps ${Math.round(r.rel_yield_low * 100)}–${Math.round(r.rel_yield_high * 100)}% of its normal yield (salt threshold ${c.ece_threshold_dsm} dS/m, ${c.ece_slope_pct_per_dsm}% loss per dS/m above it).</p>
+    <p class="note r-only">At ECe ${st.lo}–${st.hi} dS/m this crop keeps ${Math.round(r.rel_yield_low * 100)}–${Math.round(r.rel_yield_high * 100)}% of its normal yield (salt threshold ${c.ece_threshold_dsm} dS/m, ${c.ece_slope_pct_per_dsm}% loss per dS/m above it).</p>
+    ${driversHtml(r, d)}
     ${w ? `<p class="note ${w.short ? 'warn' : ''}"><b>Water.</b> ${esc(w.text)}</p>` : ''}
     ${r.caveats.length ? `<p class="note"><b>Caveats.</b> ${r.caveats.map(esc).join(' ')}</p>` : ''}
-    <div class="links">Sources: ${r.source_ids.map(srcLink).join(' · ')}${c.water_source_id ? ' · ' + srcLink(c.water_source_id) : ''}</div>`;
+    <div class="links r-only">Sources: ${r.source_ids.map(srcLink).join(' · ')}${c.water_source_id ? ' · ' + srcLink(c.water_source_id) : ''}</div>`;
 }
 
 function fallowHtml() {
-  return `<button class="close" type="button" aria-label="Close">close ✕</button>
-    <div><span class="eyebrow">Fallow plot</span><h2>${rec.dropped.length} crops not scored</h2>
-      <div class="sub">Shown so nothing is hidden: these are left out until the data or the soil fits.</div></div>
+  return `<div><span class="eyebrow">Fallow plot</span><h2>${rec.dropped.length} crops not scored</h2>
+      <div class="sub">Shown so nothing is hidden: these stay out until the data or the soil fits.</div></div>
     <ul class="dropped">${rec.dropped.map((x) => { const c = CROP[x.crop_id];
       return `<li><span class="badge ${c.evidence_grade}">${c.evidence_grade}</span><div><b>${esc(c.crop)}</b> <span>${esc(c.variety)}</span><br><span>${esc(x.detail)}</span></div></li>`; }).join('')}</ul>`;
+}
+
+// Soil lab: the inputs a soil test would give. Rendered once; dragging only refreshes the readouts.
+function labHtml(d) {
+  const pct = (v) => Math.round(v / d.total_ha * 100);
+  return `<div><span class="eyebrow">Soil lab · ${esc(d.district_old_unit)}</span><h2>Soil test</h2>
+      <div class="sub">Set what a soil test shows. Plots, KPIs and the list update as you change it.</div></div>
+    <div class="field"><span class="eyebrow">Soil type</span>
+      <div class="seg" role="group" aria-label="Soil type">${['saline', 'sodic', 'unknown'].map((s) => `<button type="button" data-soil="${s}" aria-pressed="${soilNow(d) === s}">${s === 'unknown' ? 'Not sure' : cap(s)}</button>`).join('')}</div>
+      <small id="lab-soilnote"></small></div>
+    <div class="field"><span class="eyebrow">Salinity of the soil, ECe</span>
+      <div class="ec" id="lab-ec" aria-hidden="true"></div>
+      <div class="ranges"><label for="lab-lo">From <b class="mono" id="lab-lo-v"></b><input type="range" id="lab-lo" min="0" max="20" step="0.5" value="${st.lo}"></label>
+        <label for="lab-hi">To <b class="mono" id="lab-hi-v"></b><input type="range" id="lab-hi" min="0" max="20" step="0.5" value="${st.hi}"></label></div>
+      <small>Red marks: salt level where each scored crop starts losing yield.</small></div>
+    <div class="row2"><label class="field" for="lab-ph"><span class="eyebrow">pH (optional)</span><input type="number" id="lab-ph" min="0" max="14" step="0.1" placeholder="not tested" value="${esc(st.ph)}"></label>
+      <label class="field" for="lab-esp"><span class="eyebrow">ESP % (optional)</span><input type="number" id="lab-esp" min="0" max="100" step="1" placeholder="not tested" value="${esc(st.esp)}"></label></div>
+    <label class="field" for="lab-water"><span class="eyebrow">Water source</span><select id="lab-water">
+      ${[['any', 'Any / not sure'], ['well', 'Well (may be saline)'], ['canal', 'Canal'], ['rain', 'Rain only']].map(([v, n]) => `<option value="${v}" ${st.water === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <p class="note" id="lab-out" aria-live="polite"></p>
+    <div class="links r-only">District split: ${pct(d.saline_ha)}% saline, ${pct(d.sodic_ha)}% sodic (${srcLink('cssri_manual_2017')}). Thresholds: crop table sources.</div>`;
+}
+function labRefresh() {
+  const d = byName[st.district], x = (v) => `${(v / 20 * 100).toFixed(1)}%`;
+  $('#lab-lo-v').textContent = `${st.lo} dS/m`; $('#lab-hi-v').textContent = `${st.hi} dS/m`;
+  $('#lab-lo').value = st.lo; $('#lab-hi').value = st.hi;
+  const marks = rec.ranked.map((r) => [CROP[r.crop_id].ece_threshold_dsm, r.variety]).filter(([t]) => t != null && t <= 20);
+  $('#lab-ec').innerHTML = `<span class="bar"></span><span class="band" style="left:${x(st.lo)};width:calc(${x(st.hi)} - ${x(st.lo)} + 2px)"></span>
+    ${[0, 4, 8, 12, 16, 20].map((v) => `<span class="tick" style="left:${x(v)}"></span><span class="tl" style="left:${x(v)}">${v}</span>`).join('')}
+    ${marks.map(([t, n], i) => `<span class="th" style="left:${x(t)}"></span>${i === 0 ? `<span class="thl" style="left:${x(t)}">${esc(n)} ${t}</span>` : ''}`).join('')}`;
+  $$('[data-soil]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.soil === soilNow(d)));
+  $('#lab-soilnote').textContent = st.soil ? 'Set by you. Pick the district again to reset.' : `Started from ${d.district_old_unit}'s split (60% rule).`;
+  labOut();
+}
+function labOut() {
+  const out = $('#lab-out');
+  if (!out) return;
+  if (error) { out.className = 'note warn'; out.textContent = `${error} The plots still show the last valid inputs.`; return; }
+  const b = rec.ranked[0];
+  out.className = 'note';
+  out.textContent = b ? `${rec.ranked.length} crop${rec.ranked.length > 1 ? 's' : ''} scored. Best: ${b.crop} (${b.variety}), typical ${rs(b.sim.p50_rs_ha)}/ha, ${Math.round(b.sim.prob_loss * 100)}% chance of loss.`
+    : 'No crop has enough evidence for these inputs. See the fallow plot for reasons.';
+}
+function labWire() {
+  const d = byName[st.district];
+  $('#lab-lo').oninput = (e) => { st.lo = +e.target.value; if (st.lo > st.hi) st.hi = st.lo; run('inputs'); };
+  $('#lab-hi').oninput = (e) => { st.hi = +e.target.value; if (st.hi < st.lo) st.lo = st.hi; run('inputs'); };
+  $$('[data-soil]').forEach((b) => (b.onclick = () => { st.soil = b.dataset.soil === W.defaultSoil(d) ? null : b.dataset.soil; run('inputs'); }));
+  const num = (key, lo, hi) => (e) => {
+    const v = e.target.value, ok = v === '' || (+v >= lo && +v <= hi);
+    e.target.setAttribute('aria-invalid', !ok);
+    if (ok) { st[key] = v; run('inputs'); }
+  };
+  $('#lab-ph').oninput = num('ph', 0, 14); $('#lab-esp').oninput = num('esp', 0, 100);
+  $('#lab-water').onchange = (e) => { st.water = e.target.value; run('inputs'); };
+  labRefresh();
+}
+
+function mandiHtml() {
+  return `<div><span class="eyebrow">Mandi · market prices</span><h2>What the crops sell for</h2>
+      <div class="sub">Gujarat state average of monthly modal prices, last 36 months. District mandi prices are not collected yet.</div></div>
+    ${priced().map((c) => { const q = (v) => `₹${fmt(v / 10)}`;
+      return `<div class="price"><h3>${esc(cap(c.commodity))}</h3>
+        <div class="trio"><div><span class="eyebrow">Low P10</span><b>${q(c.price_p10_rs_t)}/q</b></div><div><span class="eyebrow">Typical P50</span><b>${q(c.price_p50_rs_t)}/q</b></div><div><span class="eyebrow">High P90</span><b>${q(c.price_p90_rs_t)}/q</b></div></div>
+        <div class="row2"><div class="cell"><span class="eyebrow">MSP</span><b>${c.msp_rs_t ? q(c.msp_rs_t) + '/q' : '–'}</b></div><div class="cell"><span class="eyebrow">Cost of cultivation</span><b>${c.cost_low_rs_ha != null ? `${rs(c.cost_low_rs_ha)}–${fmt(c.cost_high_rs_ha)}` : '–'}/ha</b></div></div>
+        <small class="r-only" style="font-size:12px;color:var(--muted)">Prices to ${esc((c.period_end || '').slice(0, 7))} · MSP ${esc(c.msp_season || '')} · costs CPI-adjusted (grade C) · ${srcLink(c.price_source_id)}, ${srcLink(c.cost_source_id)}</small></div>`; }).join('')}
+    <p class="note">₹/q = rupees per quintal (100 kg). The engine uses these ranges in every simulated season.</p>`;
+}
+
+function weatherHtml(d) {
+  const c = d.climate;
+  if (!c) return '<div><span class="eyebrow">Weather station</span><h2>No climate data</h2><div class="sub">Climate has not been fetched for this district.</div></div>';
+  const max = Math.max(...MONTHS.map((m) => c.months[m].rain_mm)), mon = ['JUN', 'JUL', 'AUG', 'SEP'].reduce((a, m) => a + c.months[m].rain_mm, 0);
+  return `<div><span class="eyebrow">Weather station · ${esc(d.hq_town)}</span><h2>${fmt(c.annual.rain_mm)} mm of rain a year</h2>
+      <div class="sub">${Math.round(mon / c.annual.rain_mm * 100)}% of it falls in June–September.</div></div>
+    <div><div class="rain" role="img" aria-label="Monthly rainfall at ${esc(d.hq_town)}">${MONTHS.map((m) => `<i title="${m}: ${fmt(c.months[m].rain_mm)} mm" style="height:${Math.max(2, c.months[m].rain_mm / max * 100)}%"></i>`).join('')}</div>
+      <div class="months">${MONTHS.map((m) => `<span>${m[0]}</span>`).join('')}</div></div>
+    <div class="trio"><div><span class="eyebrow">Average</span><b>${c.annual.t2m_c.toFixed(1)} °C</b></div><div><span class="eyebrow">Hottest hour</span><b>${c.annual.t2m_highest_c.toFixed(1)} °C</b></div><div><span class="eyebrow">Coldest hour</span><b>${c.annual.t2m_lowest_c.toFixed(1)} °C</b></div></div>
+    <p class="note">Rain decides whether a rain-fed crop can get the water it needs; open a plot to see its water check.</p>
+    <div class="links r-only">${srcLink(META.climate?.source_id || 'nasa_power')} · ${esc(META.climate?.period || '')} · coarse grid at the district HQ, indicative.</div>`;
+}
+
+function officeHtml(d) {
+  const pct = (v) => Math.round(v / d.total_ha * 100), best = rec.ranked[0];
+  return `<div><span class="eyebrow">District office · ${esc(REGION_NAME[d.region_id] || '')}</span><h2>${esc(d.district_old_unit)}</h2>
+      <div class="sub">${d.coastal === 'yes' ? 'Coastal district' : d.coastal === 'no' ? 'Inland district' : 'Coastal status to verify'} · HQ ${esc(d.hq_town)}</div></div>
+    <div class="row2"><div class="cell"><span class="eyebrow">Salt-affected land</span><b>${fmt(d.total_ha)} ha</b></div><div class="cell"><span class="eyebrow">Rank in Gujarat</span><b>#${DIST.indexOf(d) + 1} of ${DIST.length}</b></div>
+      <div class="cell"><span class="eyebrow">Saline</span><b>${fmt(d.saline_ha)} ha</b></div><div class="cell"><span class="eyebrow">Sodic</span><b>${fmt(d.sodic_ha)} ha</b></div></div>
+    <p class="note">${esc(d.district_old_unit)} holds ${(d.total_ha / stateTotal * 100).toFixed(1)}% of Gujarat's salt-affected land, ${pct(d.saline_ha)}% of it saline and ${pct(d.sodic_ha)}% sodic. ${pct(d.sodic_ha) >= 40 ? 'Sodic land usually needs gypsum before cropping; gypsum data is not available yet.' : 'Salt-tolerant crops for saline land are the first option.'}</p>
+    ${best ? `<p class="note"><b>Best option for these inputs:</b> ${esc(best.crop)} (${esc(best.variety)}), about ${rs(best.sim.p50_rs_ha)} per hectare in a typical season.</p>` : ''}
+    <div class="links r-only">Areas: ${srcLink('cssri_manual_2017')} Table 2 (old district boundaries) · HQ: ${srcLink('wikipedia_gujarat_district_hqs')}</div>`;
 }
 
 // ---------- 3D ----------
@@ -288,9 +521,10 @@ const css = getComputedStyle(document.documentElement), tok = (n) => css.getProp
 const palette = { haze: tok('--haze'), accent: tok('--accent'), salt: tok('--salt'), sodic: tok('--sodic'), sea: tok('--sea'),
   vertisol: tok('--vertisol'), ochre: tok('--ochre'), bad: tok('--bad'), crop: tok('--crop'),
   sky: '#E9EEF0', ground: '#6E5E4A', sun: '#FFE3BE', soil: '#8C7A5C', green: '#6F8F45', tilled: '#5E4B3B', pad: '#CFC6B4',
-  cropLow: '#8A8A55', boll: '#FAF8F2', wheat: '#C9A54A', bark: '#5A4636', suaeda: '#9C3B32', water: '#5E8F95' };
+  cropLow: '#8A8A55', boll: '#FAF8F2', wheat: '#C9A54A', bark: '#5A4636', suaeda: '#9C3B32', water: '#5E8F95',
+  wall: '#EEEAE0', glass: '#4C6670', metal: '#8F938E', roof: '#7E857F', sack: '#C8A46A', office: '#E2D8C3' };
 
-run(true);
+run('district');
 try {
   const THREE = await import('three');
   const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
@@ -298,7 +532,7 @@ try {
   world.show(params);
   if (st.sel) world.focus(st.sel);
 } catch (err) {
-  $('#scene').hidden = true; $('#hint').hidden = true;
+  $('#scene').hidden = true;
   $('#fallbackMsg').textContent = 'The 3D view needs WebGL and the Three.js library from cdn.jsdelivr.net. One of them did not load here; reload to try again.';
   $('#fallbackMsg').title = String(err && err.message || err);
   $('#fallback').hidden = false;
