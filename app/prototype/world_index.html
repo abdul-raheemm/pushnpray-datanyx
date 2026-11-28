@@ -158,6 +158,10 @@ select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(
 .months{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;font:400 11px var(--mono);color:var(--muted);text-align:center}
 .price{display:grid;gap:4px;padding-top:8px;border-top:1px solid var(--rule)}
 .price h3{margin:0;font-size:15px;font-stretch:85%}
+.chip{display:inline-block;padding:1px 7px;border-radius:3px;font:500 12px var(--mono);border:1px solid var(--edge)}
+.chip.ok{background:rgba(46,125,50,.12);border-color:rgba(46,125,50,.35)}.chip.no{background:rgba(168,50,42,.1);border-color:rgba(168,50,42,.35)}
+.tourbtn{all:unset;cursor:pointer;font:600 12.5px var(--display);font-stretch:85%;padding:5px 10px;border:1px solid var(--accent);color:var(--accent-ink);border-radius:3px}
+.tourbtn[aria-pressed="true"]{background:var(--accent);color:var(--sheet-solid)}
 body.dept .r-only{display:none!important}
 body:not(.dept) .d-only{display:none!important}
 @media (max-width:1560px){ .legend{display:none} }
@@ -195,6 +199,7 @@ body:not(.dept) .d-only{display:none!important}
     </div>
     <div class="modes sheet">
       <div class="seg" role="group" aria-label="Wording"><button type="button" id="m-r" aria-pressed="true">Researcher</button><button type="button" id="m-d" aria-pressed="false">Department</button></div>
+      <button type="button" class="tourbtn" id="tourBtn" aria-pressed="false">Tour</button>
       <a class="classic" href="https://claude.ai/artifact/Uaehweu1aqxAuB2KMPSeFZ" target="_blank" rel="noopener">Classic dashboard ↗</a>
     </div>
   </header>
@@ -449,7 +454,7 @@ body:not(.dept) .d-only{display:none!important}
   const N = 20;                                                    // tiles per side of the survey block
   const PLOT = 4;                                                  // plot size in tiles
   const PLOTS = [[5, 4], [11, 4], [5, 10], [11, 10]];             // top-left tile of plots 1-3; the 4th is the fallow plot
-  const SITES = { lab: [1, 1], mandi: [17, 1], weather: [1, 14], office: [17, 14] };  // 2x2 pads kept free for landmarks
+  const SITES = { lab: [1, 1], mandi: [17, 1], weather: [1, 14], office: [17, 14], drainage: [1, 8], research: [17, 8] };  // 2x2 pads kept free for landmarks
   const KIND = { cotton: "cotton", wheat: "wheat", forage_grass: "grass", salvadora: "tree", halophyte: "halophyte" };
   const MONSOON = ["JUN", "JUL", "AUG", "SEP"];
   const fmt = (n) => Math.round(n).toLocaleString("en-IN");
@@ -583,7 +588,7 @@ body:not(.dept) .d-only{display:none!important}
     ring.rotation.x = -Math.PI / 2; ring.visible = false; ring.renderOrder = 2;
     scene.add(ring);
 
-    let group = null, owned = [], labels = [], pickables = [], centers = {}, raf = 0, anims = [];
+    let curSeason = "any", group = null, owned = [], labels = [], pickables = [], centers = {}, raf = 0, anims = [];
     const keep = (x) => (owned.push(x), x);
     const mat = (color, extra) => keep(new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.93, metalness: 0, flatShading: true }, extra)));
     const v3 = new THREE.Vector3(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s3 = new THREE.Vector3(), col = new THREE.Color();
@@ -629,7 +634,7 @@ body:not(.dept) .d-only{display:none!important}
         add(instanced(new THREE.IcosahedronGeometry(0.24, 0), mat(leaf), 36, (i) => { const [x, z] = at(i); return [x + jitter(), 0.26 * s, z + jitter(), 1, 1.25 * s, 1, rand() * 6]; }, true));
         add(instanced(new THREE.IcosahedronGeometry(0.065, 0), mat(P.boll, { roughness: 0.8 }), 36 * 3, (i) => { const [x, z] = at(Math.floor(i / 3)); const a = (i % 3) * 2.1 + rand(); return [x + Math.cos(a) * 0.14, 0.5 * s + rand() * 0.08, z + Math.sin(a) * 0.14, 1, 1, 1, 0]; }, true));
       } else if (pl.kind === "wheat") {
-        const at = grid(13, 0.3), ear = col.set(P.wheat).lerp(leaf, 0.35).clone();
+        const at = grid(13, 0.3), ear = col.set(P.wheat).lerp(leaf, { rabi: 0.12, kharif: 0.75 }[curSeason] ?? 0.35).clone();  // gold in rabi
         add(instanced(new THREE.ConeGeometry(0.05, 0.62, 4), mat(ear), 169, (i) => { const [x, z] = at(i); return [x + jitter() * 0.4, 0.31 * s, z + jitter() * 0.4, 1, s, 1, rand() * 6]; }, true));
       } else if (pl.kind === "grass") {
         const at = grid(8, 0.35);
@@ -653,7 +658,7 @@ body:not(.dept) .d-only{display:none!important}
       const m = new THREE.Mesh(keep(geo), typeof color === "object" && color.isMaterial ? color : mat(color));
       m.position.set(x, y, z); if (ry) m.rotation.y = ry; m.castShadow = m.receiveShadow = true; g.add(m); return m;
     }
-    const p_sites = new Set(["lab", "mandi", "weather", "office"]);
+    const p_sites = new Set(Object.keys(SITES));
     const BOX = (w, h, d) => new THREE.BoxGeometry(w, h, d), CYL = (r, h, n) => new THREE.CylinderGeometry(r, r, h, n || 8);
     const LANDMARKS = {
       lab: ["Soil lab", "salinity test · inputs", (g) => {          // soil-testing lab with an EC probe outside
@@ -680,23 +685,51 @@ body:not(.dept) .d-only{display:none!important}
         [-0.5, -0.17, 0.17, 0.5].forEach((x) => part(g, CYL(0.04, 0.5, 6), P.wall, x, 0.25, 0.72));
         part(g, BOX(1.3, 0.06, 0.42), P.wall, 0, 0.52, 0.62);
       }],
+      drainage: ["Drainage works", "subsurface drains · cost", (g) => {   // sump, outlet pipe and a pump on the field edge
+        part(g, BOX(0.9, 0.35, 0.9), P.concrete, 0, 0.175, 0);
+        part(g, BOX(0.7, 0.04, 0.7), P.water, 0, 0.33, 0);
+        const pipe = part(g, CYL(0.09, 1.3, 10), P.metal, 0.55, 0.2, 0.55); pipe.rotation.z = Math.PI / 2; pipe.rotation.y = Math.PI / 4;
+        part(g, BOX(0.32, 0.3, 0.26), P.accent, -0.55, 0.15, 0.5); part(g, CYL(0.03, 0.6, 5), P.metal, -0.55, 0.55, 0.5);
+      }],
+      research: ["Research station", "trials · back-test", (g) => {     // small station with a glasshouse and trial strips
+        part(g, BOX(0.9, 0.7, 0.8), P.wall, -0.35, 0.35, -0.3); part(g, BOX(1.0, 0.07, 0.9), P.vertisol, -0.35, 0.73, -0.3);
+        const gh = part(g, BOX(0.8, 0.5, 0.6), keep(new THREE.MeshStandardMaterial({ color: P.glass, transparent: true, opacity: 0.45, roughness: 0.2 })), 0.45, 0.25, -0.3);
+        gh.castShadow = false;
+        [-0.6, -0.3, 0, 0.3, 0.6].forEach((x, k) => part(g, BOX(0.22, 0.06 + k * 0.05, 0.6), k % 2 ? P.crop : P.cropLow, x, 0.04 + k * 0.025, 0.55));
+      }],
     };
 
+    // Seasons change light and ground only; the numbers come from the engine's season filter.
+    const SEASON = {
+      any: { haze: P.haze, sun: P.sun, sunI: 2.7, hemi: 1.25, pos: [-17, 10, 8] },
+      kharif: { haze: "#D5DAD6", sun: "#EEF0EA", sunI: 1.7, hemi: 1.55, pos: [-10, 15, 9] },   // overcast monsoon
+      rabi: { haze: "#E6E0CF", sun: "#FFD7A2", sunI: 2.9, hemi: 1.15, pos: [-18, 8, 8] },     // clear, low winter sun
+      zaid: { haze: "#EFE8D6", sun: "#FFF3DC", sunI: 3.3, hemi: 1.3, pos: [-6, 17, 6] },      // hard summer sun
+    };
+    const hemiLight = scene.children.find((c) => c.isHemisphereLight);
+    function applySeason(s) {
+      const v = SEASON[s] || SEASON.any;
+      scene.background.set(v.haze); scene.fog.color.set(v.haze);
+      sun.color.set(v.sun); sun.intensity = v.sunI; sun.position.set(...v.pos); hemiLight.intensity = v.hemi;
+    }
+
     function show(p, o) {
-      o = Object.assign({ keepCamera: false, animate: true }, o);
+      o = Object.assign({ keepCamera: false, animate: true, season: "any" }, o);
+      applySeason(o.season); curSeason = o.season;
       clear();
       group = new THREE.Group();
       scene.add(group);
       const half = p.n / 2, rand = mulberry32(p.seed ^ 0x9e3779b9), C = (h) => new THREE.Color(h);
       const pos = (i, j) => [i - half + 0.5, j - half + 0.5];
-      const farm = C(P.soil).lerp(C(P.green), 0.25 + 0.6 * p.green);
+      const farm = C(P.soil).lerp(C(P.green), Math.min(1, 0.25 + 0.6 * p.green + (o.season === "kharif" ? 0.2 : o.season === "zaid" ? -0.15 : 0)));
 
       // Surface tiles: one instanced mesh, height steps encode the ground type.
       instanced(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff), p.n * p.n, (k) => {
         const t = p.tiles[k], [x, z] = pos(k % p.n, Math.floor(k / p.n)), j = rand() - 0.5;
         const spec = {
           sea: [-0.2, C(P.sea).offsetHSL(0, 0, j * 0.03)], pond: [-0.12, C(P.sea).offsetHSL(0, 0.04, 0.05)],
-          salt: [0.02 + j * 0.03, C(P.salt).offsetHSL(0, 0, j * 0.05)], sodic: [-0.04, C(P.sodic).offsetHSL(0, 0, j * 0.07)],
+          salt: [0.02 + j * 0.03, C(P.salt).offsetHSL(0, 0, j * 0.05)],
+          sodic: o.season === "kharif" && j < -0.25 ? [-0.08, C(P.sea).lerp(C(P.sodic), 0.45)] : [-0.04, C(P.sodic).offsetHSL(0, 0, j * 0.07)],
           plot: [0, C(P.tilled)], fallow: [0, C(P.tilled).offsetHSL(0, -0.05, 0.06)], site: [0.01, C(P.pad)],
         }[t] || [j * 0.03, farm.clone().offsetHSL(0, 0, j * 0.06)];
         return [x, spec[0] - 0.2, z, 1, 0.4, 1, 0, spec[1]];
@@ -842,8 +875,10 @@ const byName = Object.fromEntries(DIST.map((d) => [d.district_old_unit, d]));
 const maxTotal = DIST[0].total_ha, stateTotal = DIST.reduce((a, d) => a + d.total_ha, 0);
 const REGION_NAME = { kachchh: 'Kachchh', saurashtra: 'Saurashtra', bhal: 'Bhal & Bara tracts', south: 'South Gujarat coast', north: 'North Gujarat' };
 const CROP = Object.fromEntries(D.crops.map((c) => [c.crop_id, c]));
-const SITES = ['lab', 'mandi', 'weather', 'office'];
-const SITE_NAME = { lab: 'Soil lab', mandi: 'Mandi', weather: 'Weather station', office: 'District office' };
+const SITES = ['lab', 'mandi', 'weather', 'drainage', 'research', 'office'];
+const SITE_NAME = { lab: 'Soil lab', mandi: 'Mandi', weather: 'Weather station', drainage: 'Drainage works', research: 'Research station', office: 'District office' };
+const RECLAIM = Object.fromEntries(D.reclaim.map((r) => [r.item, r]));
+const independent = (b) => CROP[b.crop_id] && CROP[b.crop_id].source_id !== b.source_id;
 const INPUT_LABEL = { salinity: 'Soil salinity', yield: 'Yield', price: 'Market price', cost: 'Cost of cultivation' };
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -894,7 +929,7 @@ function run(how) {
   catch (e) { error = e.message; if (!rec) throw e; return labOut(); }
   params = W.worldParams(d, rec, maxTotal);
   renderKpis(d); renderTabs(); renderTracker(d);
-  if (world) world.show(params, { keepCamera: how === 'inputs', animate: how !== 'inputs' });
+  if (world) world.show(params, { keepCamera: how === 'inputs', animate: how !== 'inputs', season: st.season });
   const exists = (id) => SITES.includes(id) || (id === 'fallow' ? params.fallow : rec.ranked.find((r) => r.crop_id === id));
   if (st.sel && !exists(st.sel)) st.sel = null;
   if (!st.sel) { $('#detail').hidden = true; return; }
@@ -930,6 +965,8 @@ function siteLine(id, d) {
     mandi: priced().map((x) => `${cap(x.commodity)} ₹${fmt(x.price_p50_rs_t / 10)}/q`).join(' · '),
     weather: c ? `${fmt(c.annual.rain_mm)} mm/yr · ${c.annual.t2m_c.toFixed(1)} °C` : 'not fetched',
     office: `${fmt(d.total_ha)} ha · #${DIST.indexOf(d) + 1} of ${DIST.length}`,
+    drainage: RECLAIM.subsurface_drainage_cost?.value_low != null ? `₹${fmt(RECLAIM.subsurface_drainage_cost.value_low)}–${fmt(RECLAIM.subsurface_drainage_cost.value_high)}/ha` : 'cost not sourced',
+    research: `${D.backtest.length} trials · ${D.backtest.filter(independent).length} independent`,
   }[id];
 }
 function renderTabs() {
@@ -976,7 +1013,7 @@ function select(id, o) {
   const d = byName[st.district];
   el.innerHTML = `<button class="close" type="button" aria-label="Close panel">close ✕</button>` + (
     id === 'fallow' ? fallowHtml() : id === 'lab' ? labHtml(d) : id === 'mandi' ? mandiHtml() : id === 'weather' ? weatherHtml(d)
-      : id === 'office' ? officeHtml(d) : cropHtml(rec.ranked.find((r) => r.crop_id === id), d));
+      : id === 'office' ? officeHtml(d) : id === 'drainage' ? drainageHtml(d) : id === 'research' ? researchHtml() : cropHtml(rec.ranked.find((r) => r.crop_id === id), d));
   el.hidden = false;
   el.querySelector('.close').onclick = () => select(null);
   if (id === 'lab') labWire();
@@ -1113,20 +1150,67 @@ function officeHtml(d) {
     <div class="links r-only">Areas: ${srcLink('cssri_manual_2017')} Table 2 (old district boundaries) · HQ: ${srcLink('wikipedia_gujarat_district_hqs')}</div>`;
 }
 
+function drainageHtml(d) {
+  const cost = RECLAIM.subsurface_drainage_cost, tgt = RECLAIM.target_ece_after_reclaim, yrs = RECLAIM.years_to_reclaim;
+  const head = `<div><span class="eyebrow">Drainage works · reclaim instead of switching?</span><h2>Subsurface drainage</h2>
+      <div class="sub">Buried pipes wash salt below the roots. Cost and result from ICAR-CSSRI.</div></div>`;
+  if (!cost || cost.value_low == null || !tgt || tgt.value_low == null) return head + '<p class="note">Insufficient data: drainage cost or target salinity is not sourced yet.</p>';
+  const soil = soilNow(d);
+  // Same "after" as cropwise/reclaim.py: the crop simulated at min(target, your range).
+  const rows = rec.ranked.slice(0, 3).map((r) => {
+    const after = E.simulate(CROP[r.crop_id], Math.min(tgt.value_low, st.lo), Math.min(tgt.value_high, st.hi), META, { n: 5000 }).p50_rs_ha;
+    return { r, after, gain: after - r.sim.p50_rs_ha };
+  });
+  return head + `<div class="row2"><div class="cell"><span class="eyebrow">Cost per hectare</span><b>₹${fmt(cost.value_low)}–${fmt(cost.value_high)}</b></div>
+      <div class="cell"><span class="eyebrow">Salinity after</span><b>about ${tgt.value_low} dS/m${yrs && yrs.value_low != null ? ` in ${yrs.value_low} yr` : ''}</b></div></div>
+    ${soil !== 'saline' ? `<p class="note warn">${soil === 'sodic' ? 'Sodic soil' : 'If the soil is sodic, it'} also needs gypsum, which drainage does not replace. Gypsum data is not available yet, so the gains below may be too high.</p>` : ''}
+    ${rows.map(({ r, after, gain }) => `<div class="price"><h3>${esc(r.crop)} <span class="sub">${esc(r.variety)}</span></h3>
+      <div class="trio"><div><span class="eyebrow">Now, typical</span><b>${rs(r.sim.p50_rs_ha)}</b></div><div><span class="eyebrow">After drains</span><b>${rs(after)}</b></div><div><span class="eyebrow">Extra / season</span><b>${signed(gain)}</b></div></div>
+      <small style="font-size:12px;color:var(--muted)">${gain > 0 && cost.value_low / gain > 50 ? `Drains do not pay for themselves with this crop: it already tolerates this salt, so the gain is only ${signed(gain)} a season.` : gain > 0 ? `Drains pay back after about ${(cost.value_low / gain).toFixed(1)}–${(cost.value_high / gain).toFixed(1)} seasons of this crop.` : 'No gain: your salinity is already at or below the post-drainage level for this crop.'}</small></div>`).join('') || '<p class="note">No crop is scored for these inputs.</p>'}
+    <p class="note r-only">Simple payback = drainage cost ÷ extra typical return per season. The full 10-year reclaim-or-switch comparison runs in the Python engine (cropwise/reclaim.py).</p>
+    <div class="links r-only">${srcLink(cost.source_id)}${tgt.source_id ? ' · ' + srcLink(tgt.source_id) : ''}</div>`;
+}
+
+function researchHtml() {
+  return `<div><span class="eyebrow">Research station · back-test</span><h2>Does the model match real trials?</h2>
+      <div class="sub">Published Gujarat trial yields against what the engine's yield curve predicts at the same salinity.</div></div>
+    ${D.backtest.map((b) => `<div class="price"><h3>${esc(CROP[b.crop_id]?.crop || b.crop_id)} <span class="sub">${esc(b.variety)}</span></h3>
+      <small style="font-size:12px;color:var(--muted)">${esc(b.site)} · ECe ${b.ece_low_dsm ?? '–'}${b.ece_high_dsm != null && b.ece_high_dsm !== b.ece_low_dsm ? '–' + b.ece_high_dsm : ''} dS/m</small>
+      <div class="row2"><div class="cell"><span class="eyebrow">Published</span><b>${b.published_low_t_ha}${b.published_high_t_ha !== b.published_low_t_ha ? '–' + b.published_high_t_ha : ''} t/ha</b></div>
+        <div class="cell"><span class="eyebrow">Predicted</span><b>${b.predicted_low_t_ha == null ? '–' : `${b.predicted_low_t_ha.toFixed(2)}–${b.predicted_high_t_ha.toFixed(2)}`} t/ha</b></div></div>
+      <div><span class="chip ${b.verdict === 'overlaps' ? 'ok' : 'no'}">${esc(b.verdict)}</span> <span class="chip">${independent(b) ? 'independent trial' : 'used for calibration'}</span> <span class="links r-only">${srcLink(b.source_id)}</span></div></div>`).join('')}
+    <p class="note">Only trials not used to set the crop's numbers are a fair test; they are marked "independent trial".</p>`;
+}
+
+// ---------- guided tour: walks the decision flow; any touch on the page stops it ----------
+let tour = null;
+function stopTour() { if (!tour) return; clearTimeout(tour); tour = null; $('#tourBtn').setAttribute('aria-pressed', 'false'); $('#tourBtn').textContent = 'Tour'; }
+function startTour() {
+  const best = rec.ranked[0];
+  const steps = ['lab', params.fallow && 'fallow', best && best.crop_id, 'mandi', 'weather', 'drainage', 'research', 'office'].filter(Boolean);
+  let i = 0;
+  $('#tourBtn').setAttribute('aria-pressed', 'true'); $('#tourBtn').textContent = 'Stop tour';
+  const next = () => { if (i >= steps.length) { stopTour(); select(null); return; } select(steps[i++]); tour = setTimeout(next, 4500); };
+  tour = -1; next();
+}
+$('#tourBtn').onclick = () => (tour ? stopTour() : startTour());
+['#scene', '#tabBody', '.ctls', '#detail', '#tracker', '.kpis'].forEach((s) => $(s).addEventListener('pointerdown', stopTour));
+addEventListener('keydown', (e) => { if (e.key !== 'Tab') stopTour(); });
+
 // ---------- 3D ----------
 const css = getComputedStyle(document.documentElement), tok = (n) => css.getPropertyValue(n).trim();
 const palette = { haze: tok('--haze'), accent: tok('--accent'), salt: tok('--salt'), sodic: tok('--sodic'), sea: tok('--sea'),
   vertisol: tok('--vertisol'), ochre: tok('--ochre'), bad: tok('--bad'), crop: tok('--crop'),
   sky: '#E9EEF0', ground: '#6E5E4A', sun: '#FFE3BE', soil: '#8C7A5C', green: '#6F8F45', tilled: '#5E4B3B', pad: '#CFC6B4',
   cropLow: '#8A8A55', boll: '#FAF8F2', wheat: '#C9A54A', bark: '#5A4636', suaeda: '#9C3B32', water: '#5E8F95',
-  wall: '#EEEAE0', glass: '#4C6670', metal: '#8F938E', roof: '#7E857F', sack: '#C8A46A', office: '#E2D8C3' };
+  wall: '#EEEAE0', concrete: '#B9B4A8', glass: '#4C6670', metal: '#8F938E', roof: '#7E857F', sack: '#C8A46A', office: '#E2D8C3' };
 
 run('district');
 try {
   const THREE = await import('three');
   const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
   world = W.mountWorld($('#scene'), $('#labels'), THREE, OrbitControls, { palette, reducedMotion: reduce, onPick: (id) => select(id) });
-  world.show(params);
+  world.show(params, { season: st.season });
   if (st.sel) world.focus(st.sel);
 } catch (err) {
   $('#scene').hidden = true;

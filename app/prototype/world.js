@@ -12,7 +12,7 @@
   const N = 20;                                                    // tiles per side of the survey block
   const PLOT = 4;                                                  // plot size in tiles
   const PLOTS = [[5, 4], [11, 4], [5, 10], [11, 10]];             // top-left tile of plots 1-3; the 4th is the fallow plot
-  const SITES = { lab: [1, 1], mandi: [17, 1], weather: [1, 14], office: [17, 14] };  // 2x2 pads kept free for landmarks
+  const SITES = { lab: [1, 1], mandi: [17, 1], weather: [1, 14], office: [17, 14], drainage: [1, 8], research: [17, 8] };  // 2x2 pads kept free for landmarks
   const KIND = { cotton: "cotton", wheat: "wheat", forage_grass: "grass", salvadora: "tree", halophyte: "halophyte" };
   const MONSOON = ["JUN", "JUL", "AUG", "SEP"];
   const fmt = (n) => Math.round(n).toLocaleString("en-IN");
@@ -146,7 +146,7 @@
     ring.rotation.x = -Math.PI / 2; ring.visible = false; ring.renderOrder = 2;
     scene.add(ring);
 
-    let group = null, owned = [], labels = [], pickables = [], centers = {}, raf = 0, anims = [];
+    let curSeason = "any", group = null, owned = [], labels = [], pickables = [], centers = {}, raf = 0, anims = [];
     const keep = (x) => (owned.push(x), x);
     const mat = (color, extra) => keep(new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.93, metalness: 0, flatShading: true }, extra)));
     const v3 = new THREE.Vector3(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s3 = new THREE.Vector3(), col = new THREE.Color();
@@ -192,7 +192,7 @@
         add(instanced(new THREE.IcosahedronGeometry(0.24, 0), mat(leaf), 36, (i) => { const [x, z] = at(i); return [x + jitter(), 0.26 * s, z + jitter(), 1, 1.25 * s, 1, rand() * 6]; }, true));
         add(instanced(new THREE.IcosahedronGeometry(0.065, 0), mat(P.boll, { roughness: 0.8 }), 36 * 3, (i) => { const [x, z] = at(Math.floor(i / 3)); const a = (i % 3) * 2.1 + rand(); return [x + Math.cos(a) * 0.14, 0.5 * s + rand() * 0.08, z + Math.sin(a) * 0.14, 1, 1, 1, 0]; }, true));
       } else if (pl.kind === "wheat") {
-        const at = grid(13, 0.3), ear = col.set(P.wheat).lerp(leaf, 0.35).clone();
+        const at = grid(13, 0.3), ear = col.set(P.wheat).lerp(leaf, { rabi: 0.12, kharif: 0.75 }[curSeason] ?? 0.35).clone();  // gold in rabi
         add(instanced(new THREE.ConeGeometry(0.05, 0.62, 4), mat(ear), 169, (i) => { const [x, z] = at(i); return [x + jitter() * 0.4, 0.31 * s, z + jitter() * 0.4, 1, s, 1, rand() * 6]; }, true));
       } else if (pl.kind === "grass") {
         const at = grid(8, 0.35);
@@ -216,7 +216,7 @@
       const m = new THREE.Mesh(keep(geo), typeof color === "object" && color.isMaterial ? color : mat(color));
       m.position.set(x, y, z); if (ry) m.rotation.y = ry; m.castShadow = m.receiveShadow = true; g.add(m); return m;
     }
-    const p_sites = new Set(["lab", "mandi", "weather", "office"]);
+    const p_sites = new Set(Object.keys(SITES));
     const BOX = (w, h, d) => new THREE.BoxGeometry(w, h, d), CYL = (r, h, n) => new THREE.CylinderGeometry(r, r, h, n || 8);
     const LANDMARKS = {
       lab: ["Soil lab", "salinity test · inputs", (g) => {          // soil-testing lab with an EC probe outside
@@ -243,23 +243,51 @@
         [-0.5, -0.17, 0.17, 0.5].forEach((x) => part(g, CYL(0.04, 0.5, 6), P.wall, x, 0.25, 0.72));
         part(g, BOX(1.3, 0.06, 0.42), P.wall, 0, 0.52, 0.62);
       }],
+      drainage: ["Drainage works", "subsurface drains · cost", (g) => {   // sump, outlet pipe and a pump on the field edge
+        part(g, BOX(0.9, 0.35, 0.9), P.concrete, 0, 0.175, 0);
+        part(g, BOX(0.7, 0.04, 0.7), P.water, 0, 0.33, 0);
+        const pipe = part(g, CYL(0.09, 1.3, 10), P.metal, 0.55, 0.2, 0.55); pipe.rotation.z = Math.PI / 2; pipe.rotation.y = Math.PI / 4;
+        part(g, BOX(0.32, 0.3, 0.26), P.accent, -0.55, 0.15, 0.5); part(g, CYL(0.03, 0.6, 5), P.metal, -0.55, 0.55, 0.5);
+      }],
+      research: ["Research station", "trials · back-test", (g) => {     // small station with a glasshouse and trial strips
+        part(g, BOX(0.9, 0.7, 0.8), P.wall, -0.35, 0.35, -0.3); part(g, BOX(1.0, 0.07, 0.9), P.vertisol, -0.35, 0.73, -0.3);
+        const gh = part(g, BOX(0.8, 0.5, 0.6), keep(new THREE.MeshStandardMaterial({ color: P.glass, transparent: true, opacity: 0.45, roughness: 0.2 })), 0.45, 0.25, -0.3);
+        gh.castShadow = false;
+        [-0.6, -0.3, 0, 0.3, 0.6].forEach((x, k) => part(g, BOX(0.22, 0.06 + k * 0.05, 0.6), k % 2 ? P.crop : P.cropLow, x, 0.04 + k * 0.025, 0.55));
+      }],
     };
 
+    // Seasons change light and ground only; the numbers come from the engine's season filter.
+    const SEASON = {
+      any: { haze: P.haze, sun: P.sun, sunI: 2.7, hemi: 1.25, pos: [-17, 10, 8] },
+      kharif: { haze: "#D5DAD6", sun: "#EEF0EA", sunI: 1.7, hemi: 1.55, pos: [-10, 15, 9] },   // overcast monsoon
+      rabi: { haze: "#E6E0CF", sun: "#FFD7A2", sunI: 2.9, hemi: 1.15, pos: [-18, 8, 8] },     // clear, low winter sun
+      zaid: { haze: "#EFE8D6", sun: "#FFF3DC", sunI: 3.3, hemi: 1.3, pos: [-6, 17, 6] },      // hard summer sun
+    };
+    const hemiLight = scene.children.find((c) => c.isHemisphereLight);
+    function applySeason(s) {
+      const v = SEASON[s] || SEASON.any;
+      scene.background.set(v.haze); scene.fog.color.set(v.haze);
+      sun.color.set(v.sun); sun.intensity = v.sunI; sun.position.set(...v.pos); hemiLight.intensity = v.hemi;
+    }
+
     function show(p, o) {
-      o = Object.assign({ keepCamera: false, animate: true }, o);
+      o = Object.assign({ keepCamera: false, animate: true, season: "any" }, o);
+      applySeason(o.season); curSeason = o.season;
       clear();
       group = new THREE.Group();
       scene.add(group);
       const half = p.n / 2, rand = mulberry32(p.seed ^ 0x9e3779b9), C = (h) => new THREE.Color(h);
       const pos = (i, j) => [i - half + 0.5, j - half + 0.5];
-      const farm = C(P.soil).lerp(C(P.green), 0.25 + 0.6 * p.green);
+      const farm = C(P.soil).lerp(C(P.green), Math.min(1, 0.25 + 0.6 * p.green + (o.season === "kharif" ? 0.2 : o.season === "zaid" ? -0.15 : 0)));
 
       // Surface tiles: one instanced mesh, height steps encode the ground type.
       instanced(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff), p.n * p.n, (k) => {
         const t = p.tiles[k], [x, z] = pos(k % p.n, Math.floor(k / p.n)), j = rand() - 0.5;
         const spec = {
           sea: [-0.2, C(P.sea).offsetHSL(0, 0, j * 0.03)], pond: [-0.12, C(P.sea).offsetHSL(0, 0.04, 0.05)],
-          salt: [0.02 + j * 0.03, C(P.salt).offsetHSL(0, 0, j * 0.05)], sodic: [-0.04, C(P.sodic).offsetHSL(0, 0, j * 0.07)],
+          salt: [0.02 + j * 0.03, C(P.salt).offsetHSL(0, 0, j * 0.05)],
+          sodic: o.season === "kharif" && j < -0.25 ? [-0.08, C(P.sea).lerp(C(P.sodic), 0.45)] : [-0.04, C(P.sodic).offsetHSL(0, 0, j * 0.07)],
           plot: [0, C(P.tilled)], fallow: [0, C(P.tilled).offsetHSL(0, -0.05, 0.06)], site: [0.01, C(P.pad)],
         }[t] || [j * 0.03, farm.clone().offsetHSL(0, 0, j * 0.06)];
         return [x, spec[0] - 0.2, z, 1, 0.4, 1, 0, spec[1]];
