@@ -48,14 +48,14 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`
 | 17 | Update deck with screenshots + backup video | D | | todo | 7 | |
 | 18 | Fix teammate-doc issues (research/README) | D | Syed | review | | 3 fixed/verified, 1 needs a browser check of the policy brief PDF |
 | 19 | Data retrieval kit (playbook, templates, checker) | lead | Syed | review | | docs/DATA_RETRIEVAL.md |
-| 20 | Fill `crop_master.csv` | A | | todo | 19 | how: DATA_RETRIEVAL.md card 2 |
-| 21 | Fill `fao_tolerance.csv` | A | | todo | 19 | how: card 3 |
-| 22 | Fill `prices_gujarat.csv` (CEDA download → P10/P50/P90) | B/D | | todo | 19 | how: card 4 |
-| 23 | Fill `costs_gujarat.csv` | D | | todo | 19 | how: card 5 |
-| 24 | Fill `nutrition.csv` (IFCT 2017) | D | | todo | 19 | how: card 6 |
-| 25 | Fill `reclamation.csv` | A | | todo | 19 | how: card 7 |
-| 26 | Fill `district_meta.csv` | B | | todo | 19 | how: card 8 |
-| 27 | Add Gujarat trials to `backtest_trials.csv` | A | | todo | 19 | how: card 9 |
+| 20 | Fill `crop_master.csv` | A | Kareemullah + Syed | done (partial data) | 19 | 14 crops; 3 scorable (G Cot 23, CSC-057, KRL wheat); 11 grade D, gaps in notes |
+| 21 | Fill `fao_tolerance.csv` | A | Kareemullah + Syed | done | 19 | 17 rows; FAO has no numbers for castor, chickpea, sesame, banana, mango, kallar grass; bajra/cumin/mustard not listed |
+| 22 | Fill `prices_gujarat.csv` (CEDA download → P10/P50/P90) | B/D | Syed | partial | 19 | cotton + wheat via scripts/build_prices.py; others pending (CEDA unstable; not needed until those crops have tolerance data) |
+| 23 | Fill `costs_gujarat.csv` | D | Syed | done (grade C) | 19 | desi cotton from ICAR G Cot 23 economics; wheat/castor/mustard from 2012-13 survey; CPI-AL adjusted. Replace with current CACP/DES when found |
+| 24 | Fill `nutrition.csv` (IFCT 2017) | D | Kareemullah + Syed | done | 19 | 7 foods; edible fraction set for wheat, bajra; dill/Salicornia not in IFCT |
+| 25 | Fill `reclamation.csv` | A | Syed | partial | 19 | drainage done (CSSRI 2024/2016); gypsum items unavailable (CSSRI manual host down) |
+| 26 | Fill `district_meta.csv` | B | Kareemullah | partial | 19 | coordinates, region, coastal done; mandis empty |
+| 27 | Add Gujarat trials to `backtest_trials.csv` | A | Kareemullah | done | 19 | 4 trials; only coastal G Cot 23 is independent of calibration |
 | 28 | Climate fetch script (NASA POWER) | B | | todo | | how: card 11 |
 | 29 | Python engine `cropwise/` + JSON export + tests (numpy/scipy/pandas, ranking, sensitivity, reclaim, impact, back-test) + `engine.js` | A | Syed | review | real data 20–25 | built on branch feat/engine; docs/API.md §1 |
 | 30 | Dashboard: load real JSON; add reclaim, impact, markets, climate | B | | todo | 29 | plan §D step 4 |
