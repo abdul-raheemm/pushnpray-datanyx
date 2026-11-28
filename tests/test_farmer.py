@@ -62,3 +62,13 @@ def test_farmer_page_is_built_with_engine_and_data():
     assert "SARVAM" not in page.upper().replace("SARVAM'S", "")   # no key or key name in the public page
     for body in re.findall(r"<script>(.*?)</script>", page, re.S):
         subprocess.run([NODE, "--check", "-"], input=body, text=True, check=True)
+
+
+def test_every_language_has_every_text():
+    src = (ROOT / "app" / "farmer" / "farmer.template.html").read_text(encoding="utf-8")
+    blocks = {n: re.search(rf"^const {n} = (\{{.*?^\}});", src, re.M | re.S).group(1) for n in ("GU_TEXT", "EN_TEXT", "HI_TEXT")}
+    js = "".join(f"const {n} = {b};\n" for n, b in blocks.items()) + r"""
+const shape = (o) => Object.entries(o).map(([k, v]) => k + (v && typeof v === 'object' && !Array.isArray(v) ? '{' + shape(v) + '}' : Array.isArray(v) ? '[' + v.length + ']' : '')).sort().join(',');
+process.stdout.write(JSON.stringify([shape(GU_TEXT), shape(EN_TEXT), shape(HI_TEXT)]));"""
+    gu, en, hi = json.loads(subprocess.run([NODE, "-"], input=js, capture_output=True, text=True, check=True).stdout)
+    assert gu == en == hi

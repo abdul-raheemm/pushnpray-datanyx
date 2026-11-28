@@ -9,6 +9,7 @@ const SARVAM_STT = "https://api.sarvam.ai/speech-to-text";
 const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const MAX_AUDIO_BYTES = 1_500_000;   // about 30 s of browser Opus; Sarvam's synchronous limit is 30 s
 const MAX_TEXT = 600;
+const LANGS = ["gu-IN", "hi-IN", "en-IN"];   // farmer page languages
 
 // Old (CSSRI 2017) district units the engine knows. The AI must pick one of these or null.
 export const DISTRICTS = ["Kachchh", "Banaskantha", "Ahmadabad", "Mehsana", "Surendranagar", "Junagadh", "Bhavnagar",
@@ -78,12 +79,12 @@ async function understand(env, text) {
   return clean(body);
 }
 
-async function sarvam(env, file, mode) {
+async function sarvam(env, file, mode, lang) {
   const form = new FormData();
   form.append("file", file, file.name || "speech.webm");
   form.append("model", "saaras:v4");
   form.append("mode", mode);
-  if (mode === "transcribe") form.append("language_code", "gu-IN");
+  if (mode === "transcribe") form.append("language_code", lang);
   const res = await fetch(SARVAM_STT, { method: "POST", headers: { "api-subscription-key": env.SARVAM_API_KEY }, body: form });
   if (!res.ok) {
     const why = res.status === 402 ? "Speech service credits are used up." : res.status === 429 ? "Too many requests; wait a few seconds."
@@ -112,10 +113,13 @@ export default {
         if (!file || typeof file === "string") return fail(400, "Send the recording as multipart field \"file\".");
         if (file.size > MAX_AUDIO_BYTES) return fail(413, "Recording too long. Keep it under 25 seconds.");
         if (file.size < 1000) return fail(400, "Recording is empty. Hold the button and speak.");
-        // English for the AI, Gujarati to show the farmer what was heard.
-        const [english, gujarati] = await Promise.all([sarvam(env, file, "translate"), sarvam(env, file, "transcribe")]);
-        if (!english.trim()) return json({ heard_gu: gujarati, heard_en: "", slots: clean({}) });
-        return json({ heard_gu: gujarati, heard_en: english, slots: await understand(env, english) });
+        // English for the AI, plus the farmer's own words (in the language they chose) to show what was heard.
+        const lang = LANGS.includes(form.get("lang")) ? form.get("lang") : "gu-IN";
+        const [english, heard] = lang === "en-IN"
+          ? await sarvam(env, file, "transcribe", lang).then((t) => [t, t])
+          : await Promise.all([sarvam(env, file, "translate"), sarvam(env, file, "transcribe", lang)]);
+        if (!english.trim()) return json({ heard, heard_en: "", slots: clean({}) });
+        return json({ heard, heard_en: english, slots: await understand(env, english) });
       }
       return fail(404, "Unknown API route.");
     } catch (err) {

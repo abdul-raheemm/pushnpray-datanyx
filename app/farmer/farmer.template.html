@@ -1,14 +1,14 @@
 <title>Cropwise Khedut</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Gujarati:wght@400;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Gujarati:wght@400;600;700;800&family=Anek+Devanagari:wght@400;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
 /* Layout: one phone-width column; big buttons a farmer can hit with a thumb in sunlight. Menu first, voice on top.
    One light look (paper on salt-white), colours set explicitly. */
 :root{
   --paper:#F7F4EC; --card:#FFFFFF; --ink:#1E231F; --muted:#5B5F57; --line:#DDD6C6;
   --accent:#2E7D32; --accent-ink:#1B5E20; --salt:#ECE8DC; --soil:#3A322B; --ochre:#B98A4E; --bad:#A8322A; --warn:#8A5A00;
-  --font:"Anek Gujarati","Noto Sans Gujarati","Shruti",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --font:"Anek Gujarati","Anek Devanagari","Noto Sans Gujarati","Noto Sans Devanagari","Shruti","Mangal",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
   color-scheme:light;
 }
 [hidden]{display:none!important}
@@ -24,6 +24,12 @@ header{display:flex;align-items:center;gap:12px;position:relative}
 .navcard a:hover,.navcard a[aria-current="page"]{background:#E7F2E4}
 .navcard a .en{font-weight:400}
 .navcard svg{width:40px;height:40px}
+.langrow{border-top:1px solid var(--line);margin-top:4px;padding:10px 6px 4px;display:grid;gap:8px}
+.langrow .lbl{font-size:15px;font-weight:700;color:var(--muted)}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg3 button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;min-height:48px;padding:8px 4px;border-radius:10px;border:2px solid var(--line);font-size:17px;font-weight:700}
+.seg3 button[aria-pressed="true"]{border-color:var(--accent);background:#E7F2E4}
+html[lang="en"] .en{display:none}
 main{display:grid;gap:18px}
 .pagehead{display:grid;gap:4px}
 .pagehead h1{margin:0;font-size:26px;font-weight:800;line-height:1.2}
@@ -104,6 +110,8 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--accent-ink);min-
       <a href="#home" data-nav="home"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#E7F2E4"/><path d="M11 20l9-8 9 8v9h-6v-6h-6v6h-6z" fill="#2E7D32"/></svg><span data-t="navHome"></span></a>
       <a href="#crops" data-nav="crops"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#FFF4D6"/><path d="M20 31V14" stroke="#5E8A2E" stroke-width="2"/><ellipse cx="20" cy="12" rx="4" ry="6" fill="#C9A54A"/><path d="M20 22c-5-1-8-5-8-5 4-1 7 1 8 5zm0 0c5-1 8-5 8-5-4-1-7 1-8 5z" fill="#5E8A2E"/></svg><span data-t="navCrops"></span></a>
       <a href="#seeds" data-nav="seeds"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#F3E7DA"/><path d="M20 31s-8-8-8-14a8 8 0 0 1 16 0c0 6-8 14-8 14z" fill="#A8322A"/><circle cx="20" cy="17" r="3" fill="#fff"/></svg><span data-t="navSeeds"></span></a>
+      <div class="langrow" role="group" aria-labelledby="langLbl"><span class="lbl" id="langLbl" data-t="langLabel"></span>
+        <div class="seg3"><button type="button" data-lang="gu" lang="gu">ગુજરાતી</button><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="hi" lang="hi">हिन्दी</button></div></div>
     </nav>
   </header>
   <p class="draft" data-t="draft"></p>
@@ -149,7 +157,8 @@ const rs = (n) => (n < 0 ? '−₹' : '₹') + fmt(Math.abs(n));
 // Every farmer-facing line lives here so a Gujarati reviewer can check one block.
 // REVIEWED = false until a Gujarati speaker signs it off (AGENTS.md: no machine-translated advice).
 const REVIEWED = false;
-const GU = {
+const GU_TEXT = {
+  langLabel: 'ભાષા / Language', langCode: 'gu-IN',
   title: 'ક્રોપવાઇઝ', tagline: 'ખારી જમીન માટે પાકની સલાહ',
   draft: 'આ ગુજરાતી લખાણ ડ્રાફ્ટ છે; ગુજરાતી જાણકારની તપાસ બાકી છે. (Draft Gujarati, pending review.)',
   speakTitle: 'તમારા ખેતર વિશે બોલો', send: 'મોકલો', typeHint: 'અથવા અહીં લખો…',
@@ -190,10 +199,106 @@ const GU = {
   noKvk: 'તમારા જિલ્લાના KVKની વિગત હજી અમારી યાદીમાં નથી.', seedFrom: 'આ જાતનું બિયારણ (વિકસાવનાર સંસ્થા)', call: 'ફોન', mail: 'ઇમેઇલ',
   copy: 'નંબર કૉપિ કરો', openMap: 'નામ દબાવો: Google Maps માં સ્થળ ખૂલશે', copied: 'કૉપિ થયું', askFirst: 'જતાં પહેલાં ફોન કરીને પૂછો; બિયારણ મળશે જ એવી ખાતરી નથી.',
 };
+const EN_TEXT = {
+  title: 'Cropwise', tagline: 'Crop advice for salty land',
+  draft: '',
+  speakTitle: 'Tell us about your farm', send: 'Send', typeHint: 'Or type here…',
+  idle: 'Tap and speak: district, soil, water, season', rec: 'Listening… tap again to stop', busy: 'Understanding…',
+  heard: 'We heard:', nothing: 'Could not understand. Speak again or use the buttons below.', micBlocked: 'The microphone did not start. Use the buttons below.',
+  steps: { district: 'Your district', soil: 'What does the soil look like?', water: 'Irrigation water', season: 'Which season?' },
+  stepsEn: { district: '', soil: '', water: '', season: '' },
+  done: 'Selected', showAdvice: 'Show advice', needMore: 'First choose district and soil',
+  soil: { saline: ['White salt crust / salty land', ''], sodic: ['Hard, cracked, water stands', ''], unknown: ["Don't know", ''] },
+  water: { well: ['Well', ''], well_salty: ['Well (salty water)', ''], canal: ['Canal', ''], rain: ['Rain only', ''] },
+  season: { any: ['Any', ''], kharif: ['Kharif (monsoon)', ''], rabi: ['Rabi (winter)', ''], zaid: ['Zaid (summer)', ''] },
+  district: { Kachchh: 'Kachchh', Banaskantha: 'Banaskantha', Ahmadabad: 'Ahmadabad', Mehsana: 'Mehsana', Surendranagar: 'Surendranagar', Junagadh: 'Junagadh',
+    Bhavnagar: 'Bhavnagar', Jamnagar: 'Jamnagar', Bharuch: 'Bharuch', Rajkot: 'Rajkot', Amreli: 'Amreli', Kheda: 'Kheda', Surat: 'Surat', Valsad: 'Valsad', Vadodara: 'Vadodara' },
+  crop: { gcot23_saline: 'Desi cotton (G Cot 23)', csc057_saline: 'Desi cotton (CSC-057)', wheat_krl: 'Wheat (KRL)', mustard_cs: 'Mustard (CS 52)' },
+  readback: 'You said', ok: 'Is that right?',
+  results: 'Crops for this land', typical: 'Net earning per hectare in a normal year, about', bad: 'In a bad year, about', loss: 'Chance of a loss',
+  estimate: 'Estimate: less evidence', rainShort: 'Rain alone will not give enough water; plan irrigation.',
+  approx: 'The salt level is approximate. Get a soil test for exact advice.', none: 'No crop has enough evidence for this land. Get a soil test.',
+  footer: 'This advice is based on ICAR-CSSRI, FAO and market price data. Figures are per hectare.',
+  more: 'More: crop facts and how to grow', facts: 'Crop facts', tips: 'How to grow', noTips: 'We do not yet have sourced growing advice for this crop; ask your KVK.',
+  seasonOf: 'Season', saltOk: 'Yield does not fall up to this salt level', saltMax: 'Do not sow above this salt level', waterNeed: 'Water need (per season)',
+  normalYield: 'Yield on normal soil', grade: 'Evidence level',
+  item: { seed_rate: 'Seed rate', row_spacing: 'Row spacing', paired_rows: 'Paired rows (row-gap-row)', plant_spacing: 'Plant spacing',
+    maturity: 'Ready in', sowing_month: 'Sowing month', irrigations: 'Irrigations' },
+  unit: { 'kg/ha': 'kg/ha', cm: 'cm', days: 'days', count: 'times', mm: 'mm', 't/ha': 't/ha' },
+  month: ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  farmerPractice: "One farmer's experience, not a recommendation", source: 'Source',
+  seedTitle: 'Where to get seed and advice',
+  navHome: 'Home', navCrops: 'Crop info', navSeeds: 'Seed location by area',
+  navHomeEn: '', navCropsEn: '', navSeedsEn: '',
+  cropsTitle: 'Crops for salty land', cropsIntro: 'How much salt each crop takes, how much water it needs and how to grow it.',
+  laterTitle: 'Crops not yet assessed', laterWhy: 'Not enough data',
+  seedsIntro: 'Choose your area: the nearest Krishi Vigyan Kendra and the institutes that supply seed.', pickArea: 'Choose your area',
+  allSeeds: 'Seed by variety (developing institute)', toCrops: 'Full crop info', toSeeds: 'Where to get seed',
+  chipSeason: 'Season', chipSalt: 'Salt tolerance', chipWater: 'Water', chipYield: 'Yield',
+  names: { cotton: 'Cotton', wheat: 'Wheat', mustard: 'Mustard', dill_seed: 'Dill', forage_grass: 'Fodder grass', salvadora: 'Salvadora (pilu)', cumin: 'Cumin',
+    castor: 'Castor', bajra: 'Pearl millet', halophyte: 'Salt-marsh plant' }, yourKvk: 'Your district Krishi Vigyan Kendra (KVK)', nearKvk: 'Other KVKs in your region',
+  noKvk: "Your district's KVK is not in our list yet.", seedFrom: 'Seed of this variety (developing institute)', call: 'Phone', mail: 'Email',
+  copy: 'Copy number', openMap: 'Tap a name to open the place in Google Maps', copied: 'Copied', askFirst: 'Phone before you go; seed availability is not guaranteed.',
+  langLabel: 'Language', langCode: 'en-IN',
+};
+
+const HI_TEXT = {
+  title: 'क्रॉपवाइज़', tagline: 'खारी ज़मीन के लिए फसल सलाह',
+  draft: 'यह हिंदी पाठ ड्राफ्ट है; हिंदी जानकार की जांच बाकी है। (Draft Hindi, pending review.)',
+  speakTitle: 'अपने खेत के बारे में बोलें', send: 'भेजें', typeHint: 'या यहां लिखें…',
+  idle: 'बटन दबाएं और बोलें: ज़िला, मिट्टी, पानी, मौसम', rec: 'सुन रहे हैं… रोकने के लिए फिर दबाएं', busy: 'समझ रहे हैं…',
+  heard: 'हमने सुना:', nothing: 'आवाज़ समझ नहीं आई। फिर बोलें या नीचे के बटन दबाएं।', micBlocked: 'माइक चालू नहीं हुआ। नीचे के बटन इस्तेमाल करें।',
+  steps: { district: 'आपका ज़िला', soil: 'मिट्टी कैसी दिखती है?', water: 'सिंचाई का पानी', season: 'किस मौसम के लिए?' },
+  stepsEn: { district: 'Your district', soil: 'What does the soil look like?', water: 'Irrigation water', season: 'Which season?' },
+  done: 'चुना गया', showAdvice: 'सलाह दिखाएं', needMore: 'पहले ज़िला और मिट्टी चुनें',
+  soil: { saline: ['सफ़ेद नमक की परत / खारी ज़मीन', 'White salt crust / salty'], sodic: ['सख़्त, फटी हुई, पानी भरता है', 'Hard, cracked, water stands'], unknown: ['पता नहीं', "Don't know"] },
+  water: { well: ['कुआं', 'Well'], well_salty: ['कुआं (खारा पानी)', 'Well (salty water)'], canal: ['नहर', 'Canal'], rain: ['सिर्फ़ बारिश', 'Rain only'] },
+  season: { any: ['कोई भी', 'Any'], kharif: ['ख़रीफ़ (बरसात)', 'Kharif (monsoon)'], rabi: ['रबी (सर्दी)', 'Rabi (winter)'], zaid: ['ज़ायद (गर्मी)', 'Zaid (summer)'] },
+  district: { Kachchh: 'कच्छ', Banaskantha: 'बनासकांठा', Ahmadabad: 'अहमदाबाद', Mehsana: 'मेहसाणा', Surendranagar: 'सुरेंद्रनगर', Junagadh: 'जूनागढ़',
+    Bhavnagar: 'भावनगर', Jamnagar: 'जामनगर', Bharuch: 'भरूच', Rajkot: 'राजकोट', Amreli: 'अमरेली', Kheda: 'खेड़ा', Surat: 'सूरत', Valsad: 'वलसाड', Vadodara: 'वडोदरा' },
+  crop: { gcot23_saline: 'देसी कपास (जी. कॉट 23)', csc057_saline: 'देसी कपास (सीएससी-057)', wheat_krl: 'गेहूं (केआरएल)', mustard_cs: 'सरसों (सीएस 52)' },
+  readback: 'आपने कहा', ok: 'क्या यह सही है?',
+  results: 'इस ज़मीन के लिए फसलें', typical: 'सामान्य वर्ष में प्रति हेक्टेयर शुद्ध कमाई, लगभग', bad: 'ख़राब वर्ष में लगभग', loss: 'नुकसान की संभावना',
+  estimate: 'अनुमान: कम प्रमाण', rainShort: 'सिर्फ़ बारिश से पर्याप्त पानी नहीं मिलेगा; सिंचाई की व्यवस्था करें।',
+  approx: 'नमक का स्तर अनुमानित है। सही सलाह के लिए मिट्टी जांच कराएं।', none: 'इस ज़मीन के लिए पर्याप्त प्रमाण वाली कोई फसल नहीं है। मिट्टी जांच कराएं।',
+  footer: 'यह सलाह ICAR-CSSRI, FAO और बाज़ार भाव के आंकड़ों पर आधारित है। आंकड़े प्रति हेक्टेयर हैं।',
+  more: 'और जानें: फसल की जानकारी और खेती', facts: 'फसल की जानकारी', tips: 'खेती की सलाह', noTips: 'इस फसल के लिए स्रोत-आधारित खेती सलाह अभी हमारे पास नहीं है; अपने KVK से पूछें।',
+  seasonOf: 'मौसम', saltOk: 'इतने नमक तक उपज नहीं घटती', saltMax: 'इससे ज़्यादा नमक में न बोएं', waterNeed: 'पानी की ज़रूरत (प्रति मौसम)',
+  normalYield: 'सामान्य मिट्टी में उपज', grade: 'प्रमाण का स्तर',
+  item: { seed_rate: 'बीज दर', row_spacing: 'कतारों के बीच दूरी', paired_rows: 'जोड़ी कतार (कतार-खाली-कतार)', plant_spacing: 'पौधों के बीच दूरी',
+    maturity: 'पकने का समय', sowing_month: 'बुवाई का महीना', irrigations: 'सिंचाई की संख्या' },
+  unit: { 'kg/ha': 'कि.ग्रा./हेक्टेयर', cm: 'से.मी.', days: 'दिन', count: 'बार', mm: 'मि.मी.', 't/ha': 'टन/हेक्टेयर' },
+  month: ['', 'जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'],
+  farmerPractice: 'एक किसान का अनुभव, सिफ़ारिश नहीं', source: 'स्रोत',
+  seedTitle: 'बीज और सलाह कहां मिलेगी',
+  navHome: 'मुख्य पृष्ठ', navCrops: 'फसल की जानकारी', navSeeds: 'क्षेत्र के अनुसार बीज',
+  navHomeEn: 'Home', navCropsEn: 'Crop info', navSeedsEn: 'Seed location by area',
+  cropsTitle: 'खारी ज़मीन के लिए फसलें', cropsIntro: 'हर फसल कितना नमक सहती है, कितना पानी चाहिए और कैसे उगाएं।',
+  laterTitle: 'जिन फसलों का आकलन अभी बाकी है', laterWhy: 'पर्याप्त आंकड़े नहीं',
+  seedsIntro: 'अपना क्षेत्र चुनें: नज़दीकी कृषि विज्ञान केंद्र और बीज देने वाली संस्था।', pickArea: 'क्षेत्र चुनें',
+  allSeeds: 'किस्म के अनुसार बीज (विकसित करने वाली संस्था)', toCrops: 'फसल की पूरी जानकारी', toSeeds: 'बीज कहां मिलेगा',
+  chipSeason: 'मौसम', chipSalt: 'नमक सहनशीलता', chipWater: 'पानी', chipYield: 'उपज',
+  names: { cotton: 'कपास', wheat: 'गेहूं', mustard: 'सरसों', dill_seed: 'सोआ', forage_grass: 'चारा घास', salvadora: 'पीलू', cumin: 'जीरा',
+    castor: 'अरंडी', bajra: 'बाजरा', halophyte: 'लवणीय पौधा' }, yourKvk: 'आपके ज़िले का कृषि विज्ञान केंद्र (KVK)', nearKvk: 'आपके क्षेत्र के अन्य KVK',
+  noKvk: 'आपके ज़िले के KVK का विवरण अभी हमारी सूची में नहीं है।', seedFrom: 'इस किस्म का बीज (विकसित करने वाली संस्था)', call: 'फ़ोन', mail: 'ईमेल',
+  copy: 'नंबर कॉपी करें', openMap: 'नाम दबाएं: Google Maps में जगह खुलेगी', copied: 'कॉपी हो गया', askFirst: 'जाने से पहले फ़ोन करके पूछें; बीज मिलने की गारंटी नहीं है।',
+  langLabel: 'भाषा', langCode: 'hi-IN',
+};
+
+const TEXTS = { gu: GU_TEXT, en: EN_TEXT, hi: HI_TEXT };
+let LANG = 'gu';
+try { const saved = localStorage.getItem('cw-farmer-lang'); if (TEXTS[saved]) LANG = saved; } catch (e) { /* storage blocked: start in Gujarati */ }
+let GU = TEXTS[LANG];
 const T = (k) => k.split('.').reduce((o, p) => o && o[p], GU);
-document.querySelectorAll('[data-t]').forEach((el) => (el.textContent = T(el.dataset.t)));
-document.querySelectorAll('[data-nav] span[data-t]').forEach((el) => { const en = document.createElement('span'); en.className = 'en'; en.textContent = T(el.dataset.t + 'En'); el.append(en); });
-$('#typed').placeholder = GU.typeHint;
+function applyTexts() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-t]').forEach((el) => (el.textContent = T(el.dataset.t)));
+  document.querySelectorAll('[data-nav] span[data-t]').forEach((el) => { const en = document.createElement('span'); en.className = 'en'; en.textContent = T(el.dataset.t + 'En'); el.append(en); });
+  document.querySelector('.draft').hidden = !GU.draft;
+  $('#typed').placeholder = GU.typeHint;
+  document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === LANG));
+}
+applyTexts();
 
 // ---------- answers (menu first; voice only fills these) ----------
 const ans = { district: null, soil: null, water: null, season: null, ece: null };
@@ -409,8 +514,9 @@ async function handleAudio(blob) {
   try {
     const form = new FormData();
     form.append('file', blob, blob.type.includes('mp4') ? 'speech.m4a' : 'speech.webm');
+    form.append('lang', GU.langCode);
     const out = await send('/api/voice', form, false);
-    showHeard(out.heard_gu, out.heard_en);
+    showHeard(out.heard, LANG === 'en' ? '' : out.heard_en);
     applySlots(out.slots);
     setState('idle', out.heard_en ? GU.idle : GU.nothing);
   } catch (e) { setState('idle', `${GU.nothing} (${e.message})`); }
@@ -439,6 +545,15 @@ $('#typebox').onsubmit = async (e) => {
   catch (err) { setState('idle', `${GU.nothing} (${err.message})`); }
 };
 if (!REVIEWED) document.documentElement.dataset.draft = 'true';
+document.querySelectorAll('[data-lang]').forEach((b) => (b.onclick = () => {
+  LANG = b.dataset.lang; GU = TEXTS[LANG];
+  try { localStorage.setItem('cw-farmer-lang', LANG); } catch (e) { /* not remembered, still switched */ }
+  applyTexts();
+  if (mic.dataset.state === 'idle') status.textContent = GU.idle;
+  update();
+  if (!$('#result').hidden) advise();
+  route();
+}));
 update();
 route();
 </script>
