@@ -560,7 +560,7 @@ body:not(.dept) .d-only{display:none!important}
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(P.haze);
-    scene.fog = new THREE.Fog(P.haze, 42, 95);
+    scene.fog = new THREE.Fog(P.haze, 45, 110);
     const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 220);
     const HOME = new THREE.Vector3(21, 19, 25);
     camera.position.copy(HOME);
@@ -700,22 +700,82 @@ body:not(.dept) .d-only{display:none!important}
     };
 
     // Seasons change light and ground only; the numbers come from the engine's season filter.
+    // Cool sky over warm land: the crust reads as white against the sky, and shadows pick up the sky's blue.
     const SEASON = {
-      any: { haze: P.haze, sun: P.sun, sunI: 2.7, hemi: 1.25, pos: [-17, 10, 8] },
-      kharif: { haze: "#D5DAD6", sun: "#EEF0EA", sunI: 1.7, hemi: 1.55, pos: [-10, 15, 9] },   // overcast monsoon
-      rabi: { haze: "#E6E0CF", sun: "#FFD7A2", sunI: 2.9, hemi: 1.15, pos: [-18, 8, 8] },     // clear, low winter sun
-      zaid: { haze: "#EFE8D6", sun: "#FFF3DC", sunI: 3.3, hemi: 1.3, pos: [-6, 17, 6] },      // hard summer sun
+      any: { top: "#AEC2CF", horizon: "#E6DDCB", sun: P.sun, sunI: 2.7, hemi: 1.25, pos: [-17, 10, 8] },
+      rabi: { top: "#A4BDD0", horizon: "#E9DDC5", sun: "#FFD7A2", sunI: 2.9, hemi: 1.15, pos: [-18, 8, 8] },     // clear, low winter sun
+      kharif: { top: "#8E9BA5", horizon: "#CDD3CC", sun: "#EEF0EA", sunI: 1.7, hemi: 1.55, pos: [-10, 15, 9] },  // monsoon overcast
+      zaid: { top: "#C7D7E0", horizon: "#F0E7D3", sun: "#FFF3DC", sunI: 3.3, hemi: 1.3, pos: [-6, 17, 6] },      // summer glare
     };
     const hemiLight = scene.children.find((c) => c.isHemisphereLight);
+    function canvasTex(w, h, draw) {
+      const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h);
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+    }
+    let skyTex = null, skyKey = "";
     function applySeason(s) {
       const v = SEASON[s] || SEASON.any;
-      scene.background.set(v.haze); scene.fog.color.set(v.haze);
+      if (skyKey !== s) {
+        if (skyTex) skyTex.dispose();
+        skyTex = canvasTex(4, 512, (g, w, h) => {
+          const gr = g.createLinearGradient(0, 0, 0, h);
+          gr.addColorStop(0, v.top); gr.addColorStop(0.55, v.horizon); gr.addColorStop(1, v.horizon);
+          g.fillStyle = gr; g.fillRect(0, 0, w, h);
+        });
+        scene.background = skyTex; skyKey = s;
+      }
+      scene.fog.color.set(v.horizon); hemiLight.color.set(v.top);
       sun.color.set(v.sun); sun.intensity = v.sunI; sun.position.set(...v.pos); hemiLight.intensity = v.hemi;
+      return v;
+    }
+
+    // Salt polygons: Rann crust dries into cracked cells. Drawn only over salt tiles, as a see-through overlay.
+    function crackTexture(p, rand) {
+      const S = small ? 768 : 1024, cells = Math.round(p.n * 1.15), cs = S / cells, tile = S / p.n, pts = [];
+      for (let cy = 0; cy < cells; cy++) for (let cx = 0; cx < cells; cx++) pts.push([(cx + 0.15 + 0.7 * rand()) * cs, (cy + 0.15 + 0.7 * rand()) * cs]);
+      return canvasTex(S, S, (g) => {
+        const img = g.createImageData(S, S), d = img.data;
+        for (let y = 0; y < S; y++) {
+          const ty = Math.floor(y / tile), cy = Math.floor(y / cs);
+          for (let x = 0; x < S; x++) {
+            if (p.tiles[ty * p.n + Math.floor(x / tile)] !== "salt") continue;
+            const cx = Math.floor(x / cs);
+            let d1 = 1e9, d2 = 1e9;
+            for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {
+              const gx = cx + ox, gy = cy + oy;
+              if (gx < 0 || gy < 0 || gx >= cells || gy >= cells) continue;
+              const q = pts[gy * cells + gx], dd = (q[0] - x) ** 2 + (q[1] - y) ** 2;
+              if (dd < d1) { d2 = d1; d1 = dd; } else if (dd < d2) d2 = dd;
+            }
+            const edge = Math.sqrt(d2) - Math.sqrt(d1), k = (y * S + x) * 4;
+            const a = edge < 1 ? 52 : edge < 3.5 ? 12 * (1 - (edge - 1) / 2.5) : 0;   // hairline crack, faint rim
+            if (a > 0) { d[k] = 92; d[k + 1] = 84; d[k + 2] = 96; d[k + 3] = a; }   // cool grey-violet crack shadow
+          }
+        }
+        g.putImageData(img, 0, 0);
+      });
+    }
+
+    // The land around the block: faded parcels in the district's own mix (salt pan, sodic, fields), lighter than the block.
+    function groundTexture(p, rand, haze) {
+      const C = (h) => new THREE.Color(h), hz = C(haze);
+      const salt = p.coverage * p.salineShare, sodic = p.coverage * p.sodicShare;
+      const field = C(P.soil).lerp(C(P.green), 0.25 + 0.6 * p.green);
+      return canvasTex(512, 512, (g, w) => {
+        // Irregular parcels: rows of random height, each cut into fields of random width (full-width rows keep the repeat seamless).
+        const cuts = (n) => { const r = Array.from({ length: n }, () => 0.5 + rand()), s = r.reduce((a, b) => a + b, 0); let acc = 0; return r.map((v) => { const a = acc; acc += v / s * w; return [a, v / s * w]; }); };
+        g.strokeStyle = "rgba(90,80,70,.10)"; g.lineWidth = 1.5;
+        for (const [y0, h] of cuts(7)) for (const [x0, ww] of cuts(4 + Math.floor(rand() * 5))) {
+          const r = rand(), c = r < salt ? C(P.salt) : r < salt + sodic ? C(P.sodic) : field.clone().offsetHSL(0, 0, (rand() - 0.5) * 0.1);
+          c.lerp(hz, 0.45);
+          g.fillStyle = "#" + c.getHexString(); g.fillRect(x0, y0, ww, h); g.strokeRect(x0, y0, ww, h);
+        }
+      });
     }
 
     function show(p, o) {
       o = Object.assign({ keepCamera: false, animate: true, season: "any" }, o);
-      applySeason(o.season); curSeason = o.season;
+      const sky = applySeason(o.season); curSeason = o.season;
       clear();
       group = new THREE.Group();
       scene.add(group);
@@ -739,8 +799,31 @@ body:not(.dept) .d-only{display:none!important}
       let y = -0.4;
       [[p.saltBand, P.salt], [1.25, P.vertisol], [0.06, P.water], [0.85, P.ochre]].forEach(([h, c]) => {
         const layer = new THREE.Mesh(keep(new THREE.BoxGeometry(p.n, h, p.n)), mat(C(c).offsetHSL(0, -0.05, -0.04)));
-        layer.position.y = y - h / 2; layer.receiveShadow = true; group.add(layer); y -= h;
+        layer.position.y = y - h / 2; layer.receiveShadow = layer.castShadow = true; group.add(layer); y -= h;
       });
+
+      // Landscape: the block is a core sample standing on the land it was cut from.
+      const gtex = keep(groundTexture(p, mulberry32(p.seed ^ 0x51ed), sky.horizon));
+      gtex.wrapS = gtex.wrapT = THREE.RepeatWrapping; gtex.repeat.set(5, 5); gtex.anisotropy = 4;
+      const ground = new THREE.Mesh(keep(new THREE.PlaneGeometry(240, 240)), keep(new THREE.MeshStandardMaterial({ map: gtex, roughness: 1 })));
+      ground.rotation.x = -Math.PI / 2; ground.position.y = y; ground.receiveShadow = true; group.add(ground);
+      if (p.coastal) {   // the sea lies on the same side as the block's own shore
+        const sea = new THREE.Mesh(keep(new THREE.PlaneGeometry(240, 110)), mat(C(P.sea).lerp(C(sky.horizon), 0.3), { flatShading: false, roughness: 0.6 }));
+        sea.rotation.x = -Math.PI / 2; sea.position.set(0, y + 0.02, half + 3 + 55); sea.receiveShadow = true; group.add(sea);
+      }
+      const ao = keep(canvasTex(128, 128, (g, w) => {
+        const gr = g.createRadialGradient(w / 2, w / 2, w * 0.3, w / 2, w / 2, w / 2);
+        gr.addColorStop(0, "rgba(40,34,28,.38)"); gr.addColorStop(1, "rgba(40,34,28,0)");
+        g.fillStyle = gr; g.fillRect(0, 0, w, w);
+      }));
+      const contact = new THREE.Mesh(keep(new THREE.PlaneGeometry(p.n + 8, p.n + 8)), keep(new THREE.MeshBasicMaterial({ map: ao, transparent: true, depthWrite: false })));
+      contact.rotation.x = -Math.PI / 2; contact.position.y = y + 0.03; group.add(contact);
+
+      const cracks = keep(crackTexture(p, mulberry32(p.seed ^ 0xc0ffee)));
+      cracks.anisotropy = 4;
+      const crust = new THREE.Mesh(keep(new THREE.PlaneGeometry(p.n, p.n)),
+        keep(new THREE.MeshStandardMaterial({ map: cracks, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2 })));
+      crust.rotation.x = -Math.PI / 2; crust.position.y = 0.04; crust.receiveShadow = true; group.add(crust);
       label("Soil profile", "salt · black soil · water table", new THREE.Vector3(half, -1.1, half), "side");
 
       // Plots: furrows, crops grown to their simulated relative yield, a red flag when the chance of loss is 10% or more.
