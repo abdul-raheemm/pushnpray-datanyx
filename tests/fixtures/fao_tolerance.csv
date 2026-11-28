@@ -1,0 +1,3 @@
+crop,scientific_name,ece_threshold_dsm,ece_slope_pct_per_dsm,rating,source_id,source_page,accessed,notes
+Groundnut,Arachis hypogaea,3.2,29,MS,test_src,p1,2026-11-28,TEST ONLY
+Testfao Ratingonly,,,,S,test_src,p1,2026-11-28,TEST ONLY

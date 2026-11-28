@@ -1,0 +1,4 @@
+district_old_unit,saline_ha,sodic_ha,total_ha,share_of_state_total_pct,coastal_assumed,source,note
+Alpha,1000,500,1500,88.2,yes,TEST ONLY,
+Beta,200,0,200,11.8,no,TEST ONLY,
+STATE TOTAL,1200,500,1700,100.0,,TEST ONLY,

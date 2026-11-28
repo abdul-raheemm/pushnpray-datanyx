@@ -39,6 +39,18 @@ def test_scored_crop_needs_numbers(tmp_path, capsys):
     assert "set evidence_grade to D" in capsys.readouterr().out
 
 
+def test_duplicate_key_and_bad_season(tmp_path, capsys):
+    write(tmp_path, "sources.csv", ["s1,x,https://x,y,2020,official,2026-11-28,"])
+    write(tmp_path, "costs_gujarat.csv", ["cotton,1,2,A2+FL,2024,B,s1,p,2026-11-28,", "cotton,3,4,A2+FL,2023,B,s1,p,2026-11-28,"])
+    row = ["c1", "cotton", "Cotton", "V", "", "saline", "", "", "", "", "", "", "winter", "", "",
+           "", "", "no", "D", "s1", "", "2026-11-28", "yes", ""]
+    write(tmp_path, "crop_master.csv", [",".join(row)])
+    assert cd.main(tmp_path) == 1
+    out = capsys.readouterr().out
+    assert "commodity 'cotton' already appears on line 2" in out
+    assert "season 'winter'" in out
+
+
 def test_wrong_header(tmp_path, capsys):
     (tmp_path / "nutrition.csv").write_text("commodity,energy\n", encoding="utf-8")
     assert cd.main(tmp_path) == 1

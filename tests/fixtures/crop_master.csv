@@ -1,0 +1,7 @@
+crop_id,commodity,crop,variety,scientific_name,soil_type,ece_threshold_dsm,ece_slope_pct_per_dsm,ece_max_dsm,ph_max,esp_max,water_need,season,duration_days,region_validated,yield_low_t_ha,yield_high_t_ha,is_food,evidence_grade,source_id,source_page,accessed,verified,notes
+hardy_b,hardy,Testcrop Hardy,H1,,saline,8,5,20,,,low,kharif,,Test zone,2,3,no,B,test_src,p1,2026-11-28,yes,TEST ONLY
+grain_a,grain,Testcrop Grain,G1,,both,4,10,12,9.0,30,medium,rabi,,Test zone,3,4,yes,A,test_src,p1,2026-11-28,yes,TEST ONLY
+sodic_c,grain,Testcrop Sodic,S1,,sodic,6,6,15,,,medium,kharif;rabi,,Test zone,2,2.5,yes,C,test_src,p1,2026-11-28,yes,TEST ONLY
+mystery_d,mystery,Testcrop Mystery,M1,,saline,,,,,,medium,,,Test zone,,,no,D,test_src,p1,2026-11-28,yes,TEST ONLY
+noprice_b,noprice,Testcrop Noprice,N1,,saline,5,5,15,,,medium,kharif,,Test zone,1,2,no,B,test_src,p1,2026-11-28,yes,TEST ONLY
+thirsty_b,thirsty,Testcrop Thirsty,T1,,both,3,8,10,,,high,perennial,,Test zone,5,6,no,B,test_src,p1,2026-11-28,yes,TEST ONLY
