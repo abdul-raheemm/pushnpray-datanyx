@@ -27,7 +27,9 @@ def crops(real):
 
 def test_scorable_crops_are_the_sourced_ones(real):
     rec = recommend(SiteInput("Bharuch", "saline", 5, 7), real, n=5000)
-    assert {r.crop_id for r in rec.ranked} == {"gcot23_saline", "csc057_saline", "wheat_krl"}
+    assert {r.crop_id for r in rec.ranked if r.evidence_grade != "E"} == {"gcot23_saline", "csc057_saline", "wheat_krl"}
+    assert [r.crop_id for r in rec.ranked if r.evidence_grade == "E"] == ["mustard_cs"]       # estimate, DECISIONS #25
+    assert rec.ranked[-1].crop_id == "mustard_cs"                                           # estimates rank last
     assert all(d.reason in {"insufficient_data", "wrong_soil_type", "above_tolerance"} for d in rec.dropped)
 
 
@@ -59,7 +61,7 @@ def test_more_salt_hurts_wheat_more_than_desi_cotton(real):
 
 def test_sodic_site_scores_nothing_from_saline_evidence(real):
     rec = recommend(SiteInput("Mehsana", "sodic", 1, 3), real, n=5000)
-    assert all(r.crop_id == "wheat_krl" for r in rec.ranked)      # only KRL wheat is marked 'both'
+    assert [r.crop_id for r in rec.ranked] == ["wheat_krl", "mustard_cs"]   # only crops marked 'both'; the estimate last
 
 
 def test_groundnut_warning_from_fao(real):
@@ -85,3 +87,11 @@ def test_every_district_has_coordinates_region_and_climate(real):
     import json
     climate = json.loads((DATA / "climate_gujarat.json").read_text(encoding="utf-8"))
     assert set(climate["districts"]) == set(real.districts)
+
+
+def test_mustard_estimate_uses_its_stated_sources(crops):
+    m = crops["mustard_cs"]
+    assert m["evidence_grade"] == "E" and m["source_id"] == "cssri_varieties"
+    assert (m["ece_threshold_dsm"], m["ece_slope_pct_per_dsm"]) == (9.0, 14)         # CSSRI CS 52 limit; B. campestris slope
+    assert (m["yield_low_t_ha"], m["yield_high_t_ha"]) == (1.5, 1.6)                 # 15-16 q/ha on salt-affected soil
+    assert (m["price_p10_rs_t"], m["price_p90_rs_t"]) == (62000, 66130)              # MSP RMS 2026-27 to 2027-28

@@ -11,9 +11,10 @@
 
   const N = 20;                                                    // tiles per side of the survey block
   const PLOT = 4;                                                  // plot size in tiles
-  const PLOTS = [[5, 4], [11, 4], [5, 10], [11, 10]];             // top-left tile of plots 1-3; the 4th is the fallow plot
+  const PLOTS = [[5, 4], [11, 4], [5, 10], [8, 0]];               // top-left tile of crop plots 1-4
+  const FALLOW = [11, 10];                                         // the fallow plot (crops not scored)
   const SITES = { lab: [1, 1], mandi: [17, 1], weather: [1, 14], office: [17, 14], drainage: [1, 8], research: [17, 8] };  // 2x2 pads kept free for landmarks
-  const KIND = { cotton: "cotton", wheat: "wheat", forage_grass: "grass", salvadora: "tree", halophyte: "halophyte" };
+  const KIND = { cotton: "cotton", wheat: "wheat", mustard: "mustard", forage_grass: "grass", salvadora: "tree", halophyte: "halophyte" };
   const MONSOON = ["JUN", "JUL", "AUG", "SEP"];
   const fmt = (n) => Math.round(n).toLocaleString("en-IN");
 
@@ -68,13 +69,13 @@
     const coastal = d.coastal === "yes";
     if (coastal) for (let i = 0; i < N; i++) { const depth = rand() < 0.5 ? 3 : 2; for (let j = N - depth; j < N; j++) tiles[at(i, j)] = "sea"; }
 
-    const ranked = rec.ranked.slice(0, 3), best = Math.max(1, ...ranked.map((r) => r.sim.p50_rs_ha));
+    const ranked = rec.ranked.slice(0, PLOTS.length), best = Math.max(1, ...ranked.map((r) => r.sim.p50_rs_ha));
     const plots = ranked.map((r, k) => ({
       id: r.crop_id, rank: k + 1, crop: r.crop, variety: r.variety, kind: KIND[r.commodity] || "generic",
       x: PLOTS[k][0], z: PLOTS[k][1], size: PLOT, height: (r.rel_yield_low + r.rel_yield_high) / 2,
-      tint: Math.max(0, r.sim.p50_rs_ha) / best, loss: r.sim.prob_loss >= 0.1,
+      tint: Math.max(0, r.sim.p50_rs_ha) / best, loss: r.sim.prob_loss >= 0.1, estimate: r.evidence_grade === "E",
     }));
-    const fallow = rec.dropped.length ? { id: "fallow", x: PLOTS[3][0], z: PLOTS[3][1], size: PLOT, count: rec.dropped.length } : null;
+    const fallow = rec.dropped.length ? { id: "fallow", x: FALLOW[0], z: FALLOW[1], size: PLOT, count: rec.dropped.length } : null;
     plots.forEach((p) => fill(p.x, p.z, PLOT, PLOT, "plot"));
     if (fallow) fill(fallow.x, fallow.z, PLOT, PLOT, "fallow");
     Object.values(SITES).forEach(([i, j]) => fill(i, j, 2, 2, "site"));
@@ -194,6 +195,10 @@
       } else if (pl.kind === "wheat") {
         const at = grid(13, 0.3), ear = col.set(P.wheat).lerp(leaf, { rabi: 0.12, kharif: 0.75 }[curSeason] ?? 0.35).clone();  // gold in rabi
         add(instanced(new THREE.ConeGeometry(0.05, 0.62, 4), mat(ear), 169, (i) => { const [x, z] = at(i); return [x + jitter() * 0.4, 0.31 * s, z + jitter() * 0.4, 1, s, 1, rand() * 6]; }, true));
+      } else if (pl.kind === "mustard") {                      // upright stems topped with yellow flower heads
+        const at = grid(9, 0.35);
+        add(instanced(new THREE.ConeGeometry(0.07, 0.55, 5), mat(leaf), 81, (i) => { const [x, z] = at(i); return [x + jitter() * 0.5, 0.275 * s, z + jitter() * 0.5, 1, s, 1, rand() * 6]; }, true));
+        add(instanced(new THREE.IcosahedronGeometry(0.085, 0), mat(P.flower), 81, (i) => { const [x, z] = at(i); return [x, 0.56 * s, z, 1, 1, 1, 0]; }, true));
       } else if (pl.kind === "grass") {
         const at = grid(8, 0.35);
         add(instanced(new THREE.ConeGeometry(0.14, 0.42, 5), mat(leaf), 64, (i) => { const [x, z] = at(i); return [x + jitter(), 0.21 * s, z + jitter(), 1, s, 1, rand() * 6]; }, true));
@@ -403,7 +408,7 @@
           pole.position.set(cx + pl.size / 2 - 0.3, 0.65, cz - pl.size / 2 + 0.3); flag.position.set(pole.position.x + 0.22, 1.15, pole.position.z);
           pole.castShadow = flag.castShadow = true; group.add(pole, flag);
         }
-        label(`${pl.rank} · ${pl.crop}`, pl.variety, new THREE.Vector3(cx - pl.size / 2 + 0.2, 0.15, cz - pl.size / 2 + 0.2), "plot");
+        label(`${pl.rank} · ${pl.crop}`, pl.estimate ? `${pl.variety} · estimate` : pl.variety, new THREE.Vector3(cx - pl.size / 2 + 0.2, 0.15, cz - pl.size / 2 + 0.2), pl.estimate ? "plot est" : "plot");
       });
       Object.entries(p.sites).forEach(([id, [i, j]]) => {
         const [x0, z0] = pos(i, j), [name, sub, make] = LANDMARKS[id], g = new THREE.Group();

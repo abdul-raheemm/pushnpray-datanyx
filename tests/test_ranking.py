@@ -62,3 +62,11 @@ def test_empty():
 def test_bad_weights(w):
     with pytest.raises(ValueError):
         rank(THREE, w)
+
+
+def test_estimates_rank_after_evidence_backed_crops():
+    # An estimate with far better profit and risk still sits below every A-C crop (DECISIONS #25).
+    est = result("guess", 200_000, 0.0, "E", FOOD)
+    ranked = rank(THREE + [est], PRESETS["income"])
+    assert ranked[-1].crop_id == "guess"
+    assert ranked[-1].score > ranked[0].score            # it would have been first on score alone

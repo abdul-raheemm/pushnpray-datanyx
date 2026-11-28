@@ -2,7 +2,7 @@
 from dataclasses import replace
 
 CRITERIA = ("profit", "risk", "nutrition", "evidence")
-GRADE_SCORE = {"A": 1.0, "B": 0.75, "C": 0.5}
+GRADE_SCORE = {"A": 1.0, "B": 0.75, "C": 0.5, "E": 0.25}   # E = estimate (DECISIONS #25)
 NUTRITION_FIELDS = ("kcal_ha", "protein_kg_ha", "iron_g_ha", "zinc_g_ha")
 
 # Design choice (not data): how much each criterion counts in each preset. Each preset sums to 1.
@@ -42,7 +42,8 @@ def _nutrition_index(results):
 
 
 def rank(results, weights=PRESETS["balanced"]):
-    """Return results with score and score_parts filled, best first (ties: higher P50, then crop_id)."""
+    """Return results with score and score_parts filled, best first (ties: higher P50, then crop_id).
+    Estimates (grade E) always come after evidence-backed crops, whatever their score."""
     if not results:
         return ()
     w = normalise_weights(weights)
@@ -56,4 +57,4 @@ def rank(results, weights=PRESETS["balanced"]):
     for i, r in enumerate(results):
         parts = {k: 100 * w[k] * scaled[k][i] for k in CRITERIA}
         scored.append(replace(r, score=sum(parts.values()), score_parts=parts))
-    return tuple(sorted(scored, key=lambda r: (-r.score, -r.sim.p50_rs_ha, r.crop_id)))
+    return tuple(sorted(scored, key=lambda r: (r.evidence_grade == "E", -r.score, -r.sim.p50_rs_ha, r.crop_id)))

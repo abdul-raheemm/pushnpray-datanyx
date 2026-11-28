@@ -44,7 +44,7 @@ RANGE_PAIRS = [("yield_low_t_ha", "yield_high_t_ha"), ("cost_low_rs_ha", "cost_h
                ("ece_low_dsm", "ece_high_dsm"), ("water_low_mm", "water_high_mm"), ("value_low", "value_high"),
                ("price_p10_rs_t", "price_p50_rs_t"), ("price_p50_rs_t", "price_p90_rs_t")]
 ENUMS = {
-    "evidence_grade": {"A", "B", "C", "D"},
+    "evidence_grade": {"A", "B", "C", "D", "E"},   # E = estimate built from proxy rules (DECISIONS #25)
     "soil_type": {"saline", "sodic", "both"},
     "water_need": {"low", "medium", "high"},
     "verified": {"yes", "UNVERIFIED"},
@@ -153,7 +153,7 @@ def check_file(path, known_sources):
                         errors.append(f"{where}: {lo} ({a}) is bigger than {hi} ({b}).")
                 except ValueError:
                     pass  # already reported as not a number
-            if name == "crop_master.csv" and (row.get("evidence_grade") or "").strip() in {"A", "B", "C"}:
+            if name == "crop_master.csv" and (row.get("evidence_grade") or "").strip() in {"A", "B", "C", "E"}:
                 empty = [c for c in CROP_SCORED_NEEDS if not (row.get(c) or "").strip()]
                 if empty:
                     errors.append(f"{where}: grade {row['evidence_grade']} but {', '.join(empty)} empty. "

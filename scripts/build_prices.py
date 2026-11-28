@@ -58,12 +58,32 @@ def price_row(commodity, months, accessed):
     }
 
 
+# Estimates (grade E, DECISIONS #25) for commodities with no CEDA series: the band between two official MSPs.
+# P50 = their geometric mean, the median of the log-normal the engine fits through P10/P90. Not a market price.
+MSP_BANDS = {
+    "mustard": ((6200, "pib_msp_rabi_2026_27"), (6613, "pib_msp_rabi_2027_28"), "Rabi 2027-28 (pib_msp_rabi_2027_28)"),
+}
+
+
+def msp_band_row(commodity, accessed):
+    (low, _), (high, src), season = MSP_BANDS[commodity]
+    return {
+        "commodity": commodity, "price_p10_rs_t": rs_q_to_rs_t(low), "price_p50_rs_t": round(rs_q_to_rs_t((low * high) ** 0.5)),
+        "price_p90_rs_t": rs_q_to_rs_t(high), "n_obs": 2, "period_start": "2026-04-01", "period_end": "2027-04-01",
+        "markets": "MSP band, not a market price (CEDA unavailable)", "msp_rs_t": rs_q_to_rs_t(high), "msp_season": season,
+        "evidence_grade": "E", "source_id": src, "accessed": accessed,
+        "notes": f"ESTIMATE: MSP RMS 2026-27 Rs {low}/q (pib_msp_rabi_2026_27) to RMS 2027-28 Rs {high}/q; P50 = geometric mean",
+    }
+
+
 def build(market_dir=MARKET, accessed=None):
     accessed = accessed or date.today().isoformat()
     files = sorted(Path(market_dir).glob("ceda_*_gujarat_monthly.csv"))
     if not files:
         raise ValueError(f"No ceda_*_gujarat_monthly.csv files in {market_dir}")
-    return [price_row(f.name[len("ceda_"):-len("_gujarat_monthly.csv")], read_months(f), accessed) for f in files]
+    rows = [price_row(f.name[len("ceda_"):-len("_gujarat_monthly.csv")], read_months(f), accessed) for f in files]
+    have = {r["commodity"] for r in rows}
+    return rows + [msp_band_row(c, accessed) for c in MSP_BANDS if c not in have]   # a CEDA series always wins
 
 
 if __name__ == "__main__":

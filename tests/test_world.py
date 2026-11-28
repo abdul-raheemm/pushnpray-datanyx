@@ -73,7 +73,7 @@ def test_kachchh_is_salt_crust_by_the_sea(world):
 def test_junagadh_is_mostly_sodic_with_only_wheat(world):
     j = world["Junagadh"]
     assert j["counts"]["sodic"] > j["counts"]["salt"]                # 64% sodic
-    assert j["plots"] == ["wheat_krl"]
+    assert j["plots"] == ["wheat_krl", "mustard_cs"]                 # mustard: grade E estimate, ranked last
 
 
 def test_wetter_districts_get_more_ponds(world):

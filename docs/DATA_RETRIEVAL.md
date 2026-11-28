@@ -41,6 +41,7 @@ GOLDEN RULES — follow exactly:
 | B | Trial or official record from a similar zone, or one season only |
 | C | Review, secondary source, news or magazine |
 | D | No direct data. The crop is shown as "insufficient data" and never scored |
+| E | Estimate from stated proxy rules (a close relative's salt slope, the stated tolerance limit as threshold, an MSP band when no market prices exist). Every rule and input goes in `notes` with its source. Scored, but always ranked after A–C (DECISIONS #25). Never use E to fill a number that has no source at all |
 
 ## Units cheat sheet
 

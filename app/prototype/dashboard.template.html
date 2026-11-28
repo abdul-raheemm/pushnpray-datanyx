@@ -148,6 +148,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .say{font-size:13px}
 .badge{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 8px;border-radius:999px;color:#fff;font-weight:700;font-family:var(--display);font-size:13px}
 .badge.A{background:var(--gA)}.badge.B{background:var(--gB)}.badge.C{background:var(--gC)}.badge.D{background:var(--gD)}
+.badge.E{background:transparent;color:var(--gC);border:1.5px dashed var(--gC)}
 .loss{font-weight:600}
 .loss.lo{color:var(--accent)}.loss.mid{color:var(--warn)}.loss.hi{color:var(--bad)}
 .dropped{display:grid;gap:8px;margin-top:6px}
@@ -358,6 +359,7 @@ body:not(.dept) .d-only{display:none!important}
               <tr><td><span class="badge B">B</span></td><td>Trial or official record from a similar zone, or one season</td></tr>
               <tr><td><span class="badge C">C</span></td><td>Review, secondary source or journalistic report</td></tr>
               <tr><td><span class="badge D">D</span></td><td>No direct data. Shown as "insufficient data", never guessed</td></tr>
+              <tr><td><span class="badge E">E</span></td><td>Estimate built from stated proxy rules (for example a close relative's salt slope, or an MSP band when no market series exists). Scored, but always ranked after A–C crops</td></tr>
             </table></div>
           </div>
         </div>
@@ -633,7 +635,7 @@ function renderRec() {
         <div class="small muted r-only">${esc(nutText(r.nutrition))}</div>
         ${(() => { const w = st.water === 'rain' && waterCheck(CROP[r.crop_id], rd); return w && w.short ? `<div class="small" style="color:var(--bad)">Rain-fed: needs ${w.need}, only about ${fmt(w.avail)} mm of rain in season. Plan irrigation.</div>` : ''; })()}</div>
       <div class="loss ${cls} num">${Math.round(r.sim.prob_loss * 100)}%<div class="small muted" style="font-weight:400">${w}</div></div>
-      <div><span class="badge ${r.evidence_grade}" title="Evidence grade ${r.evidence_grade}">${r.evidence_grade}</span></div></div>`; }).join('');
+      <div><span class="badge ${r.evidence_grade}" title="Evidence grade ${r.evidence_grade}${r.evidence_grade === 'E' ? ' (estimate)' : ''}">${r.evidence_grade}</span></div></div>`; }).join('');
   } else {
     h += `<div class="empty"><h3>No crop has enough evidence for these conditions</h3><p class="muted" style="margin:6px 0 0">${st.soil === 'sodic'
       ? 'Our Gujarat evidence is mostly for saline soil. Sodic land usually needs gypsum before cropping (gypsum data is not yet available).'

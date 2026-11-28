@@ -157,7 +157,7 @@
     return results.map((r, i) => {
       const parts = Object.fromEntries(meta.criteria.map((k) => [k, 100 * (weights[k] / total) * scaled[k][i]]));
       return Object.assign({}, r, { score: Object.values(parts).reduce((a, b) => a + b, 0), score_parts: parts });
-    }).sort((a, b) => b.score - a.score || b.sim.p50_rs_ha - a.sim.p50_rs_ha || (a.crop_id < b.crop_id ? -1 : 1));
+    }).sort((a, b) => (a.evidence_grade === "E") - (b.evidence_grade === "E") || b.score - a.score || b.sim.p50_rs_ha - a.sim.p50_rs_ha || (a.crop_id < b.crop_id ? -1 : 1));  // estimates last
   }
 
   function sensitive(site, faoRows, meta) {

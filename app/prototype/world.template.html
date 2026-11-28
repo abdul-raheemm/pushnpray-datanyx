@@ -89,6 +89,8 @@ select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(
 .detail .close{position:absolute;top:10px;right:10px}
 .badge{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:3px;color:#fff;font:600 12px var(--mono)}
 .badge.A{background:var(--gA)}.badge.B{background:var(--gB)}.badge.C{background:var(--gC)}.badge.D{background:var(--gD)}
+.badge.E{background:var(--sheet-solid);color:var(--gC);border:1.5px dashed var(--gC)}
+.stake.est .tag{border-left-style:dashed;border-left-color:var(--gC)}
 .range{display:grid;gap:6px}
 .range .track{position:relative;height:18px;border-bottom:1px solid var(--edge)}
 .range .span{position:absolute;top:4px;height:10px;background:rgba(46,125,50,.28);border:1px solid var(--accent)}
@@ -375,7 +377,7 @@ function renderTabs() {
     <span class="rk">${rk}</span><span class="nm"><b>${esc(name)}</b><span>${esc(sub)}</span></span><span class="p50">${a}</span><span class="ls ${hi ? 'hi' : ''}">${b}</span></button></td></tr>`;
   let html;
   if (st.tab === 'fields') {
-    const rows = rec.ranked.slice(0, 3).map((r, i) => row(r.crop_id, i + 1, r.crop, r.variety, rs(r.sim.p50_rs_ha), `${Math.round(r.sim.prob_loss * 100)}%`, r.sim.prob_loss >= 0.1));
+    const rows = rec.ranked.slice(0, 4).map((r, i) => row(r.crop_id, i + 1, r.crop, r.variety, rs(r.sim.p50_rs_ha), `${Math.round(r.sim.prob_loss * 100)}%`, r.sim.prob_loss >= 0.1));
     if (rec.dropped.length) rows.push(row('fallow', '–', 'Fallow plot', `${rec.dropped.length} crops not scored`, '', ''));
     html = `<table>${rows.join('') || '<tr><td style="padding:10px 14px">No crop is scored for these inputs.</td></tr>'}</table>`;
   } else if (st.tab === 'sites') {
@@ -432,8 +434,9 @@ function cropHtml(r, d) {
   const c = CROP[r.crop_id], rank = rec.ranked.indexOf(r) + 1;
   const all = rec.ranked.flatMap((x) => [x.sim.p10_rs_ha, x.sim.p90_rs_ha]), lo = Math.min(0, ...all), hi = Math.max(1, ...all);
   const at = (v) => `${((v - lo) / (hi - lo) * 100).toFixed(1)}%`, w = W.waterCheck(c, d);
-  return `<div><span class="eyebrow">Plot ${rank} of ${Math.min(3, rec.ranked.length)}<span class="r-only"> · score ${r.score.toFixed(0)}</span></span>
+  return `<div><span class="eyebrow">Plot ${rank} of ${Math.min(4, rec.ranked.length)}<span class="r-only"> · score ${r.score.toFixed(0)}</span></span>
       <h2>${esc(r.crop)}</h2><div class="sub">${esc(r.variety)} · evidence grade <span class="badge ${r.evidence_grade}">${r.evidence_grade}</span></div></div>
+    ${r.evidence_grade === 'E' ? `<p class="note warn"><b>Estimate.</b> Built from proxy rules, not a trial of this crop here. Ranked after every evidence-backed crop. ${esc(c.notes)}</p>` : ''}
     <p class="note d-only">On this land a typical season returns about ${rs(r.sim.p50_rs_ha)} per hectare after costs; a bad year about ${rs(r.sim.p10_rs_ha)}. ${Math.round(r.sim.prob_loss * 100)}% of simulated seasons lose money.</p>
     <div class="range"><span class="eyebrow">Net return per hectare, per season</span>
       <div class="track" role="img" aria-label="Bad year ${rs(r.sim.p10_rs_ha)}, typical ${rs(r.sim.p50_rs_ha)}, good year ${rs(r.sim.p90_rs_ha)}">
@@ -555,7 +558,7 @@ function drainageHtml(d) {
   if (!cost || cost.value_low == null || !tgt || tgt.value_low == null) return head + '<p class="note">Insufficient data: drainage cost or target salinity is not sourced yet.</p>';
   const soil = soilNow(d);
   // Same "after" as cropwise/reclaim.py: the crop simulated at min(target, your range).
-  const rows = rec.ranked.slice(0, 3).map((r) => {
+  const rows = rec.ranked.slice(0, 4).map((r) => {
     const after = E.simulate(CROP[r.crop_id], Math.min(tgt.value_low, st.lo), Math.min(tgt.value_high, st.hi), META, { n: 5000 }).p50_rs_ha;
     return { r, after, gain: after - r.sim.p50_rs_ha };
   });
@@ -601,7 +604,7 @@ const palette = { haze: tok('--haze'), accent: tok('--accent'), salt: tok('--sal
   vertisol: tok('--vertisol'), ochre: tok('--ochre'), bad: tok('--bad'), crop: tok('--crop'),
   sky: '#E9EEF0', ground: '#6E5E4A', sun: '#FFE3BE', soil: '#8C7A5C', green: '#6F8F45', tilled: '#5E4B3B', pad: '#CFC6B4',
   cropLow: '#8A8A55', boll: '#FAF8F2', wheat: '#C9A54A', bark: '#5A4636', suaeda: '#9C3B32', water: '#5E8F95',
-  wall: '#EEEAE0', concrete: '#B9B4A8', glass: '#4C6670', metal: '#8F938E', roof: '#7E857F', sack: '#C8A46A', office: '#E2D8C3' };
+  wall: '#EEEAE0', concrete: '#B9B4A8', flower: '#E3C033', glass: '#4C6670', metal: '#8F938E', roof: '#7E857F', sack: '#C8A46A', office: '#E2D8C3' };
 
 run('district');
 try {
