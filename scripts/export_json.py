@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 
 from cropwise.backtest import run as run_backtest  # noqa: E402
 from cropwise.checks import DATA  # noqa: E402
-from cropwise.data import load_all  # noqa: E402
+from cropwise.data import _read_schema, _records, load_all  # noqa: E402
 from cropwise.distributions import TABLE_SIZE  # noqa: E402
 from cropwise.economics import INPUTS, crop_tables  # noqa: E402
 from cropwise.gate import SCORING_FIELDS, seasons  # noqa: E402
@@ -39,7 +39,13 @@ def climate(data_dir):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
-def bundle(ds, clim=None):
+def farmer_tables(data_dir):
+    """Display-only tables for the farmer page: seed sources, district KVKs, crop practices."""
+    return {f"{name}.json": _records(_read_schema(Path(data_dir), f"{csv}.csv")) for name, csv in
+            (("seeds", "seed_sources"), ("kvks", "kvk_gujarat"), ("practices", "crop_practices"))}
+
+
+def bundle(ds, clim=None, data_dir=None):
     per_district = clim["districts"] if clim else {}
     return {
         "crops.json": [crop_entry(c) for c in ds.crops],
@@ -54,6 +60,7 @@ def bundle(ds, clim=None):
             "scoring_fields": SCORING_FIELDS, "source_fields": SOURCE_FIELDS, "limitations": LIMITATIONS,
             "climate": None if clim is None else {k: clim[k] for k in ("source_id", "period", "accessed", "units")},
         },
+        **(farmer_tables(data_dir) if data_dir is not None else {}),
     }
 
 
@@ -61,7 +68,7 @@ def export(data_dir=DATA, out_dir=OUT):
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     written = {}
-    for name, payload in bundle(load_all(data_dir), climate(data_dir)).items():
+    for name, payload in bundle(load_all(data_dir), climate(data_dir), data_dir).items():
         text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
         (out_dir / name).write_text(text, encoding="utf-8")
         written[name] = len(text.encode("utf-8"))

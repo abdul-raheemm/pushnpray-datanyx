@@ -1,0 +1,11 @@
+crop_id,item,value_low,value_high,unit,applies_to,kind,source_id,source_page,accessed,notes
+gcot23_saline,paired_rows,30,180,cm,"rainfed desi cotton, Bhal & Coastal and North-West zones (AAU)",recommendation,aau_tech_developed,Recommendation 3,2026-11-29,'paired row of 30-180-30 cm and plant to plant distance 30 cm'
+gcot23_saline,plant_spacing,30,30,cm,"rainfed desi cotton, Bhal & Coastal and North-West zones (AAU)",recommendation,aau_tech_developed,Recommendation 3,2026-11-29,
+csc057_saline,paired_rows,30,180,cm,"rainfed desi cotton, Bhal & Coastal and North-West zones (AAU)",recommendation,aau_tech_developed,Recommendation 3,2026-11-29,
+csc057_saline,plant_spacing,30,30,cm,"rainfed desi cotton, Bhal & Coastal and North-West zones (AAU)",recommendation,aau_tech_developed,Recommendation 3,2026-11-29,
+wheat_krl,seed_rate,100,100,kg/ha,KRL 210,recommendation,icar_krl210_farmer,text,2026-11-29,'recommended seed rate of 100 kg/ha with 22 cm row spacing'
+wheat_krl,row_spacing,22,22,cm,KRL 210,recommendation,icar_krl210_farmer,text,2026-11-29,
+wheat_krl,maturity,143,143,days,KRL 210,recommendation,psa_krl210,Key features,2026-11-29,'matures in 143 days'
+wheat_krl,sowing_month,11,11,month,KRL 210,farmer_practice,icar_krl210_farmer,text,2026-11-29,"One farmer's practice: 'first to second week of November', zero or reduced tillage"
+wheat_krl,irrigations,1,2,count,KRL 210,farmer_practice,icar_krl210_farmer,table,2026-11-29,Farmer's practice 1-2 irrigations vs 3-4 for other farmers
+mustard_cs,maturity,130,132,days,CS 52,recommendation,cssri_varieties,CS 52,2026-11-29,'about 130-132 days'

@@ -20,7 +20,7 @@ def page():
 def test_engine_and_real_data_are_inlined(page):
     assert "/*@ENGINE@*/" not in page and "/*@DATA@*/" not in page and "CropwiseEngine = factory()" in page
     data = json.loads(re.search(r"window\.CROPWISE_DATA = (.*?);</script>", page, re.S).group(1))
-    assert set(data) == {"crops", "districts", "sensitive", "reclaim", "backtest", "sources", "meta"}
+    assert set(data) == {"crops", "districts", "sensitive", "reclaim", "backtest", "sources", "meta", "seeds", "kvks", "practices"}
     assert len(data["districts"]) == 15 and any(c["tables"] for c in data["crops"])
     assert "sample" not in (bd.APP / "dashboard.template.html").read_text(encoding="utf-8").lower()   # no placeholder values left
 

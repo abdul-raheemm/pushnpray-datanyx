@@ -15,7 +15,8 @@ def load(out, name):
 
 def test_bundle_files_and_size(tmp_path):
     written = ex.export(FIXTURES, tmp_path)
-    assert set(written) == {"crops.json", "districts.json", "sensitive.json", "reclaim.json", "backtest.json", "sources.json", "meta.json"}
+    assert set(written) == {"crops.json", "districts.json", "sensitive.json", "reclaim.json", "backtest.json", "sources.json", "meta.json",
+                            "seeds.json", "kvks.json", "practices.json"}
     assert sum(written.values()) < 1_000_000
 
 

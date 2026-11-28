@@ -31,7 +31,7 @@ REQUIRED = ("/*@ENGINE@*/", "/*@DATA@*/null")
 def build(template="dashboard.template.html", data_dir=DATA):
     """Return the page fragment (for the artifact publish) with every slot in the template filled."""
     page = (APP / template).read_text(encoding="utf-8")
-    data = {k.removesuffix(".json"): v for k, v in bundle(load_all(data_dir), climate(data_dir)).items()}
+    data = {k.removesuffix(".json"): v for k, v in bundle(load_all(data_dir), climate(data_dir), data_dir).items()}
     slots = {
         "/*@ENGINE@*/": (APP / "engine.js").read_text(encoding="utf-8"),
         "/*@WORLD@*/": (APP / "world.js").read_text(encoding="utf-8"),

@@ -95,3 +95,15 @@ def test_mustard_estimate_uses_its_stated_sources(crops):
     assert (m["ece_threshold_dsm"], m["ece_slope_pct_per_dsm"]) == (9.0, 14)         # CSSRI CS 52 limit; B. campestris slope
     assert (m["yield_low_t_ha"], m["yield_high_t_ha"]) == (1.5, 1.6)                 # 15-16 q/ha on salt-affected soil
     assert (m["price_p10_rs_t"], m["price_p90_rs_t"]) == (62000, 66130)              # MSP RMS 2026-27 to 2027-28
+
+
+def test_kvks_and_practices_point_at_real_districts_and_crops(real):
+    import csv
+    def rows(name):
+        with open(DATA / name, encoding="utf-8") as f:
+            return list(csv.DictReader(f))
+    kvks, practices = rows("kvk_gujarat.csv"), rows("crop_practices.csv")
+    assert kvks and all(k["district_old_unit"] in real.districts for k in kvks)
+    assert all(k["phone"] or k["email"] or k["address"] for k in kvks)              # something to contact them by
+    crop_ids = {c["crop_id"] for c in real.crops}
+    assert practices and all(p["crop_id"] in crop_ids for p in practices)

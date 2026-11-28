@@ -50,6 +50,17 @@ h2 .done{font-size:14px;color:var(--accent-ink);font-weight:600}
 .tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:6px;background:#FFF4D6;color:var(--warn)}
 .warnline{color:var(--bad);font-size:16px}
 .note{font-size:14px;color:var(--muted)}
+details.more{border-top:1px solid var(--line);padding-top:8px}
+details.more summary{cursor:pointer;font-weight:700;color:var(--accent-ink);min-height:44px;display:flex;align-items:center}
+.facts{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:16px}
+.facts li{display:grid;grid-template-columns:1fr;gap:0}
+.facts .src{font-size:12px;color:var(--muted)}
+.facts .farmer{font-size:12px;color:var(--warn)}
+.place{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:4px;font-size:16px}
+.place b{font-size:18px}
+.place .tel{font:500 16px var(--mono);color:var(--accent-ink);text-decoration:none}
+.place .muted{color:var(--muted);font-size:14px}
+.copy{all:unset;cursor:pointer;font-size:14px;color:var(--accent-ink);text-decoration:underline;justify-self:start;min-height:32px}
 .err{color:var(--bad);font-weight:600}
 </style>
 
@@ -117,6 +128,17 @@ const GU = {
   estimate: 'અંદાજ: ઓછા પુરાવા', rainShort: 'માત્ર વરસાદથી પૂરતું પાણી નહીં મળે; પિયતની વ્યવસ્થા કરો.',
   approx: 'ક્ષારનું સ્તર અંદાજિત છે. સાચી સલાહ માટે માટી ચકાસણી કરાવો.', none: 'આ જમીન માટે પૂરતા પુરાવા સાથે કોઈ પાક નથી. માટી ચકાસણી કરાવો.',
   footer: 'આ સલાહ ICAR-CSSRI, FAO અને બજાર ભાવના આંકડા પરથી છે. આંકડા હેક્ટર દીઠ છે.',
+  more: 'વધુ જાણો: પાકની માહિતી અને ખેતી', facts: 'પાકની માહિતી', tips: 'ખેતીની સલાહ', noTips: 'આ પાક માટે ખાતરીપૂર્વકની ખેતી-સલાહ હજી અમારી પાસે નથી; તમારા KVKને પૂછો.',
+  seasonOf: 'ઋતુ', saltOk: 'આટલા ક્ષાર સુધી ઉત્પાદન ઘટતું નથી', saltMax: 'આનાથી વધુ ક્ષારમાં ન વાવો', waterNeed: 'પાણીની જરૂર (ઋતુ દીઠ)',
+  normalYield: 'સામાન્ય જમીનમાં ઉત્પાદન', grade: 'પુરાવાનું સ્તર',
+  item: { seed_rate: 'બિયારણ દર', row_spacing: 'હાર વચ્ચે અંતર', paired_rows: 'જોડિયા હાર (હાર-ગાળો-હાર)', plant_spacing: 'છોડ વચ્ચે અંતર',
+    maturity: 'પાકવાનો સમય', sowing_month: 'વાવણીનો મહિનો', irrigations: 'પિયતની સંખ્યા' },
+  unit: { 'kg/ha': 'કિ.ગ્રા./હેક્ટર', cm: 'સે.મી.', days: 'દિવસ', count: 'વખત', mm: 'મિમી', 't/ha': 'ટન/હેક્ટર' },
+  month: ['', 'જાન્યુઆરી', 'ફેબ્રુઆરી', 'માર્ચ', 'એપ્રિલ', 'મે', 'જૂન', 'જુલાઈ', 'ઑગસ્ટ', 'સપ્ટેમ્બર', 'ઑક્ટોબર', 'નવેમ્બર', 'ડિસેમ્બર'],
+  farmerPractice: 'એક ખેડૂતનો અનુભવ, ભલામણ નહીં', source: 'સ્ત્રોત',
+  seedTitle: 'બિયારણ અને સલાહ ક્યાંથી મળશે', yourKvk: 'તમારા જિલ્લાનું કૃષિ વિજ્ઞાન કેન્દ્ર (KVK)', nearKvk: 'તમારા વિસ્તારના અન્ય KVK',
+  noKvk: 'તમારા જિલ્લાના KVKની વિગત હજી અમારી યાદીમાં નથી.', seedFrom: 'આ જાતનું બિયારણ (વિકસાવનાર સંસ્થા)', call: 'ફોન', mail: 'ઇમેઇલ',
+  copy: 'નંબર કૉપિ કરો', copied: 'કૉપિ થયું', askFirst: 'જતાં પહેલાં ફોન કરીને પૂછો; બિયારણ મળશે જ એવી ખાતરી નથી.',
 };
 const T = (k) => k.split('.').reduce((o, p) => o && o[p], GU);
 document.querySelectorAll('[data-t]').forEach((el) => (el.textContent = T(el.dataset.t)));
@@ -179,14 +201,68 @@ function advise() {
       ${r.evidence_grade === 'E' ? `<span class="tag">${esc(GU.estimate)}</span>` : ''}
       <p>${esc(GU.typical)} <span class="money">${rs(r.sim.p50_rs_ha)}</span></p>
       <p>${esc(GU.bad)} <b>${rs(r.sim.p10_rs_ha)}</b> · ${esc(GU.loss)} <b>${Math.round(r.sim.prob_loss * 100)}%</b></p>
-      ${w && w.short ? `<p class="warnline">${esc(GU.rainShort)}</p>` : ''}</div>`;
+      ${w && w.short ? `<p class="warnline">${esc(GU.rainShort)}</p>` : ''}
+      ${moreHtml(c)}</div>`;
   });
   $('#result').innerHTML = `<h2>${esc(GU.results)}<span class="en">Crops for this land</span></h2>
     ${cards.join('') || `<p>${esc(GU.none)}</p>`}
-    ${site.approximate ? `<p class="note">${esc(GU.approx)}</p>` : ''}`;
+    ${site.approximate ? `<p class="note">${esc(GU.approx)}</p>` : ''}
+    ${seedHtml(d, rec.ranked.slice(0, 3))}`;
+  document.querySelectorAll('#result .copy').forEach((b) => (b.onclick = () => {
+    navigator.clipboard.writeText(b.dataset.copy).then(() => (b.textContent = GU.copied), () => (b.textContent = b.dataset.copy));
+  }));
   $('#result').hidden = false;
   $('#result').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
+// Crop facts come straight from crop_master / crop_water; tips from crop_practices.csv (each with its source).
+const SRC = Object.fromEntries(D.sources.map((s) => [s.source_id, s]));
+const srcName = (id) => esc(SRC[id] ? SRC[id].publisher || SRC[id].title : id);
+const range = (lo, hi) => (lo == null ? '' : hi != null && hi !== lo ? `${lo}–${hi}` : `${lo}`);
+function moreHtml(c) {
+  const seasons = (c.seasons || []).map((s) => (GU.season[s] ? GU.season[s][0] : s)).join(', ');
+  const facts = [
+    seasons && [GU.seasonOf, seasons],
+    c.ece_threshold_dsm != null && [GU.saltOk, `ECe ${c.ece_threshold_dsm} dS/m`],
+    c.ece_max_dsm != null && [GU.saltMax, `ECe ${c.ece_max_dsm} dS/m`],
+    c.water_low_mm != null && [GU.waterNeed, `${range(c.water_low_mm, c.water_high_mm)} ${GU.unit.mm}`],
+    c.yield_low_t_ha != null && [GU.normalYield, `${range(c.yield_low_t_ha, c.yield_high_t_ha)} ${GU.unit['t/ha']}`],
+    [GU.grade, c.evidence_grade],
+  ].filter(Boolean);
+  const tips = D.practices.filter((p) => p.crop_id === c.crop_id).map((p) => {
+    const val = p.item === 'sowing_month' ? range(GU.month[p.value_low], p.value_high !== p.value_low ? GU.month[p.value_high] : null)
+      : p.item === 'paired_rows' ? `${p.value_low}-${p.value_high}-${p.value_low} ${GU.unit.cm}` : `${range(p.value_low, p.value_high)} ${GU.unit[p.unit] || p.unit}`;
+    return `<li><span><b>${esc(GU.item[p.item] || p.item)}:</b> ${esc(val)}</span>
+      ${p.kind === 'farmer_practice' ? `<span class="farmer">${esc(GU.farmerPractice)}</span>` : ''}
+      <span class="src">${esc(GU.source)}: ${srcName(p.source_id)} · ${esc(p.applies_to)}</span></li>`;
+  });
+  return `<details class="more"><summary>${esc(GU.more)}</summary>
+    <h4>${esc(GU.facts)}</h4><ul class="facts">${facts.map(([k, v]) => `<li><span><b>${esc(k)}:</b> ${esc(v)}</span></li>`).join('')}
+      <li><span class="src">${esc(GU.source)}: ${srcName(c.source_id)}</span></li></ul>
+    <h4>${esc(GU.tips)}</h4>${tips.length ? `<ul class="facts">${tips.join('')}</ul>` : `<p class="note">${esc(GU.noTips)}</p>`}</details>`;
+}
+
+// Where to ask: the district's own KVK first, then other KVKs in the same region, then each variety's developer.
+function placeHtml(name, lines, phone, email) {
+  const first = (phone || '').split(';')[0].trim();
+  return `<div class="place"><b>${esc(name)}</b>${lines.filter(Boolean).map((l) => `<span class="muted">${esc(l)}</span>`).join('')}
+    ${first ? `<span>${esc(GU.call)}: <a class="tel" href="tel:${esc(first.replace(/\s/g, ''))}">${esc(phone)}</a></span>
+      <button type="button" class="copy" data-copy="${esc(first)}">${esc(GU.copy)}</button>` : ''}
+    ${email ? `<span>${esc(GU.mail)}: <span class="tel" style="user-select:all">${esc(email)}</span></span>` : ''}</div>`;
+}
+function seedHtml(d, ranked) {
+  const mine = D.kvks.filter((k) => k.district_old_unit === d.district_old_unit);
+  const region = D.kvks.filter((k) => k.district_old_unit !== d.district_old_unit && byName[k.district_old_unit]?.region_id === d.region_id);
+  const kvk = (k) => placeHtml(k.kvk, [k.address, k.host], k.phone, k.email);
+  const varieties = ranked.map((r) => [r, D.seeds.find((s) => r.variety && (s.variety.includes(r.variety.split(' ')[0]) || r.variety.includes(s.variety.split(' ')[0])) && s.crop.toLowerCase().includes(r.crop.split(' ').pop().toLowerCase()))]).filter(([, s]) => s);
+  return `<h2>${esc(GU.seedTitle)}<span class="en">Where to get seed and advice</span></h2>
+    <h3 style="margin:0;font-size:18px">${esc(GU.yourKvk)}</h3>
+    ${mine.length ? mine.map(kvk).join('') : `<p class="note">${esc(GU.noKvk)}</p>`}
+    ${region.length ? `<h3 style="margin:0;font-size:18px">${esc(GU.nearKvk)}</h3>${region.map(kvk).join('')}` : ''}
+    ${varieties.length ? `<h3 style="margin:0;font-size:18px">${esc(GU.seedFrom)}</h3>${varieties.map(([r, s]) =>
+      placeHtml(`${GU.crop[r.crop_id] || r.crop}: ${s.source_name}`, [s.district], '', s.contact.split(' ')[0])).join('')}` : ''}
+    <p class="note">${esc(GU.askFirst)} KVK: ${srcName('jau_kvk')}, ${srcName('sdau_kvk')}, ${srcName('aau_kvk')}.</p>`;
+}
+
 $('#go').onclick = advise;
 $('#go').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); advise(); } };
 

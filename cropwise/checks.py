@@ -32,6 +32,10 @@ SCHEMAS = {
                             "accessed", "notes"],
     "crop_water.csv": ["commodity", "water_low_mm", "water_high_mm", "basis", "evidence_grade",
                        "source_id", "source_page", "accessed", "notes"],
+    "kvk_gujarat.csv": ["kvk", "district_old_unit", "district_new", "host", "address", "phone", "email", "page_url",
+                        "source_id", "accessed", "verified", "notes"],
+    "crop_practices.csv": ["crop_id", "item", "value_low", "value_high", "unit", "applies_to", "kind", "source_id",
+                           "source_page", "accessed", "notes"],
     "seed_sources.csv": ["crop", "variety", "source_name", "source_type", "district", "contact", "maps_url",
                          "last_verified", "verified_by", "notes"],
 }
@@ -50,6 +54,7 @@ ENUMS = {
     "verified": {"yes", "UNVERIFIED"},
     "coastal": {"yes", "no", "verify"},
     "is_food": {"yes", "no"},
+    "kind": {"recommendation", "farmer_practice"},
     "source_type": {"official", "peer-reviewed", "portal", "news", "dataset", "other"},
 }
 # Same column name, different meaning in one file: seed_sources.source_type is the kind of institution.
