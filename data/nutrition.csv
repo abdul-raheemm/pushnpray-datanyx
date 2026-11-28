@@ -1,10 +1,10 @@
 commodity,food_part,edible_fraction,energy_kcal_100g,protein_g_100g,iron_mg_100g,zinc_mg_100g,ifct_code,source_id,source_page,accessed,notes
-wheat,grain,,322.3,10.59,3.97,2.85,A020,ifct_2017,"Table 1 (proximates), Table 5 (minerals)",2026-11-28,"Energy converted from 1347 kJ/100 g to kcal: 1347 / 4.18"
-bajra,grain,,348.3,10.96,6.42,2.76,A003,ifct_2017,"Table 1 (proximates), Table 5 (minerals)",2026-11-28,"Energy converted from 1456 kJ/100 g to kcal: 1456 / 4.18"
-mustard,seed,,510.0,19.51,13.49,4.03,H013,ifct_2017,"Table 1 (proximates), Table 5 (minerals)",2026-11-28,"Energy converted from 2132 kJ/100 g to kcal: 2132 / 4.18"
-dill_seed,seed,,,,,,,ifct_2017,"Tables searched; item absent",2026-11-28,"insufficient data: no dill seed row found in IFCT 2017"
-cumin,seed,,304.8,13.91,20.58,4.29,G025,ifct_2017,"Table 1 (proximates), Table 5 (minerals)",2026-11-28,"Energy converted from 1274 kJ/100 g to kcal: 1274 / 4.18"
-groundnut,seed,,520.6,23.65,3.44,3.18,H012,ifct_2017,"Table 1 (proximates), Table 5 (minerals)",2026-11-28,"Energy converted from 2176 kJ/100 g to kcal: 2176 / 4.18"
-chickpea,whole seed,,287.3,18.77,6.78,3.37,B002,ifct_2017,"Table 1 (proximates), Table 5 (minerals)",2026-11-28,"Energy converted from 1201 kJ/100 g to kcal: 1201 / 4.18"
-rice,grain,,356.7,7.94,0.65,1.21,A015,ifct_2017,"Table 1 (proximates), Table 5 (minerals)",2026-11-28,"Energy converted from 1491 kJ/100 g to kcal: 1491 / 4.18"
-Salicornia,leaves,,,,,,,ifct_2017,"Tables searched; item absent",2026-11-28,"insufficient data: no Salicornia row found in IFCT 2017"
+wheat,grain,1.0,322.3,10.59,3.97,2.85,A020,ifct_2017,"Table 1 (proximates), Table 5 (minerals)",2026-11-28,Energy converted from 1347 kJ/100 g to kcal: 1347 / 4.18 | edible_fraction 1.0: grain yield is the eaten part and IFCT values are per 100 g of whole grain; milling losses not modelled (our definition).
+bajra,grain,1.0,348.3,10.96,6.42,2.76,A003,ifct_2017,"Table 1 (proximates), Table 5 (minerals)",2026-11-28,Energy converted from 1456 kJ/100 g to kcal: 1456 / 4.18 | edible_fraction 1.0: grain yield is the eaten part and IFCT values are per 100 g of whole grain; milling losses not modelled (our definition).
+mustard,seed,,510.0,19.51,13.49,4.03,H013,ifct_2017,"Table 1 (proximates), Table 5 (minerals)",2026-11-28,Energy converted from 2132 kJ/100 g to kcal: 2132 / 4.18
+dill_seed,seed,,,,,,,ifct_2017,Tables searched; item absent,2026-11-28,insufficient data: no dill seed row found in IFCT 2017
+cumin,seed,,304.8,13.91,20.58,4.29,G025,ifct_2017,"Table 1 (proximates), Table 5 (minerals)",2026-11-28,Energy converted from 1274 kJ/100 g to kcal: 1274 / 4.18
+groundnut,seed,,520.6,23.65,3.44,3.18,H012,ifct_2017,"Table 1 (proximates), Table 5 (minerals)",2026-11-28,Energy converted from 2176 kJ/100 g to kcal: 2176 / 4.18
+chickpea,whole seed,,287.3,18.77,6.78,3.37,B002,ifct_2017,"Table 1 (proximates), Table 5 (minerals)",2026-11-28,Energy converted from 1201 kJ/100 g to kcal: 1201 / 4.18
+rice,grain,,356.7,7.94,0.65,1.21,A015,ifct_2017,"Table 1 (proximates), Table 5 (minerals)",2026-11-28,Energy converted from 1491 kJ/100 g to kcal: 1491 / 4.18
+Salicornia,leaves,,,,,,,ifct_2017,Tables searched; item absent,2026-11-28,insufficient data: no Salicornia row found in IFCT 2017
