@@ -1,67 +1,52 @@
 # Data (no database: CSV files in `data/`)
 
-There is no DB server. The engine reads CSVs from `data/` and validates them on load (`cropwise/data.py`).
+There is no DB server. The engine reads CSVs from `data/`. `scripts/check_data.py` validates them before every commit.
+
+> **Collecting data? Use [DATA_RETRIEVAL.md](DATA_RETRIEVAL.md).** It has a step-by-step card and a copy-paste AI prompt for every file below.
 
 ## 1. Conventions
-- File names: `snake_case.csv`. Column names: `snake_case`, with the **unit as a suffix** (`_dsm`, `_t_ha`, `_rs_t`, `_rs_ha`, `_ha`, `_days`, `_pct`).
-- Ranges use `_low` / `_mode` / `_high` columns. Don't put ranges as text in one cell.
-- Dates are ISO `YYYY-MM-DD`.
-- An empty cell means **unknown**. Never write 0 to mean unknown.
-- Every row has `source_url`, `source_date`, `evidence_grade` (A/B/C/D) and `verified` (`yes` / `UNVERIFIED`).
-- Unit conversion (q/ha → t/ha, lakh ha → ha, vigha → ha) happens only in `cropwise/units.py`.
+- **Names:** files are `snake_case.csv`. Columns are `snake_case`, with the **unit as a suffix** (`_dsm`, `_t_ha`, `_rs_t`, `_rs_ha`, `_100g`, `_days`, `_pct_per_dsm`).
+- **Ranges:** use `_low` / `_high` columns (or `p10/p50/p90` for prices). Never put a range as text in one cell.
+- **Dates:** ISO `YYYY-MM-DD`.
+- **Unknown values:** an empty cell means unknown. Never write 0 to mean unknown.
+- **Sources:** every row has a `source_id` that exists in `sources.csv`, plus `source_page` and `accessed` where the file has them.
+- **Joins:** files join on `commodity` (crop_master ↔ prices, costs, nutrition) and `district_old_unit` (district files).
+- **Units:** the engine converts units only in `cropwise/units.py`. Collectors convert to the column's unit and note the original in `notes`.
 
 ## 2. Files
-| File | Purpose | Owner | Status |
-| ---- | ------- | ----- | ------ |
-| `gujarat_salt_affected_by_district.csv` | District saline/sodic/total ha, old 15-district boundaries | A | Done (from CSSRI manual Table 2). `coastal_assumed` is our own guess, so verify it |
-| `gujarat_area_estimates.csv` | Competing state totals for the range KPI | A | Done (from the data brief) |
-| `crop_master.csv` | One row per crop × variety × soil type | A | Header only, fill from data brief §4 |
-| `seed_sources.csv` | Verified "where to ask for seed" rows | D | Header only |
-| `backtest_trials.csv` | Published trial results for the back-test | A | To create |
-| `cache/` | Cached API responses (NASA POWER, prices) | B | To create |
+The exact column lists live in `scripts/check_data.py` (`SCHEMAS`) and in each card of DATA_RETRIEVAL.md.
 
-## 3. `crop_master.csv` schema
-| Column | Type | Notes |
-| ------ | ---- | ----- |
-| crop_id | str | slug, for example `desi_cotton_gcot23_saline` |
-| crop, variety, scientific_name | str | |
-| soil_type | saline / sodic / both | the gate uses this |
-| ece_threshold_dsm, ece_slope_pct_per_dsm | float | Maas-Hoffman; note it if calibrated from only 2 points |
-| ece_max_dsm | float | hard drop above this |
-| ph_max, esp_max | float | sodic gate |
-| water_need | low / medium / high | |
-| season | kharif / rabi / zaid / perennial | |
-| duration_days | int | |
-| region_validated | str | where the trial was done |
-| yield_low_t_ha, yield_high_t_ha | float | normal (non-stressed) yield |
-| price_low_rs_t, price_mode_rs_t, price_high_rs_t | float | triangular |
-| price_source, price_date | str | |
-| cost_low_rs_ha, cost_high_rs_ha | float | |
-| cost_source | str | |
-| edible_fraction | float 0–1 | |
-| energy_kcal_per_100g, protein_g_per_100g | float | nutrition |
-| nutrition_source | str | |
-| evidence_grade | A/B/C/D | |
-| source_url, source_date | str | main agronomic source |
-| verified | yes / UNVERIFIED | |
-| notes | str | caveats |
+| File | Purpose | Feeds (dashboard part) | Owner | Status | How to fill |
+| ---- | ------- | ---------------------- | ----- | ------ | ----------- |
+| `gujarat_salt_affected_by_district.csv` | District saline/sodic/total ha, old 15 districts | map, bars, KPIs | A | Done (CSSRI Table 2) | — |
+| `gujarat_area_estimates.csv` | Competing state totals | KPI range | A | Done | — |
+| `sources.csv` | Every source: id, title, url, type, accessed | all | D | 14 rows | [card 1](DATA_RETRIEVAL.md) |
+| `crop_master.csv` | Crops: salt tolerance, yield, season, grade | gate, yield curve, crop detail | A | Header only | [card 2](DATA_RETRIEVAL.md) |
+| `fao_tolerance.csv` | FAO threshold/slope for common crops | warnings, reclaim vs switch | A | 1 row | [card 3](DATA_RETRIEVAL.md) |
+| `prices_gujarat.csv` | Mandi price P10/P50/P90, MSP | economics, market panel | B/D | Header only | [card 4](DATA_RETRIEVAL.md) |
+| `costs_gujarat.csv` | Cost of cultivation Rs/ha | economics, reclaim vs switch | D | Header only | [card 5](DATA_RETRIEVAL.md) |
+| `nutrition.csv` | kcal, protein, iron, zinc per 100 g | nutrition per ha | D | Header only | [card 6](DATA_RETRIEVAL.md) |
+| `reclamation.csv` | Gypsum, drainage, subsidy (long format) | reclaim vs switch, impact planner | A | Header only | [card 7](DATA_RETRIEVAL.md) |
+| `district_meta.csv` | HQ lat/lon, region, coastal, mandis | map, district profile, markets | B | Header only | [card 8](DATA_RETRIEVAL.md) |
+| `backtest_trials.csv` | Published trials with ECe + yield | back-test | A | 2 rows | [card 9](DATA_RETRIEVAL.md) |
+| `seed_sources.csv` | Verified seed contacts | seed list (optional) | D | Header only | [card 10](DATA_RETRIEVAL.md) |
+| `climate_gujarat.json` | NASA POWER monthly normals | climate panel | B | Script pending | [card 11](DATA_RETRIEVAL.md) |
 
-**Engine rule:** a row with any of threshold, slope, yield, price or cost missing is **not scored**. It is returned as grade D, "insufficient data".
+## 3. Engine rules tied to the data
+- **Scoring:** a crop is scored only if `crop_master` has threshold, slope and yield, **and** its `commodity` has a price row and a cost row. Otherwise it is shown as grade D, "insufficient data". The checker refuses an A–C crop row that is missing threshold, slope, yield or source.
+- **Saline vs sodic:** `soil_type` drives the gate. Never apply saline thresholds to sodic soil without saying so.
+- **Nutrition:** only crops with `is_food = yes` and a nutrition row get a per-hectare figure. Non-food crops are labelled "non-food".
 
-## 4. `seed_sources.csv` schema
-`crop, variety, source_name, source_type (ICAR/NSC/state corp/KVK/SAU), district, contact, maps_url, last_verified, verified_by, notes`
-
-Only rows with `last_verified` filled are shown.
+## 4. `seed_sources.csv`
+`source_type` is one of ICAR, NSC, state corp, KVK or SAU. Only rows with `last_verified` filled are shown. Use institution contacts only.
 
 ## 5. Boundaries
-The district table uses the **old 15-district** structure. Options (decision open, owner B):
-1. Draw the map with old-district boundaries (best match to the data).
-2. Dissolve current districts back into the old ones.
-
-Never split an old district's number across new ones without a stated rule. Boundary sources: Data{Meet} (ODbL), GADM (check licence), OSM.
+The district table uses the **old 15-district** structure. The map uses bubbles at district HQs (DECISIONS #11). Never split an old district's number across new districts without a stated rule.
 
 ## 6. Adding data
-1. Put the source in `research/` first, if it's new.
-2. Add the row with all source columns.
-3. Run `pytest tests/test_data.py` (it validates the schema).
-4. Note it in your team file.
+1. Follow the card for your file in [DATA_RETRIEVAL.md](DATA_RETRIEVAL.md).
+2. Add any new source to `sources.csv`.
+3. Run `python scripts/check_data.py` until it says "all good".
+4. Note what you added in your team file, under "Data I added".
+
+**Adding a brand-new file:** add its columns to `SCHEMAS` in `scripts/check_data.py`, to this page, and to a new card in DATA_RETRIEVAL.md, all in the same commit.

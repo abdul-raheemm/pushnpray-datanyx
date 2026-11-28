@@ -47,6 +47,18 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`
 | 16 | Deploy (HTTPS) + secrets | lead | Syed | todo | 6 | |
 | 17 | Update deck with screenshots + backup video | D | | todo | 7 | |
 | 18 | Fix teammate-doc issues (research/README) | D | | todo | | |
+| 19 | Data retrieval kit (playbook, templates, checker) | lead | Syed | review | | docs/DATA_RETRIEVAL.md |
+| 20 | Fill `crop_master.csv` | A | | todo | 19 | how: DATA_RETRIEVAL.md card 2 |
+| 21 | Fill `fao_tolerance.csv` | A | | todo | 19 | how: card 3 |
+| 22 | Fill `prices_gujarat.csv` (CEDA download → P10/P50/P90) | B/D | | todo | 19 | how: card 4 |
+| 23 | Fill `costs_gujarat.csv` | D | | todo | 19 | how: card 5 |
+| 24 | Fill `nutrition.csv` (IFCT 2017) | D | | todo | 19 | how: card 6 |
+| 25 | Fill `reclamation.csv` | A | | todo | 19 | how: card 7 |
+| 26 | Fill `district_meta.csv` | B | | todo | 19 | how: card 8 |
+| 27 | Add Gujarat trials to `backtest_trials.csv` | A | | todo | 19 | how: card 9 |
+| 28 | Climate fetch script (NASA POWER) | B | | todo | | how: card 11 |
+| 29 | Python engine `cropwise/` + JSON export + tests | A | | todo | 20–25 | plan §D step 2 |
+| 30 | Dashboard: load real JSON; add reclaim, impact, markets, climate | B | | todo | 29 | plan §D step 4 |
 
 ## Blockers (anyone adds, owner clears)
 - [ ] Gujarati speaker needed for templates, glossary and recordings. Who?

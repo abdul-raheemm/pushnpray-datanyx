@@ -9,6 +9,7 @@ Hackathon: AgroTech track, Problem Statement 1802 ("Blue-Green Agriculture"). Te
 1. Read [AGENTS.md](AGENTS.md). It holds the rules for people and AI tools in this repo.
 2. Read [docs/CONTEXT.md](docs/CONTEXT.md) for the one-screen overview.
 3. Read [docs/team/TEAM.md](docs/team/TEAM.md) to see who is doing what right now.
+4. **Helping with data?** Start at [docs/DATA_RETRIEVAL.md](docs/DATA_RETRIEVAL.md). Pick a file, paste the prompt into your AI tool, check the numbers, then run `python scripts/check_data.py`.
 
 ## Folder structure
 ```text

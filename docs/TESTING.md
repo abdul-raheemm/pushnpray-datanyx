@@ -29,12 +29,14 @@ Record 15–20 real Gujarati sentences. If most slots aren't extracted correctly
 ## 5. Commands
 ```text
 pip install -r requirements.txt
+python scripts/check_data.py   # data files: headers, sources, numbers
 pytest -q
 ruff check .
 streamlit run app/Home.py
 ```
 
 ## 6. Pre-demo checklist
+- [ ] `python scripts/check_data.py` says "all good"
 - [ ] `pytest` green
 - [ ] Deployed link opens on a phone and a laptop
 - [ ] Mic works on HTTPS (or the fallback shows)

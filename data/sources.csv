@@ -1,0 +1,15 @@
+source_id,title,url,publisher,year,source_type,accessed,notes
+cssri_manual_2017,ICAR-CSSRI RRS Bharuch Technical Manual 2017/07: Reclamation and Management of Salt-affected Soils,https://krishi.icar.gov.in/jspui/bitstream/123456789/10792/1/Reclamation%20and%20Management.pdf,ICAR-CSSRI,2017,official,2026-11-28,"District table (Table 2), crops, halophytes"
+icar_gcot23,ICAR news: Herbaceum cotton for saline soils of Gujarat,https://icar.org.in/node/2251,ICAR,,official,2026-11-28,G Cot 23 trial yields
+psa_csc057,PSA livelihood portal: CSC-057,https://www.psa.gov.in/livelihood/10130,Office of the PSA,,portal,2026-11-28,
+psa_csc025,PSA livelihood portal: CSC-025,https://psa.gov.in/livelihood/10129,Office of the PSA,,portal,2026-11-28,
+fao_id29,"FAO Irrigation and Drainage Paper 29, Table A1.1 crop salt tolerance",https://www.fao.org/3/Y4263E/y4263e0e.htm,FAO,1985,official,2026-11-28,
+chinchmalatpure_iscar,Chinchmalatpure: Assessment and management of natural resources of coastal Gujarat,https://epubs.icar.org.in/index.php/JISCAR/article/view/89000,J. Indian Soc. Coastal Agric. Res.,,peer-reviewed,2026-11-28,
+aaz_gis,GIS database of salt-affected soils of western and central India,https://epubs.icar.org.in/index.php/AAZ/article/view/63743/26256,Agropedology,,peer-reviewed,2026-11-28,
+indiaspend_ingress,IndiaSpend: Gujarat agriculture under stress from saltwater ingress,https://www.indiaspend.com/agriculture/in-gujarat-agriculture-in-stress-due-to-saltwater-ingress-882484,IndiaSpend,,news,2026-11-28,Grade C at best
+tatatrusts_2023,Tata Trusts Horizons: No longer at sea,https://horizons.tatatrusts.org/2023/april/tata-trusts-horizons-no-longer-at-sea-cspc.html,Tata Trusts,2023,news,2026-11-28,Grade C at best
+pmc_kachchh_halophytes,Halophytes of Kachchh (PMC10541406),https://pmc.ncbi.nlm.nih.gov/articles/PMC10541406,PMC,,peer-reviewed,2026-11-28,
+isric_salinity,ISRIC global soil salinity map,https://data.isric.org/geonetwork/srv/api/records/c59d0162-a258-4210-af80-777d7929c512,ISRIC,,dataset,2026-11-28,"1 km, CC BY 4.0"
+nasa_power,NASA POWER API,https://power.larc.nasa.gov/docs/services/api/,NASA,,dataset,2026-11-28,
+agmarknet_datagov,Agmarknet variety-wise daily market prices (data.gov.in),https://www.data.gov.in/resource/variety-wise-daily-market-prices-data-commodity,Govt of India,,dataset,2026-11-28,API resource id UNVERIFIED
+ceda_agmarknet,Ashoka CEDA Agmarknet historical prices,https://agmarknet.ceda.ashoka.edu.in/README.html,Ashoka University CEDA,,dataset,2026-11-28,Check terms

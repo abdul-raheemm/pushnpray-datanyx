@@ -26,6 +26,9 @@ Only you (and your AI) edit this file. Teammates' AIs read it, so keep it curren
 ## Ready for others to use
 - e.g. "`recommend()` works for saline Gujarat; see tests/test_gate.py"
 
+## Data I added
+- [file in data/] — [rows added] — sources checked: yes/no — check_data.py: passed/failed
+
 ## Research I added
 - [file in research/] — [one-line summary]
 

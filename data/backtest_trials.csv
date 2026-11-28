@@ -1,0 +1,3 @@
+crop_id,variety,site,district_old_unit,ece_low_dsm,ece_high_dsm,yield_low_t_ha,yield_high_t_ha,years,source_id,source_page,accessed,notes
+gcot23_saline,G Cot 23,Dhandhuka,Ahmadabad,9.4,10.2,1.7,1.8,,icar_gcot23,news page,2026-11-28,"Seed cotton; from data brief, re-check page"
+csc057_saline,CSC-057,not stated,,9.0,9.0,1.46,1.46,,psa_csc057,listing,2026-11-28,"Source says 14.6 q/ha seed cotton (= 1.46 t/ha); from data brief, re-check page"

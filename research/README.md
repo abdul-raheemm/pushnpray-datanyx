@@ -2,6 +2,8 @@
 
 Research is **input**, not truth. A number becomes truth only when it's copied into `data/` with a source, a date and a grade.
 
+**Rule of thumb:** raw notes and long reading go here. A number you want on the dashboard goes through [docs/DATA_RETRIEVAL.md](../docs/DATA_RETRIEVAL.md) into `data/`.
+
 ## Where to put things
 | Folder | Put here |
 | ------ | -------- |

@@ -1,0 +1,45 @@
+import importlib.util
+from pathlib import Path
+
+spec = importlib.util.spec_from_file_location(
+    "check_data", Path(__file__).resolve().parent.parent / "scripts" / "check_data.py")
+cd = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(cd)
+
+
+def write(dir_, name, rows):
+    header = ",".join(cd.SCHEMAS[name])
+    (dir_ / name).write_text("\n".join([header, *rows]) + "\n", encoding="utf-8")
+
+
+def test_repo_data_passes():
+    assert cd.main() == 0
+
+
+def test_catches_bad_rows(tmp_path, capsys):
+    write(tmp_path, "sources.csv", ["fao29,FAO I&D 29,https://www.fao.org/3/Y4263E/y4263e0e.htm,FAO,1985,official,2026-11-28,"])
+    write(tmp_path, "fao_tolerance.csv", [
+        "Groundnut,Arachis hypogaea,3.2,29,MS,fao29,Table A1.1,2026-11-28,",   # good
+        "Wheat,Triticum,six,7.1,MT,fao29,Table A1.1,2026-11-28,",              # not a number
+        "Barley,Hordeum,8,5,T,missing_src,Table A1.1,2026-11-28,",             # unknown source
+    ])
+    assert cd.main(tmp_path) == 1
+    out = capsys.readouterr().out
+    assert "line 3: ece_threshold_dsm = 'six' is not a number" in out
+    assert "'missing_src' is not in sources.csv" in out
+    assert "line 2" not in out
+
+
+def test_scored_crop_needs_numbers(tmp_path, capsys):
+    write(tmp_path, "sources.csv", ["s1,x,https://x,y,2020,official,2026-11-28,"])
+    row = ["c1", "cotton", "Cotton", "V", "", "saline", "", "", "", "", "", "", "", "", "",
+           "", "", "no", "B", "s1", "", "2026-11-28", "yes", ""]
+    write(tmp_path, "crop_master.csv", [",".join(row)])
+    assert cd.main(tmp_path) == 1
+    assert "set evidence_grade to D" in capsys.readouterr().out
+
+
+def test_wrong_header(tmp_path, capsys):
+    (tmp_path / "nutrition.csv").write_text("commodity,energy\n", encoding="utf-8")
+    assert cd.main(tmp_path) == 1
+    assert "header does not match" in capsys.readouterr().out

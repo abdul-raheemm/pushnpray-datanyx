@@ -13,6 +13,11 @@
 | 9 | 2026-11-28 | Data lives in CSVs under `data/`; no DB server | Speed, transparency | Proposed (Syed to confirm) |
 | 10 | 2026-11-28 | Repo layout and engine contract as in ARCHITECTURE.md / API.md | Parallel work without clashes | Proposed (Syed to confirm) |
 | 11 | 2026-11-28 | Dashboard demo = **HTML/JS prototype** (`app/prototype/`) in a light-green glass style, real data + tagged SAMPLE crop parameters; bubble map on a schematic outline | Closer to the reference design, fastest for the demo; Streamlit stays an option for the engine-backed app | Syed
+| 12 | 2026-11-28 | Dashboard covers **Gujarat only** | Data depth over breadth; matches the voice page | Syed |
+| 13 | 2026-11-28 | Engine = **Python `cropwise/` + JSON export**; page keeps a small JS copy of `ry()`/`simulate()` checked against Python | Testable engine, keeps the static glass dashboard | Syed |
+| 14 | 2026-11-28 | Nutrition per ha = **energy, protein, iron, zinc** (IFCT 2017) | Covers what nutrition programmes track | Syed |
+| 15 | 2026-11-28 | In scope: **reclaim vs switch, government impact planner, market panel, climate panel** | Officials' decisions need them | Syed |
+| 16 | 2026-11-28 | Data is collected via `docs/DATA_RETRIEVAL.md` and validated by `scripts/check_data.py`; schemas live in `SCHEMAS` | Anyone can collect with their AI tool without breaking files | Syed |
 
 ## Open (decide soon)
 - District boundaries: old-district map vs dissolve (owner B)

@@ -17,6 +17,7 @@ Claude Code, Cursor, Codex, Copilot and Windsurf all read this file. `CLAUDE.md`
 | Slides / content | PRD, research/ |
 
 ## 2. Hard rules
+- **Collecting or adding data:** follow `docs/DATA_RETRIEVAL.md`. Use that file's card and its GOLDEN RULES, output only the exact CSV header given there, list the source URL and page for every number, and finish by running `python scripts/check_data.py`. If you can't find a number in a source, leave the cell empty and write `insufficient data`.
 - **Never invent a number.** Every value needs a source URL, a date and an evidence grade (A to D). If any of these is missing, write "insufficient data" or `UNVERIFIED`.
 - **Ranges, not points.** Use explicit units (dS/m, t/ha, q/ha, Rs/ha, Mha, lakh ha). Do unit conversions in code, in one place only (`cropwise/units.py`).
 - **Engine stays UI-free.** `cropwise/` must never import Streamlit. Any change to yield or economics code needs a test.
