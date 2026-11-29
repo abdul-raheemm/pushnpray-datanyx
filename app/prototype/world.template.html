@@ -219,6 +219,7 @@ body:not(.dept) .d-only{display:none!important}
     <div class="modes sheet">
       <div class="seg" role="group" aria-label="Wording"><button type="button" id="m-r" aria-pressed="true">Researcher</button><button type="button" id="m-d" aria-pressed="false">Department</button></div>
       <button type="button" class="tourbtn" id="tourBtn" aria-pressed="false">Tour</button>
+      <button type="button" class="tourbtn" id="askBtn" hidden>Ask Cropwise</button>
       <a class="classic" href="https://claude.ai/artifact/Uaehweu1aqxAuB2KMPSeFZ" target="_blank" rel="noopener">Classic dashboard ↗</a>
     </div>
   </header>
@@ -256,6 +257,7 @@ body:not(.dept) .d-only{display:none!important}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>/*@ENGINE@*/</script>
 <script>/*@WORLD@*/</script>
+<script>/*@AI@*/</script>
 <script>window.CROPWISE_DATA = /*@DATA@*/null;</script>
 <script type="module">
 // Built by scripts/build_dashboard.py from world.template.html; engine.js, world.js and data/*.json are embedded above.
@@ -417,6 +419,10 @@ function select(id, o) {
   el.hidden = false;
   el.querySelector('.close').onclick = () => select(null);
   if (id === 'lab') labWire();
+  const aiBtn = el.querySelector('[data-ai]');
+  if (aiBtn) aiBtn.onclick = () => (aiBtn.dataset.ai === 'brief'
+    ? CropwiseAI.brief({ E, D, site: { district: st.district, soil_type: soilNow(d), ece_low_dsm: st.lo, ece_high_dsm: st.hi } }, el.querySelector('[data-ai-out]'))
+    : CropwiseAI.explain({ E, D, site: siteNow(d), cropId: aiBtn.dataset.crop }, el.querySelector('[data-ai-out]')));
   if (o.focus && world) world.focus(id);
 }
 
@@ -450,7 +456,8 @@ function cropHtml(r, d) {
     ${driversHtml(r, d)}
     ${w ? `<p class="note ${w.short ? 'warn' : ''}"><b>Water.</b> ${esc(w.text)}</p>` : ''}
     ${r.caveats.length ? `<p class="note"><b>Caveats.</b> ${r.caveats.map(esc).join(' ')}</p>` : ''}
-    <div class="links r-only">Sources: ${r.source_ids.map(srcLink).join(' · ')}${c.water_source_id ? ' · ' + srcLink(c.water_source_id) : ''}</div>`;
+    <div class="links r-only">Sources: ${r.source_ids.map(srcLink).join(' · ')}${c.water_source_id ? ' · ' + srcLink(c.water_source_id) : ''}</div>
+    ${AI_ON ? `<div><button type="button" class="cw-ai-btn" data-ai="why" data-crop="${esc(r.crop_id)}">Why this rank? (AI)</button><div data-ai-out style="margin-top:8px"></div></div>` : ''}`;
 }
 
 function fallowHtml() {
@@ -540,6 +547,7 @@ function weatherHtml(d) {
     <div class="links r-only">${srcLink(META.climate?.source_id || 'nasa_power')} · ${esc(META.climate?.period || '')} · coarse grid at the district HQ, indicative.</div>`;
 }
 
+let AI_ON = false;
 function officeHtml(d) {
   const pct = (v) => Math.round(v / d.total_ha * 100), best = rec.ranked[0];
   return `<div><span class="eyebrow">District office · ${esc(REGION_NAME[d.region_id] || '')}</span><h2>${esc(d.district_old_unit)}</h2>
@@ -548,7 +556,8 @@ function officeHtml(d) {
       <div class="cell"><span class="eyebrow">Saline</span><b>${fmt(d.saline_ha)} ha</b></div><div class="cell"><span class="eyebrow">Sodic</span><b>${fmt(d.sodic_ha)} ha</b></div></div>
     <p class="note">${esc(d.district_old_unit)} holds ${(d.total_ha / stateTotal * 100).toFixed(1)}% of Gujarat's salt-affected land, ${pct(d.saline_ha)}% of it saline and ${pct(d.sodic_ha)}% sodic. ${pct(d.sodic_ha) >= 40 ? 'Sodic land usually needs gypsum before cropping; gypsum data is not available yet.' : 'Salt-tolerant crops for saline land are the first option.'}</p>
     ${best ? `<p class="note"><b>Best option for these inputs:</b> ${esc(best.crop)} (${esc(best.variety)}), about ${rs(best.sim.p50_rs_ha)} per hectare in a typical season.</p>` : ''}
-    <div class="links r-only">Areas: ${srcLink('cssri_manual_2017')} Table 2 (old district boundaries) · HQ: ${srcLink('wikipedia_gujarat_district_hqs')}</div>`;
+    <div class="links r-only">Areas: ${srcLink('cssri_manual_2017')} Table 2 (old district boundaries) · HQ: ${srcLink('wikipedia_gujarat_district_hqs')}</div>
+    ${AI_ON ? '<div><button type="button" class="cw-ai-btn" data-ai="brief">Write district brief (AI)</button><div data-ai-out style="margin-top:8px"></div></div>' : ''}`;
 }
 
 function drainageHtml(d) {
@@ -607,6 +616,12 @@ const palette = { haze: tok('--haze'), accent: tok('--accent'), salt: tok('--sal
   wall: '#EEEAE0', concrete: '#B9B4A8', flower: '#E3C033', glass: '#4C6670', metal: '#8F938E', roof: '#7E857F', sack: '#C8A46A', office: '#E2D8C3' };
 
 run('district');
+CropwiseAI.available().then((ok) => {
+  if (!ok) return;
+  AI_ON = true;
+  CropwiseAI.mountAsk({ E, D, trigger: $('#askBtn'), context: () => siteNow(byName[st.district]) });
+  if (st.sel) select(st.sel, { focus: false });
+});
 try {
   const THREE = await import('three');
   const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');

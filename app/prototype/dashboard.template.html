@@ -425,10 +425,12 @@ body:not(.dept) .d-only{display:none!important}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.0/plotly.min.js"></script>
 <script>/*@ENGINE@*/</script>
+<script>/*@AI@*/</script>
 <script>window.CROPWISE_DATA = /*@DATA@*/null;</script>
 <script>
 // Built by scripts/build_dashboard.py: engine.js + data/*.json are embedded above. Edit dashboard.template.html, not dashboard.html.
 const D = window.CROPWISE_DATA, E = window.CropwiseEngine, META = D.meta;
+let AI_ON = false;   // set once /api/health answers (declared first: the first render reads it)
 const DRAWS = { n: 5000 };
 
 // ---------- helpers ----------
@@ -561,7 +563,9 @@ function drawDetail() {
     ${climateBlock(d)}
     <p style="margin:0" class="d-only">${esc(d.name)} has about ${(d.total / 100000).toFixed(1)} lakh ha of salt-affected land, ${mostlySodic ? 'mixed saline and sodic. Sodic land needs different crops and usually gypsum.' : 'mostly saline. Salt-tolerant crops for saline land are the first option.'}</p>
     <p style="margin:0" class="small muted r-only">Areas: ${srcLink('cssri_manual_2017')} Table 2 (old district boundaries). HQ: ${srcLink('wikipedia_gujarat_district_hqs')}.</p>
-    <div class="row-end" style="justify-content:flex-start"><button class="btn primary" id="goRec">Find crops for ${esc(d.name)}</button></div>`;
+    <div class="row-end" style="justify-content:flex-start"><button class="btn primary" id="goRec">Find crops for ${esc(d.name)}</button>${AI_ON ? '<button class="btn" id="aiBrief">Write district brief (AI)</button>' : ''}</div>
+    <div id="aiBriefOut"></div>`;
+  if (AI_ON) $('#aiBrief').onclick = () => CropwiseAI.brief({ E, D, site: { district: d.name } }, $('#aiBriefOut'));
   $('#goRec').onclick = () => { pickRecDistrict(d.name); location.hash = 'recommender'; };
 }
 
@@ -669,8 +673,10 @@ function renderCrop(out) {
     <div class="facts"><b>What the sources say.</b> ${esc(c.notes)}<div class="small muted r-only" style="margin-top:6px">Sources: ${r.source_ids.map(srcLink).join(', ')} · grade ${c.evidence_grade}</div></div>
     ${(() => { const w = waterCheck(c, byName[st.recDist]); return w ? `<div class="facts"><b>Water.</b> ${esc(w.text)}<div class="small muted r-only" style="margin-top:6px">Sources: ${srcLink(c.water_source_id)}, ${srcLink('nasa_power')}</div></div>` : ''; })()}
     <div class="facts"><b>Feeds?</b> ${esc(nutText(r.nutrition))}<br><b>Caveats.</b> ${r.caveats.length ? r.caveats.map(esc).join(' ') : 'None beyond the general limitations.'}
+      ${AI_ON ? '<div style="margin-top:8px"><button class="cw-ai-btn" id="aiWhy">Why this rank? (AI)</button><div id="aiWhyOut" style="margin-top:6px"></div></div>' : ''}
       <div class="small muted" style="margin-top:6px">Score ${r.score.toFixed(0)}: ${Object.entries(r.score_parts).map(([k, v]) => `${k} ${v.toFixed(0)}`).join(' · ')}</div></div>
    </div>`;
+  if (AI_ON) $('#aiWhy').onclick = () => CropwiseAI.explain({ E, D, site: aiSite(), cropId: r.crop_id }, $('#aiWhyOut'));
   if (!hasPlotly()) return;
   const xs = Array.from({ length: 61 }, (_, i) => i * 0.5), y = xs.map((e) => E.relativeYield(e, c.ece_threshold_dsm, c.ece_slope_pct_per_dsm) * 100);
   Plotly.newPlot('ryChart', [{ x: xs, y, mode: 'lines', line: { color: C.accent, width: 3 }, fill: 'tozeroy', fillcolor: 'rgba(124,179,66,.15)', hovertemplate: 'ECe %{x} dS/m<br>%{y:.0f}% of normal yield<extra></extra>' }],
@@ -764,4 +770,15 @@ function priceNote() { return 'Prices are the Gujarat state average (CEDA).'; }
 const priced = D.crops.filter((c) => c.period_end).map((c) => c.period_end).sort();
 if (priced.length) $('#pricePeriod').textContent = `to ${priced[priced.length - 1].slice(0, 7)}`;
 setView(location.hash.slice(1) || 'overview');
+
+// AI features (Ask Cropwise, district brief, why this rank) appear only where the Cropwise Worker serves this page.
+const aiSite = () => ({ district: st.recDist, soil_type: st.soil, ece_low_dsm: st.lo, ece_high_dsm: st.hi,
+  season: st.season === 'any' ? null : st.season, water_source: st.water === 'any' ? null : st.water,
+  ph: $('#f-ph').value === '' ? null : +$('#f-ph').value, esp_pct: $('#f-esp').value === '' ? null : +$('#f-esp').value });
+CropwiseAI.available().then((ok) => {
+  if (!ok) return;
+  AI_ON = true;
+  CropwiseAI.mountAsk({ E, D, context: () => (st.view === 'overview' && st.district ? { district: st.district } : aiSite()) });
+  setView(st.view);
+});
 </script>

@@ -65,6 +65,7 @@ Use Python 3.11 or newer. Node.js is only needed for the Python vs browser parit
 | `python -m pytest -q` | Runs all engine tests on fake data, plus the Python/JS parity test | Before every commit |
 | `python scripts/export_json.py` | Builds `app/prototype/data/*.json` for the dashboard from `data/` | After data changes; commit the JSON |
 | `cd app/farmer; npx.cmd wrangler dev` / `npx.cmd wrangler deploy` | Runs / deploys the farmer voice page (Cloudflare Worker). Rebuild first with build_dashboard.py | After farmer page or worker changes |
+| `node scripts/ai_eval.mjs <url>` | 20-question AI check (traps, off-topic, number check) against local `wrangler dev` or the live site. Run `python scripts/export_json.py` first | Before a demo / after AI prompt changes |
 | `python scripts/build_dashboard.py` | Builds both dashboard versions from their templates: classic `dashboard.html` / `index.html` and 3D `world.html` / `world_index.html` (self-contained, engine + real data) | After data, engine.js or template changes; commit the output |
 | `python scripts/fetch_climate.py` | Downloads NASA POWER climate for each district HQ → `data/climate_gujarat.json` | When district coordinates change (needs internet) |
 

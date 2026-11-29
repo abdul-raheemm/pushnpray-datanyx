@@ -5,6 +5,8 @@
  * The Sarvam key lives only in the Worker secret SARVAM_API_KEY (wrangler secret put). It never reaches the page.
  * The AI only fills a fixed form; it never writes advice. Advice text comes from reviewed templates in the page.
  */
+import { intent, wordFacts, readChoices, MAX_FACTS, MAX_QUESTION } from "./ai_server.js";
+
 const SARVAM_STT = "https://api.sarvam.ai/speech-to-text";
 const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const MAX_AUDIO_BYTES = 1_500_000;   // about 30 s of browser Opus; Sarvam's synchronous limit is 30 s
@@ -98,8 +100,30 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+    if (url.pathname === "/api/health") return json({ ok: true, ai: Boolean(env.AI), voice: Boolean(env.SARVAM_API_KEY) });
     if (request.method !== "POST") return fail(405, "Use POST.");
+    // Public site: cap requests per visitor (key = connecting IP, used only for counting, never stored by us).
+    if (env.AI_LIMITER) {
+      const { success } = await env.AI_LIMITER.limit({ key: request.headers.get("cf-connecting-ip") || "anon" });
+      if (!success) return fail(429, "Too many requests. Wait a minute and try again.");
+    }
     try {
+      if (url.pathname.startsWith("/api/ai/")) {
+        const body = await request.json().catch(() => null);
+        if (!body || typeof body !== "object") return fail(400, "Send JSON.");
+        if (url.pathname === "/api/ai/intent") {
+          const choices = readChoices(body.choices);
+          if (typeof body.question !== "string" || !body.question.trim() || !choices) return fail(400, "Send question and choices.");
+          if (body.question.length > MAX_QUESTION) return fail(413, `Keep the question under ${MAX_QUESTION} characters.`);
+          return json(await intent(env, body.question, choices));
+        }
+        const kind = { "/api/ai/answer": "answer", "/api/ai/explain": "explain", "/api/ai/brief": "brief" }[url.pathname];
+        if (!kind) return fail(404, "Unknown AI route.");
+        const factsText = JSON.stringify(body.facts || null);
+        if (!body.facts || typeof body.facts !== "object" || factsText.length > MAX_FACTS) return fail(400, "Send facts (an object, not too large).");
+        if (kind === "answer" && (typeof body.question !== "string" || !body.question.trim() || body.question.length > MAX_QUESTION)) return fail(400, "Send a short question.");
+        return json(await wordFacts(env, kind, body.facts, kind === "answer" ? body.question : null));
+      }
       if (url.pathname === "/api/understand") {
         const { text } = await request.json().catch(() => ({}));
         if (typeof text !== "string" || !text.trim()) return fail(400, "Send {\"text\": \"...\"}.");

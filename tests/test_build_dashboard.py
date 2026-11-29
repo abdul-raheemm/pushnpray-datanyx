@@ -58,3 +58,10 @@ def test_world_scripts_parse(world_page, tmp_path):
     module = re.search(r'<script type="module">(.*?)</script>', world_page, re.S).group(1)
     (tmp_path / "app.mjs").write_text(module, encoding="utf-8")
     subprocess.run(["node", "--check", str(tmp_path / "app.mjs")], check=True)
+
+
+def test_ai_switch_is_declared_before_the_first_render():
+    # A `let` read before its declaration throws and breaks the first render (seen on the classic page).
+    for name, first in (("dashboard.template.html", "\nsetView(location.hash"), ("world.template.html", "\nrun('district');")):
+        src = (bd.APP / name).read_text(encoding="utf-8")
+        assert src.index("let AI_ON") < src.index(first), name

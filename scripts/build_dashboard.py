@@ -22,9 +22,11 @@ from export_json import bundle, climate  # noqa: E402
 APP = ROOT / "app" / "prototype"
 HEAD = ('<!doctype html>\n<html lang="en"><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n')
-PAGES = {"dashboard.template.html": ("dashboard.html", "index.html"),
-         "world.template.html": ("world.html", "world_index.html"),
-         "../farmer/farmer.template.html": (None, "../farmer/public/index.html")}   # paths relative to app/prototype
+# template -> (fragment for the claude.ai link or None, full pages). The Worker also serves both dashboards
+# at /dashboard/ and /world/, where the AI features work (claude.ai pages cannot call outside servers).
+PAGES = {"dashboard.template.html": ("dashboard.html", ["index.html", "../farmer/public/dashboard/index.html"]),
+         "world.template.html": ("world.html", ["world_index.html", "../farmer/public/world/index.html"]),
+         "../farmer/farmer.template.html": (None, ["../farmer/public/index.html"])}   # paths relative to app/prototype
 REQUIRED = ("/*@ENGINE@*/", "/*@DATA@*/null")
 
 
@@ -35,6 +37,7 @@ def build(template="dashboard.template.html", data_dir=DATA):
     slots = {
         "/*@ENGINE@*/": (APP / "engine.js").read_text(encoding="utf-8"),
         "/*@WORLD@*/": (APP / "world.js").read_text(encoding="utf-8"),
+        "/*@AI@*/": (APP / "ai.js").read_text(encoding="utf-8"),
         "/*@DATA@*/null": json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False).replace("<", "\u003c"),
     }
     for marker, text in slots.items():
@@ -48,11 +51,12 @@ def build(template="dashboard.template.html", data_dir=DATA):
 
 
 if __name__ == "__main__":
-    for template, (fragment_name, full_name) in PAGES.items():
+    for template, (fragment_name, full_names) in PAGES.items():
         fragment = build(template)
         if fragment_name:
             (APP / fragment_name).write_text(fragment, encoding="utf-8")
-        full = (APP / full_name).resolve()
-        full.parent.mkdir(parents=True, exist_ok=True)
-        full.write_text(HEAD + fragment, encoding="utf-8")
-        print(f"wrote {full.relative_to(ROOT)} ({len(fragment.encode('utf-8')):,} bytes)")
+        for full_name in full_names:
+            full = (APP / full_name).resolve()
+            full.parent.mkdir(parents=True, exist_ok=True)
+            full.write_text(HEAD + fragment, encoding="utf-8")
+            print(f"wrote {full.relative_to(ROOT)} ({len(fragment.encode('utf-8')):,} bytes)")
