@@ -64,6 +64,7 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`
 | 33 | Farmer page: crop info, seed/KVK by area, Google Maps, menu, Gujarati/English/Hindi | C | Syed | done | 12 | live |
 | 34 | AI: Ask Cropwise, district brief, why-this-rank + eval | C | Syed | done | 29 | DECISIONS #27; scripts/ai_eval.mjs |
 | 36 | Explainability (both dashboards), World hover labels, World look + palette | B | Syed | done | 31 | DECISIONS #29–#32; open: one accent green across pages |
+| 37 | Community hall nutrition board (livelihood + nutrition programmes), classic + World | B/D | Syed | done | 36 | app/prototype/hall.js; DECISIONS #33; open: real hall schedules, mustard edible share |
 | 35 | Real phone-mic test with a native Gujarati speaker | C/D | | todo | 13 | |
 
 ## Blockers (anyone adds, owner clears)

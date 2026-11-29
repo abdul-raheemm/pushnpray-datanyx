@@ -1,4 +1,4 @@
-"""Build the self-contained dashboard pages: template + engine.js (+ world.js) + the JSON bundle in one HTML file.
+"""Build the self-contained dashboard pages: template + engine.js (+ world.js, ai.js, hall.js) + the JSON bundle in one HTML file.
 
 One file because the shared link blocks outside fetches and file:// blocks local ones.
 Run from the repo root:  python scripts/build_dashboard.py
@@ -38,6 +38,7 @@ def build(template="dashboard.template.html", data_dir=DATA):
         "/*@ENGINE@*/": (APP / "engine.js").read_text(encoding="utf-8"),
         "/*@WORLD@*/": (APP / "world.js").read_text(encoding="utf-8"),
         "/*@AI@*/": (APP / "ai.js").read_text(encoding="utf-8"),
+        "/*@HALL@*/": (APP / "hall.js").read_text(encoding="utf-8"),
         "/*@DATA@*/null": json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False).replace("<", "\u003c"),
     }
     for marker, text in slots.items():

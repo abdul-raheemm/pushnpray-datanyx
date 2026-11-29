@@ -33,6 +33,7 @@ Status: built for the demo, last updated 29 Nov 2026 (status per feature below).
 - As a farmer, I want the app to read back what it understood, so that a mishearing doesn't give me wrong advice.
 - As an official, I want to pick a district and soil inputs and see ranked crops with return ranges, so that I can plan support.
 - As a programme officer, I want nutrition per ha next to income, so that I can choose crops that feed families.
+- As a community hall organiser, I want a plain nutrition board for my area and season, so that I can run an awareness programme (built: DECISIONS #33).
 - As a researcher, I want every number linked to a source and grade, so that I can check it.
 - As any user, I want to see where data is missing, so that I don't trust a guess.
 

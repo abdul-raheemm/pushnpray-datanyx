@@ -12,7 +12,7 @@ data/*.csv ──► cropwise/ (checks, load, gate, simulate, rank, reclaim, imp
      │                       │
      │            scripts/export_json.py ──► bundle (crops, districts, sources, meta, seeds, KVKs, practices…)
      │                       │
-     └──────────► scripts/build_dashboard.py: template + engine.js (+ world.js, ai.js) + bundle → one HTML file each
+     └──────────► scripts/build_dashboard.py: template + engine.js (+ world.js, ai.js, hall.js) + bundle → one HTML file each
                              │
      ┌───────────────────────┼──────────────────────────────┐
      ▼                       ▼                              ▼
@@ -55,7 +55,7 @@ scripts/
 app/prototype/            # dashboards (edit *.template.html, engine.js, world.js, ai.js; the rest is built)
 ├── dashboard.template.html → dashboard.html (claude.ai link) + index.html
 ├── world.template.html     → world.html (claude.ai link) + world_index.html
-├── engine.js · world.js · ai.js
+├── engine.js · world.js · ai.js · hall.js   (hall.js = community hall nutrition board, both dashboards)
 └── data/*.json           # exported bundle (for tests and the AI eval)
 app/farmer/               # Cloudflare Worker
 ├── wrangler.jsonc        # name, assets, AI binding, rate limit

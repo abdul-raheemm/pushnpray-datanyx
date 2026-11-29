@@ -13,7 +13,7 @@
   const PLOT = 4;                                                  // plot size in tiles
   const PLOTS = [[5, 4], [11, 4], [5, 10], [8, 0]];               // top-left tile of crop plots 1-4
   const FALLOW = [11, 10];                                         // the fallow plot (crops not scored)
-  const SITES = { lab: [1, 1], mandi: [17, 1], weather: [1, 14], office: [17, 14], drainage: [1, 8], research: [17, 8] };  // 2x2 pads kept free for landmarks
+  const SITES = { lab: [1, 1], mandi: [17, 1], weather: [1, 14], office: [17, 14], drainage: [1, 8], research: [17, 8], hall: [9, 15] };  // 2x2 pads kept free for landmarks
   const KIND = { cotton: "cotton", wheat: "wheat", mustard: "mustard", forage_grass: "grass", salvadora: "tree", halophyte: "halophyte" };
   const MONSOON = ["JUN", "JUL", "AUG", "SEP"];
   const fmt = (n) => Math.round(n).toLocaleString("en-IN");
@@ -311,6 +311,17 @@
         const gh = part(g, BOX(0.8, 0.5, 0.6), keep(new THREE.MeshStandardMaterial({ color: P.glass, transparent: true, opacity: 0.45, roughness: 0.2 })), 0.45, 0.25, -0.3);
         gh.castShadow = false;
         [-0.6, -0.3, 0, 0.3, 0.6].forEach((x, k) => part(g, BOX(0.22, 0.06 + k * 0.05, 0.6), k % 2 ? P.crop : P.cropLow, x, 0.04 + k * 0.025, 0.55));
+      }],
+      hall: ["Community hall", "nutrition board · awareness", (g) => {   // village hall with a gabled roof and a notice board out front
+        part(g, BOX(1.4, 0.62, 0.85), P.wall, 0, 0.31, -0.25);
+        // Gable: a 3-sided prism turned so one edge is the ridge (thetaStart puts a corner on +x, which the z-turn points up).
+        const roof = part(g, new THREE.CylinderGeometry(0.55, 0.55, 1.56, 3, 1, false, Math.PI / 2), P.vertisol, 0, 0.785, -0.25); roof.rotation.z = Math.PI / 2; roof.scale.set(0.6, 1, 1);
+        part(g, BOX(0.28, 0.42, 0.03), P.accent, 0, 0.21, 0.19);                                       // door
+        [-0.45, 0.45].forEach((x) => part(g, BOX(0.22, 0.18, 0.03), P.glass, x, 0.36, 0.19));          // windows
+        [-0.42, 0.42].forEach((x) => part(g, CYL(0.03, 0.75, 5), P.bark, x, 0.37, 0.72));             // board posts
+        part(g, BOX(0.92, 0.5, 0.05), P.accent, 0, 0.55, 0.72);                                         // notice board
+        [[-0.27, 0.6, P.boll], [0, 0.62, P.wheat], [0.27, 0.58, P.boll], [-0.13, 0.45, P.flower], [0.17, 0.45, P.boll]]
+          .forEach(([x, y, c]) => part(g, BOX(0.18, 0.16, 0.015), c, x, y, 0.75));                    // pinned notices
       }],
     };
 

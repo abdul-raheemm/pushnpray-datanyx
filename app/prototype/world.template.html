@@ -111,7 +111,8 @@ select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(
 .trio div{display:grid}.trio b{font:500 15px var(--mono)}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .cell{display:grid;gap:2px}
-.hint2{display:block;font-size:11.5px;color:var(--muted)}.cell b{font:500 16px var(--mono)}
+.hint2{display:block;font-size:11.5px;color:var(--muted)}
+.detail .hall{gap:12px}.detail .hall h3{font-size:17px}.detail .hall-grid{grid-template-columns:minmax(0,1fr)}.cell b{font:500 16px var(--mono)}
 .note{font-size:13px;line-height:1.5;margin:0}
 .note.warn{color:var(--bad)}
 .links{font:400 12px/1.6 var(--mono);color:var(--muted)}
@@ -272,6 +273,7 @@ body:not(.dept) .d-only{display:none!important}
 <script>/*@ENGINE@*/</script>
 <script>/*@WORLD@*/</script>
 <script>/*@AI@*/</script>
+<script>/*@HALL@*/</script>
 <script>window.CROPWISE_DATA = /*@DATA@*/null;</script>
 <script type="module">
 // Built by scripts/build_dashboard.py from world.template.html; engine.js, world.js and data/*.json are embedded above.
@@ -291,8 +293,8 @@ const byName = Object.fromEntries(DIST.map((d) => [d.district_old_unit, d]));
 const maxTotal = DIST[0].total_ha, stateTotal = DIST.reduce((a, d) => a + d.total_ha, 0);
 const REGION_NAME = { kachchh: 'Kachchh', saurashtra: 'Saurashtra', bhal: 'Bhal & Bara tracts', south: 'South Gujarat coast', north: 'North Gujarat' };
 const CROP = Object.fromEntries(D.crops.map((c) => [c.crop_id, c]));
-const SITES = ['lab', 'mandi', 'weather', 'drainage', 'research', 'office'];
-const SITE_NAME = { lab: 'Soil lab', mandi: 'Mandi', weather: 'Weather station', drainage: 'Drainage works', research: 'Research station', office: 'District office' };
+const SITES = ['lab', 'mandi', 'weather', 'drainage', 'research', 'hall', 'office'];
+const SITE_NAME = { lab: 'Soil lab', mandi: 'Mandi', weather: 'Weather station', drainage: 'Drainage works', research: 'Research station', hall: 'Community hall', office: 'District office' };
 const RECLAIM = Object.fromEntries(D.reclaim.map((r) => [r.item, r]));
 const independent = (b) => CROP[b.crop_id] && CROP[b.crop_id].source_id !== b.source_id;
 const INPUT_LABEL = { salinity: 'Soil salinity', yield: 'Harvest size', price: 'Market price', cost: 'Cost of cultivation' };
@@ -385,6 +387,7 @@ function siteLine(id, d) {
     office: `${fmt(d.total_ha)} ha · #${DIST.indexOf(d) + 1} of ${DIST.length}`,
     drainage: RECLAIM.subsurface_drainage_cost?.value_low != null ? `₹${fmt(RECLAIM.subsurface_drainage_cost.value_low)}–${fmt(RECLAIM.subsurface_drainage_cost.value_high)}/ha` : 'cost not sourced',
     research: `${D.backtest.length} trials · ${D.backtest.filter(independent).length} independent`,
+    hall: (() => { const b = hallBoard(d); return b.food.length ? `best for nutrition: ${b.food[0].crop} · ${b.food.length} food crop${b.food.length > 1 ? 's' : ''}` : 'no food crop proven here'; })(),
   }[id];
 }
 function renderTabs() {
@@ -431,9 +434,10 @@ function select(id, o) {
   const d = byName[st.district];
   el.innerHTML = `<button class="close" type="button" aria-label="Close panel">close ✕</button>` + (
     id === 'fallow' ? fallowHtml() : id === 'lab' ? labHtml(d) : id === 'mandi' ? mandiHtml() : id === 'weather' ? weatherHtml(d)
-      : id === 'office' ? officeHtml(d) : id === 'drainage' ? drainageHtml(d) : id === 'research' ? researchHtml() : cropHtml(rec.ranked.find((r) => r.crop_id === id), d));
+      : id === 'office' ? officeHtml(d) : id === 'drainage' ? drainageHtml(d) : id === 'research' ? researchHtml() : id === 'hall' ? hallHtml(d) : cropHtml(rec.ranked.find((r) => r.crop_id === id), d));
   el.hidden = false;
   el.querySelector('.close').onclick = () => select(null);
+  if (id === 'hall') hallWire();
   if (id === 'lab') labWire();
   const aiBtn = el.querySelector('[data-ai]');
   if (aiBtn) aiBtn.onclick = () => (aiBtn.dataset.ai === 'brief'
@@ -613,6 +617,21 @@ function drainageHtml(d) {
     <div class="links r-only">${srcLink(cost.source_id)}${tgt.source_id ? ' · ' + srcLink(tgt.source_id) : ''}</div>`;
 }
 
+// Community hall: nutrition awareness board for the district, season and land type set in the top bar and the soil lab.
+function hallBoard(d) { return CropwiseHall.bulletin(E, D, siteNow(d)); }
+function hallHtml(d) {
+  return `<div><span class="eyebrow">Community hall · nutrition awareness</span><h2>What to grow and eat</h2>
+      <div class="sub">A board the hall can use for a nutrition programme. It follows the district and season above and the land set in the Soil lab.</div></div>
+    <div class="field"><span class="eyebrow">Season</span><div class="seg" role="group" aria-label="Season">${[['any', 'Any'], ['kharif', 'Kharif'], ['rabi', 'Rabi']].map(([v, n]) => `<button type="button" data-hseason="${v}" aria-pressed="${st.season === v}">${n}</button>`).join('')}</div></div>
+    ${CropwiseHall.render(hallBoard(d), { srcLink })}
+    <div><button type="button" class="tourbtn" id="hallCopy">Copy notice for printing</button></div>`;
+}
+function hallWire() {
+  $$('[data-hseason]').forEach((b) => (b.onclick = () => { st.season = b.dataset.hseason; run('inputs'); }));
+  $('#hallCopy').onclick = () => navigator.clipboard.writeText(CropwiseHall.text(hallBoard(byName[st.district])))
+    .then(() => ($('#hallCopy').textContent = 'Copied'), () => ($('#hallCopy').textContent = 'Copy blocked here'));
+}
+
 function researchHtml() {
   return `<div><span class="eyebrow">Research station · back-test</span><h2>Does the model match real trials?</h2>
       <div class="sub">Published Gujarat trial yields against what the engine's yield curve predicts at the same salinity.</div></div>
@@ -630,7 +649,7 @@ let tour = null;
 function stopTour() { if (!tour) return; clearTimeout(tour); tour = null; $('#tourBtn').setAttribute('aria-pressed', 'false'); $('#tourBtn').textContent = 'Tour'; }
 function startTour() {
   const best = rec.ranked[0];
-  const steps = ['lab', params.fallow && 'fallow', best && best.crop_id, 'mandi', 'weather', 'drainage', 'research', 'office'].filter(Boolean);
+  const steps = ['lab', params.fallow && 'fallow', best && best.crop_id, 'mandi', 'weather', 'drainage', 'research', 'hall', 'office'].filter(Boolean);
   let i = 0;
   $('#tourBtn').setAttribute('aria-pressed', 'true'); $('#tourBtn').textContent = 'Stop tour';
   const next = () => { if (i >= steps.length) { stopTour(); select(null); return; } select(steps[i++]); tour = setTimeout(next, 4500); };
@@ -649,6 +668,7 @@ const palette = { haze: tok('--haze'), accent: tok('--accent'), salt: tok('--sal
   wall: '#F3EEE3', concrete: '#BDB5A5', flower: '#E3C033', glass: tok('--teal-deep'), metal: '#8F938E', roof: tok('--teal-deep'), sack: '#C8A46A', office: tok('--stone') };
 
 run('district');
+CropwiseHall.mountStyles();
 CropwiseAI.available().then((ok) => {
   if (!ok) return;
   AI_ON = true;

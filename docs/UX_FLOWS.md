@@ -18,6 +18,11 @@ Last updated: 29 Nov 2026. Live: https://cropwise-farmer.sydraheem01.workers.dev
 7. **Back-test** (`#backtest`): predicted vs published trial yields, independence flag.
 8. **Researcher / Department** toggle swaps technical lines for plain sentences. **Report** copies a text summary.
    A one-line terms key under the banner explains ECe, sodic, P10/P50/P90, MSP, grades and units (DECISIONS #29).
+8a. **Community hall** (`#hall`): a nutrition awareness board for livelihood and nutrition programmes. Pick the area
+   (or click a district on the left), season and land type. The board shows "What to tell people", food crops ranked for
+   nutrition (stars; iron, protein, zinc, energy per 100 g; food per hectare where known), crops grown for money not food,
+   good food not proven on this land (with the reason), why each nutrient matters, the district's KVK, and **Copy notice**
+   (plain text for a printed notice). Date, place and organiser are left for the hall to fill (DECISIONS #33).
 9. **AI (on the Worker site only):** Ask Cropwise (button bottom-right), "Write district brief (AI)" in the district panel,
    "Why this rank? (AI)" in the crop detail. Each reply says whether its numbers were checked.
 
@@ -33,6 +38,8 @@ Last updated: 29 Nov 2026. Live: https://cropwise-farmer.sydraheem01.workers.dev
 4. Landmarks open panels: Soil lab (edit soil type, ECe range, pH, ESP, water: everything updates live), Mandi (prices per quintal, MSP, costs),
    Weather station (NASA monthly rain), Drainage works (CSSRI cost, engine-simulated gain, payback), Research station (back-test),
    District office (area, rank, split, best option; AI district brief on the Worker site).
+   Community hall (a small village hall with a notice board): the same nutrition board as the classic tab, following the
+   district and season in the top bar and the land in the Soil lab, with its own season buttons and a copyable notice. The Tour visits it.
 5. Decision tracker (Soil test → Suitability → Simulate → Rank → Market → Plan) and survey tabs (Plots / Landmarks / District).
 
 ## Flow 3: Farmer page (`app/farmer/farmer.template.html`)

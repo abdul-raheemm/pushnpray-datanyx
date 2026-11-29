@@ -171,6 +171,11 @@ abbr[title]{text-decoration:underline dotted;cursor:help}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 ul.gaps{margin:8px 0 0;padding-left:18px;line-height:1.6}
 
+/* community hall */
+.hallctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.hallctl{grid-template-columns:minmax(0,1fr)}}
+.hall{--hall-head:#1B5E20;--hall-bar:#2E7D32;--hall-card:rgba(255,255,255,.75);--rule:rgba(46,125,50,.18)}
+
 /* modal */
 .modal{position:fixed;inset:0;z-index:20;background:rgba(22,48,27,.35);display:grid;place-items:center;padding:16px}
 .modal .box{max-width:640px;width:100%;padding:20px;display:grid;gap:12px;background:var(--glass-strong)}
@@ -221,6 +226,7 @@ body:not(.dept) .d-only{display:none!important}
       <a href="#recommender" data-tab="recommender">Crop recommender</a>
       <a href="#sources" data-tab="sources">Data quality</a>
       <a href="#backtest" data-tab="backtest">Back-test</a>
+      <a href="#hall" data-tab="hall">Community hall</a>
     </nav>
     <div class="spacer"></div>
     <div class="seg" role="group" aria-label="Audience">
@@ -403,6 +409,29 @@ body:not(.dept) .d-only{display:none!important}
         </div>
       </section>
 
+      <!-- COMMUNITY HALL: nutrition awareness board for livelihood and nutrition programmes (hall.js) -->
+      <section data-view="hall" hidden>
+        <div class="card glass">
+          <div class="panel-head">
+            <div><h2>Community hall board</h2><div class="small muted">For nutrition awareness programmes: which food crops grow on this land, how nourishing they are, and what to tell people.</div></div>
+            <button class="btn" id="hallCopy">Copy notice</button>
+          </div>
+          <div class="hallctl">
+            <div class="field"><label for="h-dist">Area (district)</label><select id="h-dist"></select></div>
+            <div class="field"><label for="h-season">Season</label>
+              <select id="h-season"><option value="any">Any</option><option value="kharif">Kharif (monsoon)</option><option value="rabi">Rabi (winter)</option></select></div>
+            <div class="field"><span class="lab">Land</span>
+              <div class="seg full" role="group" aria-label="Land type">
+                <button type="button" data-hsoil="saline" aria-pressed="false">Saline</button>
+                <button type="button" data-hsoil="sodic" aria-pressed="false">Sodic</button>
+                <button type="button" data-hsoil="unknown" aria-pressed="false">Not sure</button>
+              </div></div>
+          </div>
+          <div class="small muted" id="hallNote" style="margin:8px 0 14px"></div>
+          <div id="hallBoard"></div>
+        </div>
+      </section>
+
       <!-- BACKTEST -->
       <section data-view="backtest" hidden>
         <div class="card glass">
@@ -438,6 +467,7 @@ body:not(.dept) .d-only{display:none!important}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.0/plotly.min.js"></script>
 <script>/*@ENGINE@*/</script>
 <script>/*@AI@*/</script>
+<script>/*@HALL@*/</script>
 <script>window.CROPWISE_DATA = /*@DATA@*/null;</script>
 <script>
 // Built by scripts/build_dashboard.py: engine.js + data/*.json are embedded above. Edit dashboard.template.html, not dashboard.html.
@@ -499,7 +529,7 @@ const ESTIMATES = [  // gujarat_area_estimates.csv
 
 // ---------- state ----------
 const st = { view: 'overview', metric: 'total', district: DIST[0].name, region: null, aud: 'r', soil: 'saline', lo: 6, hi: 10,
-  water: 'any', season: 'any', recDist: 'Ahmadabad', crop: null, preset: 'balanced' };
+  water: 'any', season: 'any', recDist: 'Ahmadabad', crop: null, preset: 'balanced', hallDist: 'Kachchh', hallSeason: 'any', hallSoil: null };
 st.soil = defaultSoil(byName[st.recDist]);
 const pickRecDistrict = (n) => { st.recDist = n; st.soil = defaultSoil(byName[n]); };
 const site = () => ({ district: st.recDist, soil_type: st.soil, ece_low_dsm: st.lo, ece_high_dsm: st.hi,
@@ -583,12 +613,13 @@ function drawDetail() {
 
 function drawRail() {
   const sel = st.region ? REGIONS.find((r) => r.id === st.region).d : null, max = DIST[0].total;
-  const cur = st.view === 'recommender' ? st.recDist : st.district;
+  const cur = st.view === 'recommender' ? st.recDist : st.view === 'hall' ? st.hallDist : st.district;
   $('#rail').innerHTML = DIST.map((d) => `<li><button data-n="${esc(d.name)}" aria-pressed="${cur === d.name}" class="${sel && !sel.includes(d.name) ? 'dim' : ''}">
     <span class="row"><span>${esc(d.name)}</span><span class="num muted">${(d.total / 1000).toFixed(0)}k</span></span>
     <span class="minibar"><i style="width:${d.saline / max * 100}%;background:var(--saline)"></i><i style="width:${d.sodic / max * 100}%;background:var(--sodic)"></i></span></button></li>`).join('');
   $$('#rail button').forEach((b) => (b.onclick = () => {
     if (st.view === 'recommender') { pickRecDistrict(b.dataset.n); renderRec(); drawRail(); }
+    else if (st.view === 'hall') { st.hallDist = b.dataset.n; st.hallSoil = null; renderHall(); drawRail(); }
     else { selectDistrict(b.dataset.n); if (st.view !== 'overview') location.hash = 'overview'; }
   }));
 }
@@ -730,6 +761,20 @@ function renderCrop(out) {
   ], { ...plotBase, barmode: 'overlay', margin: { l: 10, r: 16, t: 30, b: 44 }, legend: { orientation: 'h', x: 0, y: 1, yanchor: 'bottom' }, yaxis: { automargin: true }, xaxis: { automargin: true, nticks: 6, tickangle: 0, title: { text: 'change in typical profit (₹ per ha)', font: { size: 12 } }, gridcolor: C.grid, zeroline: true, zerolinecolor: C.ink, tickprefix: '₹', exponentformat: 'SI', showexponent: 'all' } }, cfg);
 }
 
+// ---------- community hall ----------
+// Same salinity assumption per land type as the farmer page and AI facts, since a hall board has no soil test.
+const HALL_ECE = { saline: [6, 10], sodic: [2, 4], unknown: [4, 10] };
+let lastHall = null;
+function renderHall() {
+  const d = byName[st.hallDist], soil = st.hallSoil || defaultSoil(d), [lo, hi] = HALL_ECE[soil];
+  $('#h-dist').value = st.hallDist; $('#h-season').value = st.hallSeason;
+  $$('[data-hsoil]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.hsoil === soil));
+  const pc = (v) => Math.round(v / d.total * 100);
+  $('#hallNote').textContent = `${st.hallSoil ? 'Land type set by you.' : `Land type from ${d.name}'s official split (${pc(d.saline)}% saline, ${pc(d.sodic)}% sodic).`} Salinity assumed ${lo}–${hi} dS/m for this land type (no soil test). Change the area on the left too.`;
+  lastHall = CropwiseHall.bulletin(E, D, { district: st.hallDist, soil_type: soil, ece_low_dsm: lo, ece_high_dsm: hi, season: st.hallSeason === 'any' ? null : st.hallSeason });
+  $('#hallBoard').innerHTML = CropwiseHall.render(lastHall, { srcLink });
+}
+
 // ---------- sources & backtest ----------
 function renderSources() {
   $('#estTbl').innerHTML = '<tr><th>Estimate</th><th>Split</th><th>Source</th></tr>' + ESTIMATES.map((e) => `<tr><td class="num"><b>${e[0]}</b></td><td>${esc(e[1])}</td><td>${esc(e[2])} · ${srcLink(e[3])}</td></tr>`).join('');
@@ -775,11 +820,11 @@ function reportText() {
 
 // ---------- wiring ----------
 function setView(v) {
-  if (!['overview', 'recommender', 'sources', 'backtest'].includes(v)) v = 'overview';
+  if (!['overview', 'recommender', 'sources', 'backtest', 'hall'].includes(v)) v = 'overview';
   st.view = v; $$('[data-view]').forEach((s) => (s.hidden = s.dataset.view !== v));
   $$('[data-tab]').forEach((a) => a.toggleAttribute('aria-current', false)); $(`[data-tab="${v}"]`).setAttribute('aria-current', 'page');
   if (v === 'overview') renderOverview(); else drawRail();
-  if (v === 'recommender') renderRec(); if (v === 'sources') renderSources(); if (v === 'backtest') renderBacktest();
+  if (v === 'recommender') renderRec(); if (v === 'sources') renderSources(); if (v === 'backtest') renderBacktest(); if (v === 'hall') renderHall();
   if (hasPlotly()) requestAnimationFrame(() => $$(`[data-view="${v}"] .js-plotly-plot`).forEach((p) => Plotly.Plots.resize(p)));
 }
 addEventListener('hashchange', () => { setView(location.hash.slice(1)); scrollTo(0, 0); });
@@ -788,6 +833,14 @@ function setAud(a) { st.aud = a; document.body.classList.toggle('dept', a === 'd
 $('#aud-r').onclick = () => setAud('r'); $('#aud-d').onclick = () => setAud('d');
 try { const a = localStorage.getItem('cw-aud'); if (a) setAud(a); } catch (e) {}
 $('#f-dist').innerHTML = DIST.map((d) => `<option>${esc(d.name)}</option>`).join('');
+$('#h-dist').innerHTML = $('#f-dist').innerHTML;
+CropwiseHall.mountStyles();
+$('#h-dist').onchange = (e) => { st.hallDist = e.target.value; st.hallSoil = null; renderHall(); drawRail(); };
+$('#h-season').onchange = (e) => { st.hallSeason = e.target.value; renderHall(); };
+$$('[data-hsoil]').forEach((b) => (b.onclick = () => { st.hallSoil = b.dataset.hsoil; renderHall(); }));
+$('#hallCopy').onclick = () => { if (!lastHall) return; const t = CropwiseHall.text(lastHall);
+  navigator.clipboard.writeText(t).then(() => ($('#hallCopy').textContent = 'Copied'), () => { $('#mText').value = t; $('#modal').hidden = false; });
+  setTimeout(() => ($('#hallCopy').textContent = 'Copy notice'), 1600); };
 $('#f-preset').innerHTML = Object.keys(META.presets).map((k) => `<option value="${k}">${k.replace('_', ' ').replace(/^./, (x) => x.toUpperCase())}</option>`).join('');
 $('#f-dist').onchange = (e) => { pickRecDistrict(e.target.value); renderRec(); drawRail(); };
 $('#f-preset').onchange = (e) => { st.preset = e.target.value; renderRec(); };
