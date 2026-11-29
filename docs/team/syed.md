@@ -14,6 +14,7 @@ Only you (and your AI) edit this file. Teammates' AIs read it, so keep it curren
 - Approach: everything on `main`; live site https://cropwise-farmer.sydraheem01.workers.dev
 
 ## Done
+- 29 Nov: classic dashboard explainability: terms key in the banner, plain-language chart titles + one-line takeaways (yield, profit histogram with loss bars red, tornado, back-test), market price panel per crop (₹/quintal, range, MSP gap, cost to grow) — dashboard.template.html
 - 28 Nov: repo structure + requirement docs — docs/, AGENTS.md, research/, data/
 - 28 Nov: engine built (cropwise/, engine.js, export, 118 tests) — branch feat/engine
 - 28 Nov: dashboard prototype + shared link — app/prototype/ (https://claude.ai/artifact/Uaehweu1aqxAuB2KMPSeFZ)

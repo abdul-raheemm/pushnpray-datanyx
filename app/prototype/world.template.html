@@ -28,7 +28,11 @@ body{margin:0;background:var(--haze);color:var(--ink);font:14px/1.45 var(--displ
 .stake .tag{position:absolute;left:0;bottom:34px;display:grid;gap:1px;padding:5px 9px 6px;background:var(--sheet-solid);border:1px solid var(--edge);border-left:3px solid var(--accent);white-space:nowrap;box-shadow:0 1px 0 rgba(0,0,0,.05)}
 .stake::after{content:"";position:absolute;left:0;bottom:0;width:1.5px;height:34px;background:var(--vertisol);opacity:.75}
 .stake b{font-size:12.5px;font-stretch:80%;font-weight:700;letter-spacing:.01em}
-.stake i{font:400 11.5px/1.2 var(--mono);font-style:normal;color:var(--muted)}
+.stake i{font:400 11.5px/1.2 var(--mono);font-style:normal;color:var(--muted);display:none}
+/* Collapsed by default: one-line name. Hover (or the focused plot) opens the detail line. */
+.stake .tag{pointer-events:auto;cursor:pointer;padding:3px 8px 4px;transition:padding .12s ease}
+.stake.open{z-index:2}.stake.open .tag{padding:5px 9px 6px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.stake.open i{display:block}
 .stake.fallow .tag{border-left-color:var(--gD)}
 .stake.side .tag{border-left-color:var(--ochre);bottom:12px}.stake.side::after{height:12px}
 .stake.site .tag{border-left-color:var(--vertisol);bottom:22px}.stake.site::after{height:22px}
@@ -99,7 +103,8 @@ select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .trio div{display:grid}.trio b{font:500 15px var(--mono)}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.cell{display:grid;gap:2px}.cell b{font:500 16px var(--mono)}
+.cell{display:grid;gap:2px}
+.hint2{display:block;font-size:11.5px;color:var(--muted)}.cell b{font:500 16px var(--mono)}
 .note{font-size:13px;line-height:1.5;margin:0}
 .note.warn{color:var(--bad)}
 .links{font:400 12px/1.6 var(--mono);color:var(--muted)}
@@ -214,7 +219,7 @@ body:not(.dept) .d-only{display:none!important}
       <label class="ctl" for="w-season"><span class="eyebrow">Season</span>
         <select id="w-season"><option value="any">Any season</option><option value="kharif">Kharif (monsoon)</option><option value="rabi">Rabi (winter)</option><option value="zaid">Zaid (summer)</option></select></label>
       <label class="ctl" for="w-preset"><span class="eyebrow">Priority</span><select id="w-preset"></select></label>
-      <div class="ctl"><span class="eyebrow">Soil ECe</span><span class="fixed" id="w-ece"></span></div>
+      <div class="ctl" title="ECe = how salty the soil is, in dS/m. Higher = saltier. Change it in the Soil lab."><span class="eyebrow">Soil salt (ECe)</span><span class="fixed" id="w-ece"></span></div>
     </div>
     <div class="modes sheet">
       <div class="seg" role="group" aria-label="Wording"><button type="button" id="m-r" aria-pressed="true">Researcher</button><button type="button" id="m-d" aria-pressed="false">Department</button></div>
@@ -228,7 +233,7 @@ body:not(.dept) .d-only{display:none!important}
     <div class="leftcol">
   <section class="kpis" aria-label="District summary">
     <div class="kpi sheet"><span class="eyebrow">Salt-affected land</span><b id="k-area">–</b><small id="k-area-sub"></small></div>
-    <div class="kpi sheet"><span class="eyebrow">Best crop · typical return</span><b id="k-best">–</b><small id="k-best-sub"></small></div>
+    <div class="kpi sheet"><span class="eyebrow">Best crop · typical profit</span><b id="k-best">–</b><small id="k-best-sub"></small></div>
     <div class="kpi sheet"><span class="eyebrow">Chance of a loss</span><b id="k-loss">–</b><small id="k-loss-sub"></small><div class="lossbar" aria-hidden="true"><i id="k-lossbar"></i></div></div>
   </section>
   <section class="plots sheet" aria-labelledby="plotsTitle">
@@ -246,6 +251,7 @@ body:not(.dept) .d-only{display:none!important}
   <div class="legend sheet" aria-label="Legend">
     <div class="sw"><span><i style="background:var(--salt)"></i>Salt crust (saline)</span><span><i style="background:var(--sodic)"></i>Sodic ground</span><span><i style="background:#7C8A55"></i>Farmland</span><span><i style="background:var(--sea)"></i>Sea / pond</span><span><i style="background:var(--bad)"></i>Loss flag</span></div>
     <p>Illustration, not a map. Crust and sodic shares follow the district's CSSRI 2017 split; crust cover grows with its salt-affected area (Kachchh largest); greenery and ponds follow NASA POWER rain. Crop height = expected share of normal yield at this salinity.</p>
+    <p><b>Terms:</b> ECe = how salty the soil is (dS/m, higher = saltier) · sodic = too much sodium, hard sticky soil · P10 / P50 / P90 = bad / typical / good year · MSP = government minimum support price · grade A–E = evidence strength (E = estimate) · quintal = 100 kg.</p>
     <p>Drag to pan · right-drag to turn · scroll to zoom · click a plot or building.</p>
   </div>
   </div>
@@ -281,7 +287,7 @@ const SITES = ['lab', 'mandi', 'weather', 'drainage', 'research', 'office'];
 const SITE_NAME = { lab: 'Soil lab', mandi: 'Mandi', weather: 'Weather station', drainage: 'Drainage works', research: 'Research station', office: 'District office' };
 const RECLAIM = Object.fromEntries(D.reclaim.map((r) => [r.item, r]));
 const independent = (b) => CROP[b.crop_id] && CROP[b.crop_id].source_id !== b.source_id;
-const INPUT_LABEL = { salinity: 'Soil salinity', yield: 'Yield', price: 'Market price', cost: 'Cost of cultivation' };
+const INPUT_LABEL = { salinity: 'Soil salinity', yield: 'Harvest size', price: 'Market price', cost: 'Cost of cultivation' };
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const fromHash = () => DIST.find((d) => slug(d.district_old_unit) === location.hash.slice(1))?.district_old_unit;
@@ -430,29 +436,32 @@ function driversHtml(r, d) {
   const sw = E.tornado(CROP[r.crop_id], siteNow(d), META, { n: 3000 }), base = r.sim.p50_rs_ha;
   const m = Math.max(1, ...sw.flatMap((s) => [Math.abs(s.p50_at_low - base), Math.abs(s.p50_at_high - base)]));
   const bar = (v, cls) => { const w = Math.abs(v - base) / m * 50; return `<i class="${cls}" style="left:${v < base ? 50 - w : 50}%;width:${w}%"></i>`; };
-  return `<div class="drivers"><span class="eyebrow">What moves the typical return</span>
+  const top = sw[0];
+  return `<div class="drivers"><span class="eyebrow">What moves the profit most?</span>
+    <p class="note"><b>${esc(INPUT_LABEL[top.input])}</b> matters most: from its low to its high end, typical profit moves by about <b>${rs(top.size)}</b> per hectare.</p>
     ${sw.map((s) => `<div class="drv" title="${INPUT_LABEL[s.input]}: ${signed(s.p50_at_low - base)} at its bad value, ${signed(s.p50_at_high - base)} at its good value">
       <span>${INPUT_LABEL[s.input]}</span><span class="t">${bar(s.p50_at_low, 'lo')}${bar(s.p50_at_high, 'hi')}</span></div>`).join('')}
-    <small class="r-only" style="font-size:12px;color:var(--muted)">Each input moved alone from its own P10 (ochre) to P90 (green); bar = change in the typical return.</small></div>`;
+    <small style="font-size:12px;color:var(--muted)">Each input moved alone, everything else typical: ochre = that input at its low end (P10), green = at its high end (P90). Bar = change in typical profit.</small></div>`;
 }
 
 function cropHtml(r, d) {
   const c = CROP[r.crop_id], rank = rec.ranked.indexOf(r) + 1;
   const all = rec.ranked.flatMap((x) => [x.sim.p10_rs_ha, x.sim.p90_rs_ha]), lo = Math.min(0, ...all), hi = Math.max(1, ...all);
   const at = (v) => `${((v - lo) / (hi - lo) * 100).toFixed(1)}%`, w = W.waterCheck(c, d);
-  return `<div><span class="eyebrow">Plot ${rank} of ${Math.min(4, rec.ranked.length)}<span class="r-only"> · score ${r.score.toFixed(0)}</span></span>
+  return `<div><span class="eyebrow">Plot ${rank} of ${Math.min(4, rec.ranked.length)}<span class="r-only"> · score ${r.score.toFixed(0)}/100 vs the other crops</span></span>
       <h2>${esc(r.crop)}</h2><div class="sub">${esc(r.variety)} · evidence grade <span class="badge ${r.evidence_grade}">${r.evidence_grade}</span></div></div>
     ${r.evidence_grade === 'E' ? `<p class="note warn"><b>Estimate.</b> Built from proxy rules, not a trial of this crop here. Ranked after every evidence-backed crop. ${esc(c.notes)}</p>` : ''}
     <p class="note d-only">On this land a typical season returns about ${rs(r.sim.p50_rs_ha)} per hectare after costs; a bad year about ${rs(r.sim.p10_rs_ha)}. ${Math.round(r.sim.prob_loss * 100)}% of simulated seasons lose money.</p>
-    <div class="range"><span class="eyebrow">Net return per hectare, per season</span>
+    <div class="range"><span class="eyebrow">Profit per hectare, per season · bar = bad to good year, black mark = typical</span>
       <div class="track" role="img" aria-label="Bad year ${rs(r.sim.p10_rs_ha)}, typical ${rs(r.sim.p50_rs_ha)}, good year ${rs(r.sim.p90_rs_ha)}">
         ${lo < 0 ? `<span class="zero" style="left:${at(0)}"></span>` : ''}
         <span class="span" style="left:${at(r.sim.p10_rs_ha)};width:calc(${at(r.sim.p90_rs_ha)} - ${at(r.sim.p10_rs_ha)})"></span>
         <span class="mid" style="left:${at(r.sim.p50_rs_ha)}"></span></div>
-      <div class="trio"><div><span class="eyebrow">Bad year P10</span><b>${rs(r.sim.p10_rs_ha)}</b></div><div><span class="eyebrow">Typical P50</span><b>${rs(r.sim.p50_rs_ha)}</b></div><div><span class="eyebrow">Good year P90</span><b>${rs(r.sim.p90_rs_ha)}</b></div></div></div>
-    <div class="row2"><div class="cell"><span class="eyebrow">Chance of loss</span><b>${Math.round(r.sim.prob_loss * 100)}%</b></div>
-      <div class="cell"><span class="eyebrow">Yield vs normal soil</span><b>${Math.round(r.rel_yield_low * 100)}–${Math.round(r.rel_yield_high * 100)}%</b></div></div>
-    <p class="note r-only">At ECe ${st.lo}–${st.hi} dS/m this crop keeps ${Math.round(r.rel_yield_low * 100)}–${Math.round(r.rel_yield_high * 100)}% of its normal yield (salt threshold ${c.ece_threshold_dsm} dS/m, ${c.ece_slope_pct_per_dsm}% loss per dS/m above it).</p>
+      <div class="trio"><div><span class="eyebrow">Bad year (P10)</span><b>${rs(r.sim.p10_rs_ha)}</b><small class="hint2">1 in 10 is worse</small></div><div><span class="eyebrow">Typical (P50)</span><b>${rs(r.sim.p50_rs_ha)}</b><small class="hint2">middle season</small></div><div><span class="eyebrow">Good year (P90)</span><b>${rs(r.sim.p90_rs_ha)}</b><small class="hint2">1 in 10 is better</small></div></div></div>
+    <div class="row2"><div class="cell"><span class="eyebrow">Chance of a loss</span><b>${Math.round(r.sim.prob_loss * 100)}%</b><small class="hint2">seasons that cost more than they earn</small></div>
+      <div class="cell"><span class="eyebrow">Harvest vs normal soil</span><b>${Math.round(r.rel_yield_low * 100)}–${Math.round(r.rel_yield_high * 100)}%</b></div></div>
+    <p class="note">On your soil (${st.lo}–${st.hi} dS/m) expect about <b>${Math.round(r.rel_yield_low * 100)}–${Math.round(r.rel_yield_high * 100)}%</b> of a normal harvest. Salt starts cutting yield above <b>${c.ece_threshold_dsm} dS/m</b><span class="r-only">, then ${c.ece_slope_pct_per_dsm}% less per dS/m</span>.</p>
+    ${priceHtml(c)}
     ${driversHtml(r, d)}
     ${w ? `<p class="note ${w.short ? 'warn' : ''}"><b>Water.</b> ${esc(w.text)}</p>` : ''}
     ${r.caveats.length ? `<p class="note"><b>Caveats.</b> ${r.caveats.map(esc).join(' ')}</p>` : ''}
@@ -523,14 +532,27 @@ function labWire() {
   labRefresh();
 }
 
+const mspGap = (c) => { if (!c.msp_rs_t) return 'not set'; const g = Math.round((c.price_p50_rs_t / c.msp_rs_t - 1) * 100);
+  return g === 0 ? 'typical price equals MSP' : `typical price is ${Math.abs(g)}% ${g < 0 ? 'below' : 'above'} MSP`; };
+// Crop panel price block. Data is ₹ per tonne; mandis quote per quintal (1 t = 10 quintals).
+function priceHtml(c) {
+  if (c.price_p50_rs_t == null) return '<p class="note"><b>Market price.</b> insufficient data</p>';
+  const q = (v) => `₹${fmt(v / 10)}`, isMsp = /^pib_msp/.test(c.price_source_id || '');
+  return `<div class="price"><span class="eyebrow">Market price${isMsp ? ' (estimate: MSP band, no market series yet)' : ' · Gujarat mandis'}</span>
+    <div class="row2"><div class="cell"><span class="eyebrow">Typical price</span><b>${q(c.price_p50_rs_t)}/q</b><small class="hint2">most months ${q(c.price_p10_rs_t)}–${q(c.price_p90_rs_t)}</small></div>
+      <div class="cell"><span class="eyebrow">Govt MSP</span><b>${c.msp_rs_t ? q(c.msp_rs_t) + '/q' : '–'}</b><small class="hint2">${mspGap(c)}</small></div>
+      <div class="cell"><span class="eyebrow">Cost to grow</span><b>${c.cost_low_rs_ha == null ? 'insufficient data' : `${rs(c.cost_low_rs_ha)}–${fmt(c.cost_high_rs_ha)}/ha`}</b><small class="hint2">adjusted to today</small></div>
+      <div class="cell"><span class="eyebrow">Price data</span><b style="font-size:13px">${isMsp ? 'MSP band' : `to ${esc((c.period_end || '').slice(0, 7))}`}</b><small class="hint2">/q = per quintal (100 kg)</small></div></div></div>`;
+}
+
 function mandiHtml() {
   return `<div><span class="eyebrow">Mandi · market prices</span><h2>What the crops sell for</h2>
       <div class="sub">Gujarat state average of monthly modal prices, last 36 months. District mandi prices are not collected yet.</div></div>
     ${priced().map((c) => { const q = (v) => `₹${fmt(v / 10)}`;
       return `<div class="price"><h3>${esc(cap(c.commodity))}</h3>
-        <div class="trio"><div><span class="eyebrow">Low P10</span><b>${q(c.price_p10_rs_t)}/q</b></div><div><span class="eyebrow">Typical P50</span><b>${q(c.price_p50_rs_t)}/q</b></div><div><span class="eyebrow">High P90</span><b>${q(c.price_p90_rs_t)}/q</b></div></div>
-        <div class="row2"><div class="cell"><span class="eyebrow">MSP</span><b>${c.msp_rs_t ? q(c.msp_rs_t) + '/q' : '–'}</b></div><div class="cell"><span class="eyebrow">Cost of cultivation</span><b>${c.cost_low_rs_ha != null ? `${rs(c.cost_low_rs_ha)}–${fmt(c.cost_high_rs_ha)}` : '–'}/ha</b></div></div>
-        <small class="r-only" style="font-size:12px;color:var(--muted)">Prices to ${esc((c.period_end || '').slice(0, 7))} · MSP ${esc(c.msp_season || '')} · costs CPI-adjusted (grade C) · ${srcLink(c.price_source_id)}, ${srcLink(c.cost_source_id)}</small></div>`; }).join('')}
+        <div class="trio"><div><span class="eyebrow">Low month (P10)</span><b>${q(c.price_p10_rs_t)}/q</b></div><div><span class="eyebrow">Typical (P50)</span><b>${q(c.price_p50_rs_t)}/q</b></div><div><span class="eyebrow">High month (P90)</span><b>${q(c.price_p90_rs_t)}/q</b></div></div>
+        <div class="row2"><div class="cell"><span class="eyebrow">Govt MSP</span><b>${c.msp_rs_t ? q(c.msp_rs_t) + '/q' : '–'}</b><small class="hint2">${mspGap(c)}</small></div><div class="cell"><span class="eyebrow">Cost to grow</span><b>${c.cost_low_rs_ha != null ? `${rs(c.cost_low_rs_ha)}–${fmt(c.cost_high_rs_ha)}` : '–'}/ha</b><small class="hint2">adjusted to today</small></div></div>
+        <small class="r-only" style="font-size:12px;color:var(--muted)">Prices to ${esc((c.period_end || '').slice(0, 7))} · MSP ${esc((c.msp_season || '').replace(/\s*\(.*\)$/, ''))} · costs CPI-adjusted (grade C) · ${srcLink(c.price_source_id)}, ${srcLink(c.cost_source_id)}</small></div>`; }).join('')}
     <p class="note">₹/q = rupees per quintal (100 kg). The engine uses these ranges in every simulated season.</p>`;
 }
 
@@ -584,10 +606,11 @@ function drainageHtml(d) {
 function researchHtml() {
   return `<div><span class="eyebrow">Research station · back-test</span><h2>Does the model match real trials?</h2>
       <div class="sub">Published Gujarat trial yields against what the engine's yield curve predicts at the same salinity.</div></div>
+    ${(() => { const ind = D.backtest.filter(independent); return `<p class="note"><b>${D.backtest.filter((b) => b.verdict === 'overlaps').length} of ${D.backtest.length}</b> trials overlap the model's prediction. The real test is the independent trials (data the model was not built from): <b>${ind.filter((b) => b.verdict === 'overlaps').length} of ${ind.length}</b> overlap.</p>`; })()}
     ${D.backtest.map((b) => `<div class="price"><h3>${esc(CROP[b.crop_id]?.crop || b.crop_id)} <span class="sub">${esc(b.variety)}</span></h3>
       <small style="font-size:12px;color:var(--muted)">${esc(b.site)} · ECe ${b.ece_low_dsm ?? '–'}${b.ece_high_dsm != null && b.ece_high_dsm !== b.ece_low_dsm ? '–' + b.ece_high_dsm : ''} dS/m</small>
-      <div class="row2"><div class="cell"><span class="eyebrow">Published</span><b>${b.published_low_t_ha}${b.published_high_t_ha !== b.published_low_t_ha ? '–' + b.published_high_t_ha : ''} t/ha</b></div>
-        <div class="cell"><span class="eyebrow">Predicted</span><b>${b.predicted_low_t_ha == null ? '–' : `${b.predicted_low_t_ha.toFixed(2)}–${b.predicted_high_t_ha.toFixed(2)}`} t/ha</b></div></div>
+      <div class="row2"><div class="cell"><span class="eyebrow">Trial harvested</span><b>${b.published_low_t_ha}${b.published_high_t_ha !== b.published_low_t_ha ? '–' + b.published_high_t_ha : ''} t/ha</b></div>
+        <div class="cell"><span class="eyebrow">Model predicts</span><b>${b.predicted_low_t_ha == null ? '–' : `${b.predicted_low_t_ha.toFixed(2)}–${b.predicted_high_t_ha.toFixed(2)}`} t/ha</b></div></div>
       <div><span class="chip ${b.verdict === 'overlaps' ? 'ok' : 'no'}">${esc(b.verdict)}</span> <span class="chip">${independent(b) ? 'independent trial' : 'used for calibration'}</span> <span class="links r-only">${srcLink(b.source_id)}</span></div></div>`).join('')}
     <p class="note">Only trials not used to set the crop's numbers are a fair test; they are marked "independent trial".</p>`;
 }

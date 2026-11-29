@@ -159,14 +159,22 @@
       labels.forEach((l) => l.el.remove()); labels = [];
     }
 
-    function label(text, sub, pos, cls) {
+    // Tags show one line; the second line opens on hover (tag or object) and stays open on the focused one.
+    let hoverId = null, focusId = null;
+    function openTags() { labels.forEach((l) => l.el.classList.toggle("open", l.id != null && (l.id === hoverId || l.id === focusId))); }
+    function setHover(id) { if (id !== hoverId) { hoverId = id; openTags(); } }
+    function label(text, sub, pos, cls, id) {
       const el = document.createElement("div");
       el.className = "stake " + (cls || "");
+      const tag = () => el.querySelector(".tag");
       el.innerHTML = `<span class="tag"><b></b>${sub ? "<i></i>" : ""}</span>`;
       el.querySelector("b").textContent = text;
       if (sub) el.querySelector("i").textContent = sub;
+      tag().onmouseenter = () => (id == null ? el.classList.add("open") : setHover(id));
+      tag().onmouseleave = () => (id == null ? el.classList.remove("open") : setHover(null));
+      if (id != null) tag().onclick = () => opts.onPick(id);
       labelLayer.appendChild(el);
-      labels.push({ el, pos: pos.clone() });
+      labels.push({ el, pos: pos.clone(), id });
     }
 
     // One instanced mesh per shape; place(i) returns [x, y, z, sx, sy, sz, rotY, colorOrNull].
@@ -398,7 +406,7 @@
         instanced(new THREE.BoxGeometry(pl.size - 0.3, 0.05, 0.1), furrowMat, 7, (i) => [cx, 0.025, cz - pl.size / 2 + 0.3 + i * (pl.size - 0.6) / 6, 1, 1, 1, 0]);
         const hit = new THREE.Mesh(keep(new THREE.BoxGeometry(pl.size, 1.2, pl.size)), keep(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })));
         hit.position.set(cx, 0.6, cz); hit.userData.id = pl.id; group.add(hit); pickables.push(hit);
-        if (pl.id === "fallow") { label(`${pl.count} crops not scored`, "open for reasons", new THREE.Vector3(cx, 0.1, cz), "fallow"); return; }
+        if (pl.id === "fallow") { label(`${pl.count} crops not scored`, "open for reasons", new THREE.Vector3(cx, 0.1, cz), "fallow", pl.id); return; }
         const crop = cropGroup(pl, cx, cz, rand);
         group.add(crop);
         if (reduce || !o.animate) crop.scale.y = 1; else { crop.scale.y = 0.001; grow(crop, 380 + pl.rank * 160); }
@@ -408,7 +416,7 @@
           pole.position.set(cx + pl.size / 2 - 0.3, 0.65, cz - pl.size / 2 + 0.3); flag.position.set(pole.position.x + 0.22, 1.15, pole.position.z);
           pole.castShadow = flag.castShadow = true; group.add(pole, flag);
         }
-        label(`${pl.rank} · ${pl.crop}`, pl.estimate ? `${pl.variety} · estimate` : pl.variety, new THREE.Vector3(cx - pl.size / 2 + 0.2, 0.15, cz - pl.size / 2 + 0.2), pl.estimate ? "plot est" : "plot");
+        label(`${pl.rank} · ${pl.crop}`, pl.estimate ? `${pl.variety} · estimate` : pl.variety, new THREE.Vector3(cx - pl.size / 2 + 0.2, 0.15, cz - pl.size / 2 + 0.2), pl.estimate ? "plot est" : "plot", pl.id);
       });
       Object.entries(p.sites).forEach(([id, [i, j]]) => {
         const [x0, z0] = pos(i, j), [name, sub, make] = LANDMARKS[id], g = new THREE.Group();
@@ -416,7 +424,7 @@
         centers[id] = g.position.clone();
         const hit = new THREE.Mesh(keep(BOX(2, 1.8, 2)), keep(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })));
         hit.position.set(g.position.x, 0.9, g.position.z); hit.userData.id = id; group.add(hit); pickables.push(hit);
-        label(name, sub, new THREE.Vector3(g.position.x, 1.3, g.position.z), "site");
+        label(name, sub, new THREE.Vector3(g.position.x, 1.3, g.position.z), "site", id);
       });
       if (!o.keepCamera) home();
       request();
@@ -435,10 +443,11 @@
       const a = (now) => { const t = Math.min(1, (now - start) / 850), e = ease(t); controls.target.lerpVectors(t0, toTarget, e); camera.position.lerpVectors(c0, toCam, e); return t < 1; };
       a.glide = true; anims.push(a); request();
     }
-    function home() { ring.visible = false; glide(new THREE.Vector3(0, 0, 0), HOME.clone().multiplyScalar(camera.aspect < 0.8 ? 1.45 : 1)); }
+    function home() { focusId = null; openTags(); ring.visible = false; glide(new THREE.Vector3(0, 0, 0), HOME.clone().multiplyScalar(camera.aspect < 0.8 ? 1.45 : 1)); }
     function focus(id) {
       const c = centers[id];
       if (!c) { home(); return; }
+      focusId = id; openTags();
       ring.position.set(c.x, 0.07, c.z); ring.scale.setScalar(p_sites.has(id) ? 0.55 : 1); ring.visible = true;
       const dir = camera.position.clone().sub(controls.target).normalize();
       glide(c.clone(), c.clone().add(dir.multiplyScalar(camera.aspect < 0.8 ? 22 : 17)));
@@ -494,7 +503,8 @@
       if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6) opts.onPick(hitId(e));
       down = null;
     });
-    canvas.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" && !e.buttons) canvas.style.cursor = hitId(e) ? "pointer" : "grab"; });
+    canvas.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" && !e.buttons) { const id = hitId(e); canvas.style.cursor = id ? "pointer" : "grab"; setHover(id); } });
+    canvas.addEventListener("pointerleave", () => setHover(null));
 
     return { show, focus, home, resize };
   }
