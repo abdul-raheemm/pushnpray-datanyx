@@ -64,6 +64,17 @@ def test_new_district_names_map_only_to_a_single_sourced_parent(tmp_path):
     assert out["trusted"] == "Bhavnagar"                                      # a valid district from the AI wins
 
 
+def test_browser_recording_types_are_sent_bare(tmp_path):
+    """Real phones send 'audio/webm;codecs=opus' or 'audio/mp4'; Sarvam rejects types with parameters (found 29 Nov)."""
+    run = tmp_path / "types.mjs"
+    cases = [["audio/webm;codecs=opus", "speech.webm"], ["audio/mp4", "speech.m4a"], ["video/mp4", "speech.m4a"],
+             ["", "speech.m4a"], ["audio/ogg; codecs=opus", "x.ogg"], ["weird/type", "x.bin"]]
+    run.write_text(f"import {{ audioType }} from {json.dumps(WORKER)};\n"
+                   f"process.stdout.write(JSON.stringify({json.dumps(cases)}.map(([t, n]) => audioType(t, n))));\n", encoding="utf-8")
+    out = json.loads(subprocess.run([NODE, str(run)], capture_output=True, text=True, check=True).stdout)
+    assert out == ["audio/webm", "audio/mp4", "audio/mp4", "audio/mp4", "audio/ogg", "application/octet-stream"]
+
+
 def test_worker_districts_match_the_data(cleaned):
     from cropwise.data import load_all
     assert set(cleaned["districts"]) == set(load_all().districts)

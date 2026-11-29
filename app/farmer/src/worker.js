@@ -104,6 +104,15 @@ async function understand(env, text) {
   return clean(body);
 }
 
+// Browsers label recordings "audio/webm;codecs=opus" (Android/desktop) or "audio/mp4" (iPhone); Sarvam rejects any type
+// with parameters ("Invalid file type"). Send the bare type, or one taken from the file name, else a generic binary type.
+const AUDIO_TYPES = ["audio/webm", "video/webm", "audio/ogg", "audio/opus", "audio/mp4", "audio/x-m4a", "audio/aac", "audio/mpeg", "audio/wav", "audio/x-wav", "audio/flac", "audio/amr"];
+const BY_EXT = { webm: "audio/webm", ogg: "audio/ogg", m4a: "audio/mp4", mp4: "audio/mp4", aac: "audio/aac", mp3: "audio/mpeg", wav: "audio/wav", flac: "audio/flac" };
+export function audioType(type, name) {
+  const bare = String(type || "").split(";")[0].trim().toLowerCase().replace(/^video\/mp4$/, "audio/mp4");
+  return AUDIO_TYPES.includes(bare) ? bare : BY_EXT[String(name || "").split(".").pop().toLowerCase()] || "application/octet-stream";
+}
+
 async function sarvam(env, file, mode, lang) {
   const form = new FormData();
   form.append("file", file, file.name || "speech.webm");
@@ -168,8 +177,9 @@ export default {
       if (url.pathname === "/api/voice") {
         if (!env.SARVAM_API_KEY) return fail(503, "Voice is not set up yet (missing SARVAM_API_KEY). Use the buttons.");
         const form = await request.formData().catch(() => null);
-        const file = form && form.get("file");
-        if (!file || typeof file === "string") return fail(400, "Send the recording as multipart field \"file\".");
+        const raw = form && form.get("file");
+        if (!raw || typeof raw === "string") return fail(400, "Send the recording as multipart field \"file\".");
+        const file = new File([await raw.arrayBuffer()], raw.name || "speech.webm", { type: audioType(raw.type, raw.name) });
         if (file.size > MAX_AUDIO_BYTES) return fail(413, "Recording too long. Keep it under 25 seconds.");
         if (file.size < 1000) return fail(400, "Recording is empty. Hold the button and speak.");
         // The spoken language is detected, whatever language the page is in (Sarvam: 22 Indian languages + English):
