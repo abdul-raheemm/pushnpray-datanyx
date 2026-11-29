@@ -56,6 +56,7 @@ app/prototype/            # dashboards (edit *.template.html, engine.js, world.j
 ├── dashboard.template.html → dashboard.html (claude.ai link) + index.html
 ├── world.template.html     → world.html (claude.ai link) + world_index.html
 ├── engine.js · world.js · ai.js · hall.js   (hall.js = community hall nutrition board, both dashboards)
+├── img/                    # crop photos (Wikimedia Commons) + credits.csv; build embeds them in the dashboard, copies them to farmer/public/img
 └── data/*.json           # exported bundle (for tests and the AI eval)
 app/farmer/               # Cloudflare Worker
 ├── wrangler.jsonc        # name, assets, AI binding, rate limit

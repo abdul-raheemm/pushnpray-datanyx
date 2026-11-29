@@ -39,6 +39,7 @@ Engine tests use **fixture CSVs** in `tests/fixtures/`: small, obviously fake da
 | `test_build_prices.py` | Last 36 months, Rs/q → Rs/t, too few months / non-positive prices raise, real CEDA files build |
 | `test_fetch_climate.py` | NASA POWER parsing and the climate file shape |
 | `test_build_dashboard.py` | Classic and World pages: slots replaced, real data inlined, no "sample", scripts parse (`node --check`), committed classic output equals a fresh build, AI switch declared before the first render |
+| `test_images.py` | Every crop photo has an open licence, author and Commons page, stays under 150 KB and matches a crop species; farmer page links `img/…`, dashboard embeds exactly the 5 photos it can show |
 | `test_hall.py` | Community hall board on real data: food crops ranked (mustard estimate flagged), cotton listed as income not food, every food number equals the IFCT row, good food not proven here listed with a reason (rabi crops out in kharif), sodic land has no cotton, KVK named, both pages embed `hall.js` |
 | `test_world.py` | `world.js` scene rules on real data: Kachchh crust + sea, Junagadh sodic with wheat + mustard, wetter districts get more ponds, repeatable layout; copied helpers match the dashboard |
 | `test_farmer.py` | Worker `clean()` keeps only allowed voice slots; farmer page built with engine + data, no key name, `REVIEWED = false`; Gujarati, English and Hindi text sets have identical keys |
@@ -66,7 +67,7 @@ node scripts/ai_eval.mjs http://127.0.0.1:8787
 
 ## 6. Pre-demo checklist
 - [ ] `python scripts/check_data.py` says "all good"
-- [ ] `python -m pytest -q` green (173 tests)
+- [ ] `python -m pytest -q` green (175 tests)
 - [ ] `node scripts/ai_eval.mjs https://cropwise-farmer.sydraheem01.workers.dev` passes
 - [ ] Live site opens on a phone and a laptop: `/`, `/dashboard/`, `/world/`
 - [ ] Mic works on the phone (or the buttons show); Hindi and English switch works. Test with real recordings (browser MediaRecorder webm / iPhone mp4), never only WAV clips (DECISIONS #35)

@@ -1437,7 +1437,7 @@ body:not(.dept) .d-only{display:none!important}
     const food = [], income = [], notProven = [], seen = new Set();
     rec.ranked.forEach((r) => {
       const c = C[r.crop_id];
-      const row = { crop_id: r.crop_id, crop: c.crop, variety: c.variety, grade: c.evidence_grade, estimate: c.evidence_grade === "E",
+      const row = { crop_id: r.crop_id, crop: c.crop, sci: c.scientific_name, variety: c.variety, grade: c.evidence_grade, estimate: c.evidence_grade === "E",
         typical_rs_ha: r.sim.p50_rs_ha, loss_pct: Math.round(r.sim.prob_loss * 100),
         harvest_pct: [Math.round(r.rel_yield_low * 100), Math.round(r.rel_yield_high * 100)] };
       if (isFood(c)) { row.per100 = Object.fromEntries(NUTRIENTS.map((n) => [n.key, c[n.key]])); row.perHa = r.nutrition; row.part = c.food_part; food.push(row); seen.add(c.commodity); }
@@ -1447,7 +1447,7 @@ body:not(.dept) .d-only{display:none!important}
       const c = C[x.crop_id];
       if (!isFood(c) || seen.has(c.commodity)) return;
       seen.add(c.commodity);
-      notProven.push({ crop_id: c.crop_id, crop: c.crop, variety: c.variety, grade: c.evidence_grade, part: c.food_part, why: whyNot(x, c),
+      notProven.push({ crop_id: c.crop_id, crop: c.crop, sci: c.scientific_name, variety: c.variety, grade: c.evidence_grade, part: c.food_part, why: whyNot(x, c),
         per100: Object.fromEntries(NUTRIENTS.map((n) => [n.key, c[n.key]])) });
     });
     // Stars 1-5: average share of the best value among every food crop on the board, for iron, protein and zinc.
@@ -1499,7 +1499,8 @@ body:not(.dept) .d-only{display:none!important}
     const head = kind === "food"
       ? `<span class="hall-tag ok">Grows here</span>${x.estimate ? '<span class="hall-tag est">estimate</span>' : ""}`
       : `<span class="hall-tag no">Not proven here</span>`;
-    return `<article class="hall-card ${kind}"><header><div><b>${esc(x.crop)}</b><small>${esc(x.variety)}${x.part ? ` · eat the ${esc(x.part)}` : ""}</small></div>${stars(x.stars)}</header>
+    const img = x.photo ? `<img class="hall-img" src="${x.photo.src}" alt="${esc(x.photo.caption)}" loading="lazy" title="Photo: ${esc(x.photo.author)}, ${esc(x.photo.licence)} (Wikimedia Commons)">` : "";
+    return `<article class="hall-card ${kind}">${img}<header><div><b>${esc(x.crop)}</b><small>${esc(x.variety)}${x.part ? ` · eat the ${esc(x.part)}` : ""}</small></div>${stars(x.stars)}</header>
       <div class="hall-tags">${head}</div>
       <div class="hall-ms"><small class="hall-per">In every 100 g</small>${meters(x, best)}</div>
       ${ha}${kind === "notproven" ? `<p class="hall-why">${esc(x.why[0].toUpperCase() + x.why.slice(1))}.</p>` : ""}</article>`;
@@ -1507,6 +1508,8 @@ body:not(.dept) .d-only{display:none!important}
 
   // b: bulletin(); opts.srcLink(id) -> html for a source link (page's own helper).
   function render(b, opts) {
+    const photos = (opts && opts.photos) || {};
+    [...b.food, ...b.notProven].forEach((x) => { x.photo = photos[x.sci] || null; });
     const src = (opts && opts.srcLink) || esc, soil = b.soil === "unknown" ? "mixed / not sure" : b.soil;
     const kvk = b.kvk.length ? b.kvk.map((k) => `${esc(k.kvk)} · ${esc(k.phone || "")}`).join("<br>") : "No KVK listed for this district yet: use the region's KVK.";
     return `<div class="hall">
@@ -1547,6 +1550,7 @@ body:not(.dept) .d-only{display:none!important}
 .hall-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .hall-card{background:var(--hall-card,#FAF7F0);border:1px solid var(--rule,rgba(74,51,38,.12));border-radius:8px;padding:12px;display:grid;gap:8px;align-content:start}
 .hall-card.notproven{background:transparent;border-style:dashed}
+.hall-img{width:calc(100% + 24px);margin:-12px -12px 0;height:120px;object-fit:cover;border-radius:8px 8px 0 0;display:block}
 .hall-card.notproven .hall-m i b{background:#9A958A}
 .hall-card header{display:flex;justify-content:space-between;gap:8px;align-items:start}.hall-card header b{display:block;font-size:15px}.hall-card header small{color:var(--muted,#5E5A50);font-size:12px}
 .hall-stars{color:#C9A22E;letter-spacing:1px;white-space:nowrap}.hall-stars span{color:rgba(74,51,38,.18)}

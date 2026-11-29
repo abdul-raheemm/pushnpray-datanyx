@@ -44,6 +44,7 @@ Classic: Space Grotesk (headings) + Inter. World: Archivo (condensed labels) + I
 - Crop row: name · variety · return bar · loss % · nutrition · grade badge · source.
 - Caveat box: warning color, plain sentences.
 - Farmer page: one big mic button, menu buttons in a 2-column grid, read-back card with Yes / Change.
+- Crop photos (DECISIONS #36): real, openly licensed photos only (never AI-generated), credited where shown or in a credits list on the same page; caption says it shows the species, not the variety. Farmer page: full-width 4:3 photo on Crop info cards, 64 px rounded thumbnails on advice cards; the drawing stays as the fallback.
 - Community hall board (`hall.js`, both dashboards): dark header strip with a gold pin, a pale-gold "What to tell people" note, crop cards with 1–5 stars and four nutrient bars (per 100 g, scaled to the best crop on the board), "Grows here" mint tag vs "Not proven here" stone tag with a dashed card and grey bars. Styles use page tokens with fallbacks.
 
 ## 7. Charts (Plotly)

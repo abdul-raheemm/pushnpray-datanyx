@@ -156,6 +156,11 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .empty{padding:22px;border:1px dashed rgba(46,125,50,.35);border-radius:var(--r-md);background:rgba(255,255,255,.45)}
 .cropdetail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .cropdetail .chart{height:260px}
+.cropphoto{margin:0 0 14px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;align-items:center}
+.cropphoto img{width:200px;height:140px;object-fit:cover;border-radius:var(--r-md);display:block}
+.cropphoto figcaption{font-size:13px;line-height:1.5}
+@media (max-width:620px){.cropphoto{grid-template-columns:minmax(0,1fr)}.cropphoto img{width:100%;height:180px}}
+.hall-photo{width:100%;height:120px;object-fit:cover;border-radius:6px;display:block}
 .facts{background:rgba(255,255,255,.6);border-radius:var(--r-md);padding:12px 14px;font-size:13px;line-height:1.5}
 .takeaway{font-size:13px;margin:2px 0 6px;padding:6px 10px;border-radius:var(--r-sm);background:rgba(205,232,196,.6)}
 .terms{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--muted);margin-top:6px}
@@ -407,6 +412,11 @@ body:not(.dept) .d-only{display:none!important}
           <h2>Sources</h2>
           <div class="tblwrap"><table class="tbl" id="srcTbl"></table></div>
         </div>
+        <div class="card glass">
+          <h2>Photo credits</h2>
+          <div class="small muted" style="margin:4px 0 10px">Openly licensed photos from Wikimedia Commons. Each shows the species, not the exact variety.</div>
+          <div class="tblwrap"><table class="tbl" id="photoTbl"></table></div>
+        </div>
       </section>
 
       <!-- COMMUNITY HALL: nutrition awareness board for livelihood and nutrition programmes (hall.js) -->
@@ -469,6 +479,7 @@ body:not(.dept) .d-only{display:none!important}
 <script>/*@AI@*/</script>
 <script>/*@HALL@*/</script>
 <script>window.CROPWISE_DATA = /*@DATA@*/null;</script>
+<script>window.CROPWISE_IMAGES = /*@IMAGES@*/null;</script>
 <script>
 // Built by scripts/build_dashboard.py: engine.js + data/*.json are embedded above. Edit dashboard.template.html, not dashboard.html.
 const D = window.CROPWISE_DATA, E = window.CropwiseEngine, META = D.meta;
@@ -712,6 +723,14 @@ function priceBlock(c) {
    <div class="small muted" style="margin-bottom:14px">${isMsp ? 'No market series yet, so the price is a band anchored on MSP (grade E).' : `Gujarat monthly mandi prices to ${esc((c.period_end || '').slice(0, 7))}`} · ${srcLink(c.price_source_id)}${msp ? ` · MSP ${esc((c.msp_season || '').replace(/\s*\(.*\)$/, ''))}` : ''} · costs ${srcLink(c.cost_source_id)}</div>`;
 }
 
+// Openly licensed photo of the species (Wikimedia Commons) with its credit; '' when none is embedded.
+const IMGS = window.CROPWISE_IMAGES || {};
+function cropPhoto(c) {
+  const p = IMGS[c.scientific_name];
+  return p ? `<figure class="cropphoto"><img src="${p.src}" alt="${esc(p.caption)}" loading="lazy"><figcaption><b>${esc(p.caption)}</b><br>
+    <span class="small muted">Shows the species, not this exact variety. Photo: <a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.author)}</a>, <a href="${esc(p.licence_url)}" target="_blank" rel="noopener">${esc(p.licence)}</a>, Wikimedia Commons.</span></figcaption></figure>` : '';
+}
+
 const INPUT_LABEL = { salinity: 'Soil salinity', yield: 'Harvest size', price: 'Market price', cost: 'Cost of cultivation' };
 function renderCrop(out) {
   const el = $('#cropDetail'), r = out.ranked.find((x) => x.crop_id === st.crop);
@@ -723,6 +742,7 @@ function renderCrop(out) {
     <div class="stat"><div class="lab">Bad year profit (P10)</div><div class="v num">${rs(r.sim.p10_rs_ha)}</div><div class="small muted">1 season in 10 is worse</div></div>
     <div class="stat"><div class="lab">Good year profit (P90)</div><div class="v num">${rs(r.sim.p90_rs_ha)}</div><div class="small muted">1 season in 10 is better</div></div>
     <div class="stat"><div class="lab">Chance of a loss</div><div class="v num">${Math.round(r.sim.prob_loss * 100)}% <span class="small muted">${w}</span></div><div class="small muted">costs more than it earns</div></div></div>
+   ${cropPhoto(c)}
    ${priceBlock(c)}
    <div class="cropdetail"><div><h3>How much harvest survives the salt?</h3><div class="takeaway" id="ryTake"></div><div class="chart" id="ryChart"></div></div>
     <div><h3>Profit across 5,000 simulated seasons</h3><div class="takeaway">${Math.round(r.sim.prob_loss * 100) ? `In <b>${Math.round(r.sim.prob_loss * 100)}%</b> of seasons this crop lost money (red bars).` : 'Almost no season lost money (under 0.5%).'} A typical season earns about <b>${rs(r.sim.p50_rs_ha)}</b> per hectare.</div><div class="chart" id="histChart"></div></div></div>
@@ -772,7 +792,7 @@ function renderHall() {
   const pc = (v) => Math.round(v / d.total * 100);
   $('#hallNote').textContent = `${st.hallSoil ? 'Land type set by you.' : `Land type from ${d.name}'s official split (${pc(d.saline)}% saline, ${pc(d.sodic)}% sodic).`} Salinity assumed ${lo}–${hi} dS/m for this land type (no soil test). Change the area on the left too.`;
   lastHall = CropwiseHall.bulletin(E, D, { district: st.hallDist, soil_type: soil, ece_low_dsm: lo, ece_high_dsm: hi, season: st.hallSeason === 'any' ? null : st.hallSeason });
-  $('#hallBoard').innerHTML = CropwiseHall.render(lastHall, { srcLink });
+  $('#hallBoard').innerHTML = CropwiseHall.render(lastHall, { srcLink, photos: IMGS });
 }
 
 // ---------- sources & backtest ----------
@@ -785,6 +805,9 @@ function renderSources() {
       <td class="small">${esc(c.notes)}</td><td>${srcLink(c.source_id)}</td></tr>`).join('');
   $('#srcTbl').innerHTML = '<tr><th>Source</th><th>Type</th><th>Notes</th></tr>' + D.sources.map((s) => `<tr><td>${/^https:\/\//.test(s.url) ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>` : esc(s.title)}<div class="small muted">${esc(s.source_id)}</div></td><td>${esc(s.source_type)}</td><td class="small">${esc(s.notes)}</td></tr>`).join('');
   $('#limits').innerHTML = META.limitations.map((l) => `<li>${esc(l)}</li>`).join('');
+  $('#photoTbl').innerHTML = '<tr><th>Photo</th><th>Shows</th><th>Author</th><th>Licence</th></tr>' + Object.values(IMGS).map((p) => `<tr>
+    <td><img src="${p.src}" alt="" style="width:72px;height:50px;object-fit:cover;border-radius:6px"></td><td>${esc(p.caption)}</td>
+    <td><a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.author)}</a></td><td><a href="${esc(p.licence_url)}" target="_blank" rel="noopener">${esc(p.licence)}</a></td></tr>`).join('');
 }
 const independent = (b) => CROP[b.crop_id] && CROP[b.crop_id].source_id !== b.source_id;
 function renderBacktest() {

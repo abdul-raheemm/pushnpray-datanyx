@@ -12,7 +12,9 @@ problems=$(git diff --cached --name-only --diff-filter=ACMR | while IFS= read -r
       echo "  $f: this kind of file holds secrets. Keep it out of git (add it to .gitignore)." ;;
   esac
   [ "$f" = "scripts/hooks/pre-commit" ] && continue  # this file lists the patterns themselves
-  if git diff --cached -U0 -- "$f" | grep -E '^\+' | grep -v '^+++' | grep -Eiq "$KEY_PATTERN"; then
+  # Embedded images (data:image/...;base64,...) are random text that can look like a key by chance (an "AKIA..." run
+  # inside a crop photo, 29 Nov 2026); drop only that payload before scanning, so keys anywhere else are still caught.
+  if git diff --cached -U0 -- "$f" | grep -E '^\+' | grep -v '^+++' | sed -E 's#data:image/[a-z+]+;base64,[A-Za-z0-9+/=]+#data:image#g' | grep -Eiq "$KEY_PATTERN"; then
     echo "  $f: an added line looks like a key, token or password."
   fi
 done)

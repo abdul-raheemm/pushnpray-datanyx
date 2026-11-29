@@ -7,7 +7,10 @@ Edit the *.template.html files, never the outputs below (they are overwritten).
   world.template.html     -> world.html     (shared link) + world_index.html                    3D salt-land survey
   ../farmer/farmer.template.html -> ../farmer/public/index.html (served by the Cloudflare Worker)  farmer voice page
 """
+import base64
+import csv
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -28,6 +31,22 @@ PAGES = {"dashboard.template.html": ("dashboard.html", ["index.html", "../farmer
          "world.template.html": ("world.html", ["world_index.html", "../farmer/public/world/index.html"]),
          "../farmer/farmer.template.html": (None, ["../farmer/public/index.html"])}   # paths relative to app/prototype
 REQUIRED = ("/*@ENGINE@*/", "/*@DATA@*/null")
+IMG = APP / "img"   # crop photos (Wikimedia Commons, openly licensed) + credits.csv; copied to the Worker's public/img
+
+
+def images(crops, inline):
+    """Crop photos keyed by scientific name, with their credit. inline=True embeds them (the claude.ai link cannot load
+    outside files), limited to crops a dashboard can show (scored, or food with nutrition values) to keep the page small."""
+    show = {c["scientific_name"] for c in crops if c["evidence_grade"] != "D" or (c["is_food"] == "yes" and c["energy_kcal_100g"] is not None)}
+    out = {}
+    with open(IMG / "credits.csv", encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            if inline and r["scientific_name"] not in show:
+                continue
+            src = ("data:image/jpeg;base64," + base64.b64encode((IMG / r["image_file"]).read_bytes()).decode()) if inline else "img/" + r["image_file"]
+            out[r["scientific_name"]] = {"src": src, "caption": r["caption"], "author": r["author"], "licence": r["licence"],
+                                         "licence_url": r["licence_url"], "page": r["file_page"]}
+    return out
 
 
 def build(template="dashboard.template.html", data_dir=DATA):
@@ -40,6 +59,7 @@ def build(template="dashboard.template.html", data_dir=DATA):
         "/*@AI@*/": (APP / "ai.js").read_text(encoding="utf-8"),
         "/*@HALL@*/": (APP / "hall.js").read_text(encoding="utf-8"),
         "/*@DATA@*/null": json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False).replace("<", "\u003c"),
+        "/*@IMAGES@*/null": json.dumps(images(data["crops"], inline="farmer" not in template), ensure_ascii=False).replace("<", "\u003c"),
     }
     for marker, text in slots.items():
         n = page.count(marker)
@@ -52,6 +72,10 @@ def build(template="dashboard.template.html", data_dir=DATA):
 
 
 if __name__ == "__main__":
+    pub = APP / "../farmer/public/img"   # the farmer page loads its photos from the Worker, one by one, only when shown
+    pub.mkdir(parents=True, exist_ok=True)
+    for f in IMG.glob("*.jpg"):
+        shutil.copy(f, pub / f.name)
     for template, (fragment_name, full_names) in PAGES.items():
         fragment = build(template)
         if fragment_name:
