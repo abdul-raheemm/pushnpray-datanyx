@@ -5,6 +5,10 @@
 Cropwise helps decide which salt-tolerant crop to grow on salt-affected land, whether it pays and whether it feeds. Each result shows its uncertainty and an evidence grade.
 Hackathon: AgroTech track, Problem Statement 1802 ("Blue-Green Agriculture"). Team Cropwise.
 
+**Live demo:** https://cropwise-farmer.sydraheem01.workers.dev (farmer page, Gujarati / Hindi / English) ·
+[/dashboard/](https://cropwise-farmer.sydraheem01.workers.dev/dashboard/) (classic) ·
+[/world/](https://cropwise-farmer.sydraheem01.workers.dev/world/) (3D). AI features (Ask Cropwise, district brief, why-this-rank) work there.
+
 ## Start here
 0. **Once per clone:** `git config core.hooksPath scripts/hooks`. This turns on the check that blocks commits containing API keys, passwords or `.env` files.
 1. Read [AGENTS.md](AGENTS.md). It holds the rules for people and AI tools in this repo.
@@ -21,7 +25,8 @@ Hackathon: AgroTech track, Problem Statement 1802 ("Blue-Green Agriculture"). Te
 ├── docs/                  # requirement docs = source of truth
 │   ├── CONTEXT.md         # one-screen summary (read first)
 │   ├── PRD.md             # what we build, scope, acceptance criteria
-│   ├── UX_FLOWS.md        # dashboard + Gujarati voice flows
+│   ├── UX_FLOWS.md        # classic dashboard, Cropwise World and farmer page flows
+│   ├── DATA_RETRIEVAL.md  # how to collect sourced data (cards + prompts)
 │   ├── DESIGN_SYSTEM.md   # look and feel, uncertainty display
 │   ├── ARCHITECTURE.md    # components, folder rules, data flow
 │   ├── DATABASE.md        # data files, crop master table schema
@@ -38,11 +43,14 @@ Hackathon: AgroTech track, Problem Statement 1802 ("Blue-Green Agriculture"). Te
 │   ├── README.md          # index + how to add research
 │   ├── gujarat/           # region research (data brief)
 │   ├── plans/             # planning docs
+│   ├── market/            # saved CEDA monthly price tables
+│   ├── voice/             # Gujarati voice test sentences (draft)
 │   └── teammates/         # earlier teammate docs (need fixes, see index)
 ├── data/                  # CSVs (+ climate JSON) the engine reads, every row sourced
 ├── cropwise/              # engine: Python package, no UI code (docs/API.md §1)
-├── scripts/               # check_data, export_json, fetch_climate, hooks/pre-commit
-├── app/prototype/         # dashboard page, engine.js, data/*.json (exported)
+├── scripts/               # check_data, export_json, build_dashboard, build_prices, fetch_climate, ai_eval.mjs, hooks/pre-commit
+├── app/prototype/         # classic + World dashboards (templates, engine.js, world.js, ai.js, data/*.json)
+├── app/farmer/            # Cloudflare Worker: farmer page, /api/voice, /api/ai/*, hosts both dashboards
 ├── tests/                 # pytest; fixtures/ = TEST ONLY fake data
 ├── requirements.txt       # numpy, scipy, pandas, pytest
 └── pyproject.toml         # pytest settings
@@ -55,7 +63,7 @@ Hackathon: AgroTech track, Problem Statement 1802 ("Blue-Green Agriculture"). Te
 pip install -r requirements.txt
 git config core.hooksPath scripts/hooks
 ```
-Use Python 3.11 or newer. Node.js is only needed for the Python vs browser parity test.
+Use Python 3.11 or newer. Node.js is needed for the JS tests, Wrangler and the AI eval (on Windows PowerShell use `npx.cmd`).
 
 **Everyday commands (from the repo root):**
 
@@ -83,7 +91,7 @@ for r in rec.ranked:
 for d in rec.dropped:
     print("left out:", d.crop_id, d.detail)
 ```
-Until teammates fill `data/crop_master.csv`, `prices_gujarat.csv` and `costs_gujarat.csv`, every real crop shows as "insufficient data". That's expected. Use `tests/fixtures` to see the engine working.
+With the real data, four crops are scored (G Cot 23, CSC-057, KRL wheat, and mustard CS 52 as a grade E estimate); the rest are listed as "left out" with reasons.
 
 **What to expect:**
 - **Errors only for invalid input,** each with a message. Examples: an unknown district, salinity low above high, a soil type that isn't saline/sodic/unknown, or data that fails `check_data.py`.

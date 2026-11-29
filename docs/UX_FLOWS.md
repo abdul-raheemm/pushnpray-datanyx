@@ -1,50 +1,50 @@
 # UX Flows
 
-## Flow 1: Official / researcher dashboard (main demo)
-1. Open the app → the **Overview** tab shows KPI tiles (Gujarat salt-affected area as a range with sources, saline vs sodic split, share of India, coastline).
-2. The **map** shows a district choropleth with a saline / sodic / total toggle and coastal districts highlighted. A label says "old 15-district boundaries (2017)".
-3. Click a district (or pick one from the sidebar) → the sidebar pre-fills the district's soil type mix.
-4. Adjust inputs: soil type, ECe range (slider, dS/m), pH / ESP (optional), water source, season.
-5. Results update live → a **ranked crop table**: crop, variety, score (0–100), P10/P50/P90 net return (Rs/ha), probability of loss, nutrition/ha (kcal, protein, iron, zinc), grade, source link.
-   - **Priority presets** above the table: Balanced · Income · Nutrition · Low risk. A "Custom" option opens four weight sliders (profit, loss risk, nutrition, evidence). The order re-ranks instantly, and each row shows how much each criterion contributed to its score.
-6. Click a crop → detail: the yield response curve with the user's ECe range shaded, the return distribution histogram, a **"What drives the risk?" tornado chart** (how much salinity, yield, price and cost each swing the middle profit and the loss chance), the nearest published trial, and the caveats.
-7. Crops that were dropped are listed with the reason ("above tolerance", "sodic soil: no data", "insufficient data, grade D").
-8. The **Data quality** tab lists sources, dates, grades, and the gaps.
-9. The **Back-test** tab compares predicted with published values.
+Last updated: 29 Nov 2026. Live: https://cropwise-farmer.sydraheem01.workers.dev (farmer page), `/dashboard/` (classic), `/world/` (3D).
 
-States:
-- **Loading:** a spinner on Run (the Monte Carlo run should take under 2 s).
-- **Empty:** "No crop fits these conditions with enough evidence." The reclaim-vs-switch note is shown where data allows.
-- **Error:** an API failure (climate, prices) falls back to cached CSV, with a banner showing the cache date.
+## Flow 1: Researcher / department dashboard (classic, `app/prototype/dashboard.template.html`)
+1. **Overview** (`#overview`): KPI tiles (area range with sources, saline/sodic split, share of India, coastline), bubble map of the
+   15 old districts (total / saline / sodic toggle, coastal outline), district panel with NASA climate, region cards, district bar chart.
+2. Pick a district → **Find crops for X** opens the recommender with the soil type pre-set from the district's split (≥ 60% rule).
+3. **Crop recommender** (`#recommender`): district, soil type, ECe range, pH/ESP, water, season, priority preset
+   (Balanced · Income · Nutrition · Low risk). Ranked rows: score, P10–P50–P90 bar, loss chance in words, nutrition (researcher view), grade badge.
+   A note says what the district does and doesn't change (prices and costs are Gujarat-wide).
+4. Click a crop → yield curve with your range shaded, simulated return histogram, "what drives the risk" tornado, sources, rain-fed water check.
+5. Dropped crops are listed with reasons; salt-sensitive crops you may already grow get warnings (FAO).
+6. **Data quality** (`#sources`): estimates, crop table with grades (A–E), all sources, limitations.
+7. **Back-test** (`#backtest`): predicted vs published trial yields, independence flag.
+8. **Researcher / Department** toggle swaps technical lines for plain sentences. **Report** copies a text summary.
+9. **AI (on the Worker site only):** Ask Cropwise (button bottom-right), "Write district brief (AI)" in the district panel,
+   "Why this rank? (AI)" in the crop detail. Each reply says whether its numbers were checked.
 
-## Flow 2: Farmer Gujarati voice page
-1. Open the **ખેડૂત (Farmer)** page → a big mic button and menu buttons (fallback).
-2. The farmer speaks. Speech-to-text runs in English translate mode, then slots are extracted:
-   - district or taluka
-   - land area + unit (vigha / guntha / acre; confirm the unit)
-   - water source (well / canal / rain)
-   - soil observations (white crust, standing water, salty water taste)
-   - current crop
-   - season
-3. For a missing slot, ask **one** guided question with options (buttons).
-4. **Read-back** in Gujarati (template): "You said: … Is this right?" → Yes / Change.
-5. On Yes → observations are mapped to approximate ECe / soil-type ranges (with the label "approximate") → the engine runs.
-6. The reply comes from a **pre-written Gujarati template**: top 1 to 3 crops, as a "likely / possible / not enough data" range in words, then the info card and "where to ask for seed".
-7. Optional audio playback (text-to-speech).
+## Flow 2: Cropwise World (3D, `app/prototype/world.template.html`)
+1. A district appears as a soil-survey block: salt crust and sodic ground follow the CSSRI split, sea edge for coastal districts,
+   greenery and ponds follow NASA rain, a seasonal sky; the block stands on a landscape in the district's own mix.
+2. Top bar: district (grouped by region), season, priority, soil ECe readout, Researcher/Department, Tour, Ask Cropwise (Worker site), classic link.
+3. Crop plots (up to 4; estimates last, dashed) grow to their simulated share of normal yield; a red flag marks ≥ 10% loss chance;
+   the fallow plot lists crops not scored and why.
+4. Landmarks open panels: Soil lab (edit soil type, ECe range, pH, ESP, water: everything updates live), Mandi (prices per quintal, MSP, costs),
+   Weather station (NASA monthly rain), Drainage works (CSSRI cost, engine-simulated gain, payback), Research station (back-test),
+   District office (area, rank, split, best option; AI district brief on the Worker site).
+5. Decision tracker (Soil test → Suitability → Simulate → Rank → Market → Plan) and survey tabs (Plots / Landmarks / District).
 
-States:
-- **Mic denied / no HTTPS:** show the menu buttons.
-- **STT fails or low confidence:** "Sorry, please try again" (template) → after 2 failures, switch to the menu buttons.
-- **Unknown district:** show a district picker.
+## Flow 3: Farmer page (`app/farmer/farmer.template.html`)
+1. Menu (round button by the logo): Home · Crop info · Seed location by area · Language (ગુજરાતી / English / हिन्दी).
+2. **Home:** big mic. The farmer speaks (≤ 25 s) or types; the AI fills district, soil signs, water, season; the four answer groups
+   (district, soil look, water, season) light up; anything not heard is answered with the buttons.
+3. Read-back ("તમે કહ્યું: … બરાબર છે?") → **Show advice** → up to 3 crop cards: typical and bad-year earnings per hectare,
+   chance of loss, estimate tag, rain-only warning, "more info" (facts + sourced tips). Salinity is assumed from the soil sign
+   (saline 6–10, sodic 2–4, not sure 4–10 dS/m) and the page says so.
+4. **Crop info:** illustrated card per crop with chips (season, salt tolerance, water, yield), facts and tips with sources; crops not yet scored listed.
+5. **Seed location:** pick an area → your district's KVK (address, tap-to-call / copy, email), other KVKs in the region,
+   seed by variety (developing institute). Every name opens Google Maps. "Phone before you go; availability not guaranteed."
 
-## Flow 3: Seed source lookup
-Crop card → "Where to ask for seed" → rows filtered by district (name, type, contact, last verified, Google Maps link) → label "ask here, availability not guaranteed". With no verified row: "No verified source yet. Ask your nearest KVK."
+States: mic denied → buttons; speech not understood → "speak again or use the buttons"; voice not set up → buttons; district without a listed KVK → says so and shows the region's KVKs.
 
 ## Demo script (about 5 min)
 1. Problem and angle (1 min).
-2. Flow 1 on Gujarat coastal land (Bhavnagar or Bharuch).
-3. Switch to sodic soil → the list changes (proves the gate).
-4. Back-test tab.
-5. Flow 2 voice demo with read-back.
-6. Info card + seed list.
-7. Limitations and future work.
+2. Classic dashboard: Bhavnagar / Bharuch saline → ranked crops; switch to sodic → the list changes (the gate).
+3. Ask Cropwise "Can desi cotton grow on rain alone in Kachchh?" → checked answer; write a district brief.
+4. Cropwise World: Kachchh → Junagadh → Valsad (the land changes for data reasons); Soil lab slider; Tour.
+5. Farmer page on a phone: speak Gujarati → read-back → advice → seed location → switch to Hindi.
+6. Limitations and future work.

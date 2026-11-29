@@ -1,6 +1,6 @@
 # API Contracts
 
-Status: proposal. Role A owns the engine contract; once someone builds on it, change it only via DECISIONS.md.
+Status: built (last updated 29 Nov 2026). Role A owns the engine contract; change it only via DECISIONS.md.
 
 ## 1. Engine (Python, `cropwise`)
 
@@ -29,7 +29,7 @@ data/*.csv ──► checks.py (rules) ──► data.py load_all() ──► Da
 | `gate.py` | `gate(site, crops) -> (kept, dropped)`, `SCORING_FIELDS` | Rules in order: soil type → insufficient data (grade D or any scoring field missing) → salinity/pH/ESP above limit → season (perennial fits all) → water (rain-only drops `water_need = high`). Plus caveats |
 | `economics.py` | `simulate(crop, ece_low, ece_high, n=20000, seed=7, fixed_u=None, yield_factor=1)`, `crop_tables`, `INPUTS` | Vectorised Monte Carlo → P10/P50/P90 Rs/ha, loss chance, median harvest, all draws |
 | `nutrition.py` | `per_hectare(crop, yield_t_ha)` | kcal, protein kg, iron g, zinc g per ha; `non_food` for non-food crops; missing → `None` |
-| `ranking.py` | `rank(results, weights)`, `PRESETS`, `CRITERIA` | Min-max scale profit (high), loss chance (low), nutrition index, evidence (A 1 / B 0.75 / C 0.5); weighted 0–100 score with parts. Presets: balanced, income, nutrition, low_risk (design choices) |
+| `ranking.py` | `rank(results, weights)`, `PRESETS`, `CRITERIA` | Min-max scale profit (high), loss chance (low), nutrition index, evidence (A 1 / B 0.75 / C 0.5 / E 0.25); weighted 0–100 score with parts; grade E estimates always sort after A–C (DECISIONS #25). Presets: balanced, income, nutrition, low_risk (design choices) |
 | `sensitivity.py` | `tornado(crop, site, n, seed) -> tuple[Swing]` | Hold each input at its P10 then P90 (same seed for the rest); biggest P50 swing first |
 | `sensitive.py` | `sensitive(site, fao_rows)` | FAO crops keeping < 90% yield at the site's highest ECe; never on sodic soil |
 | `recommend.py` | `recommend(site, ds, weights=PRESETS["balanced"], n=20000, seed=7) -> Recommendation`, `LIMITATIONS` | The entry point. Unknown district raises; nothing scorable returns an empty `ranked` (not an error) |
@@ -44,7 +44,7 @@ data/*.csv ──► checks.py (rules) ──► data.py load_all() ──► Da
 - **Parity (`tests/test_parity.py`):**
   - Gate, warnings, caveats, yield curve, table sampling and percentiles match **exactly**.
   - Simulated values: P10/P50/P90 within **2% of the P10–P90 spread**, loss chance within **2 points**, score within **2 points**, the same ranking order.
-- Reclaim, impact and back-test are not in JS yet. Port them when the dashboard needs them interactively (task #30).
+- `reclaim.compare` and `impact` are Python-only. The pages show drainage gains with `simulate()` at `min(target, your range)`, the same "after" as `reclaim.py`, plus a simple payback; back-test results come from the export.
 
 ### 1.4 Export (`python scripts/export_json.py`)
 Writes `app/prototype/data/`:
@@ -58,28 +58,46 @@ Writes `app/prototype/data/`:
 | `backtest.json` | Back-test results |
 | `sources.json` | All sources |
 | `meta.json` | Engine settings |
+| `seeds.json` | `seed_sources.csv` (farmer page) |
+| `kvks.json` | `kvk_gujarat.csv` (farmer page, AI) |
+| `practices.json` | `crop_practices.csv` (farmer page, AI) |
 
 The JSON never contains NaN, and every `source_id` used exists in `sources.json`.
 
-### 1.5 Voice helpers (`cropwise.voice`, not built)
-```python
-extract_slots(english_text: str) -> dict          # missing slots = None
-observations_to_site(slots: dict) -> SiteInput    # sets approximate=True
-```
+### 1.5 Browser AI helpers (`app/prototype/ai.js`, `CropwiseAI`)
+`recommendFacts(E, D, site)`, `briefFacts`, `explainFacts(E, D, site, cropId)` build the FACTS sent to the Worker (district, ranked
+crops with P10/P50/P90 and loss, crop facts, rain-fed check, drainage, left-out reasons, source titles). `fallback(facts)` writes the
+plain summary shown when an AI reply fails the number check. `mountAsk`, `brief`, `explain` add the UI. Voice slot filling lives in the
+Worker (§4), not in Python.
 
 ## 2. External services
-All clients live in `app/services/`, read keys from env, and fall back to a cache.
-
 | Service | Use | Status |
 | ------- | --- | ------ |
-| NASA POWER `https://power.larc.nasa.gov/api/temporal/daily/point` | Climate per district (T2M, PRECTOTCORR...) | Pattern **verified**. Whether a key is needed is unclear: check the docs |
-| Agmarknet via `https://api.data.gov.in/resource/{RESOURCE_ID}` | Mandi prices | **UNVERIFIED** resource ID. Fallback: Ashoka CEDA download → CSV cache |
-| Sarvam | Gujarati STT (translate mode), TTS | Check current free credits and rates before relying on it |
-| Bhashini | Free STT/translation/TTS backup | Needs registration: apply early |
-| ISRIC SoilGrids | Texture, pH, OC | **UNVERIFIED** REST URL; no salinity data |
+| NASA POWER climatology | Monthly/annual rain and temperature per district HQ (`scripts/fetch_climate.py`, pre-fetched) | Used, no key |
+| Ashoka CEDA Agmarknet portal | Gujarat monthly modal prices (saved tables in `research/market/` → `scripts/build_prices.py`) | Used for cotton and wheat; the portal was down on 29 Nov, so other crops have no market series |
+| PIB MSP releases | MSP floor; MSP band for estimates | Used |
+| Sarvam `POST https://api.sarvam.ai/speech-to-text` (`saaras:v4`, `mode=translate` / `transcribe`) | Farmer voice (Gujarati, Hindi, English) | Used; key = Worker secret; 30 s synchronous limit |
+| Cloudflare Workers AI (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`) | Voice form filling, Ask / brief / explain | Used; free daily allowance |
+| Bhashini, data.gov.in Agmarknet API, ISRIC SoilGrids | (planned backups) | Not used |
 
-Full details and code samples: `research/gujarat/GUJARAT_DATA_BRIEF.md` §6.
+Background on the data sources: `research/gujarat/GUJARAT_DATA_BRIEF.md` §6.
 
 ## 3. Error rules
 - Engine: raise `ValueError` for invalid input (for example `ece_low > ece_high`). Never return made-up numbers.
-- Services: on failure, return the cached data plus `{"stale": True, "cached_at": date}`. The UI shows a banner.
+- Worker: JSON `{"error": "..."}` with a plain message and status 400/405/413/429/5xx; the pages fall back to buttons or plain summaries.
+
+## 4. Worker HTTP API (`app/farmer/src/worker.js`, live at https://cropwise-farmer.sydraheem01.workers.dev)
+All `/api/*` POST routes share a limit of 12 requests per minute per visitor (`AI_LIMITER`). Nothing is stored.
+
+| Route | Body | Returns |
+|---|---|---|
+| `GET /api/health` | – | `{ok, ai, voice}` (pages show AI features only when `ai` is true) |
+| `POST /api/voice` | multipart `file` (≤ 1.5 MB audio), `lang` = gu-IN / hi-IN / en-IN | `{heard, heard_en, slots}`; slots = district, soil_signs, water, water_salty, season, crop_now, crop_asked, land_size, land_unit, ece, intent |
+| `POST /api/understand` | `{text}` (≤ 600 chars) | `{text, slots}` |
+| `POST /api/ai/intent` | `{question, choices: {districts, crops:[{id,name}]}}` | `{kind: farming/off_topic, district, soil, ece_low, ece_high, season, water, crop_ids, reply?}` |
+| `POST /api/ai/answer` | `{question, facts}` (facts ≤ 24,000 chars) | `{checked: true, answer}` or `{checked: false, unknown}` |
+| `POST /api/ai/explain` | `{facts}` (from `explainFacts`) | same as answer |
+| `POST /api/ai/brief` | `{facts}` (from `briefFacts`) | `{checked: true, sections: {summary, best_options, risks, reclaim_or_switch, data_gaps}}` or `{checked: false}` |
+
+Number check: every number in a reply must appear in `facts` (allowing simple rounding and 0–12 counts); otherwise one stricter retry,
+then `checked: false` and the page shows `CropwiseAI.fallback(facts)`.

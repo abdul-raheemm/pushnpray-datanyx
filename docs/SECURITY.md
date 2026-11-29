@@ -1,20 +1,19 @@
 # Security and Environment
 
 ## 1. Auth
-There are no user accounts in the demo. The app is public and read-only.
+There are no user accounts. The site is public and read-only; `/api/*` is limited to 12 requests per minute per visitor (Workers Rate Limiting, keyed by connecting IP, nothing stored by us).
 
 ## 2. Secrets
-- Keys live in `.env` locally (gitignored) and in the host's secrets store (Streamlit `secrets.toml` / Render env) when deployed.
+- Keys live in `.env` locally (gitignored) and as Cloudflare Worker secrets when deployed.
 - `.env.example` lists the names only. Add new names there and here.
 - Farmer voice Worker (app/farmer): the live key is a Cloudflare Worker secret, set by the key owner with `npx.cmd wrangler secret put SARVAM_API_KEY` from app/farmer. Local dev reads `app/farmer/.dev.vars` (gitignored, copied from `.env`). The key never appears in the page or the repo; a test checks the built page has no key name.
 - Never put a key in code, notebooks, screenshots, the deck or chat messages. If one leaks, rotate it immediately and tell the team.
-- Read keys with `os.environ.get(...)` or `st.secrets`. A missing key → the fallback, not a crash.
+- Read keys with `os.environ.get(...)` (Python) or `env.NAME` (Worker). A missing key → the fallback (buttons / plain summary), not a crash.
 
 | Variable | Used by | Public? |
 | -------- | ------- | ------- |
 | SARVAM_API_KEY | voice | private |
-| BHASHINI_USER_ID / BHASHINI_API_KEY | voice backup | private |
-| DATA_GOV_IN_API_KEY, AGMARKNET_RESOURCE_ID | prices | private / not secret |
+| (Workers AI) | AI features, voice form filling | no key: Worker binding `AI` |
 
 ## 2a. Pre-commit secret check
 - **Turn it on once per clone:** `git config core.hooksPath scripts/hooks`.
@@ -31,7 +30,9 @@ There are no user accounts in the demo. The app is public and read-only.
 
 ## 4. Input handling
 - Validate slider and form ranges in the engine (`ValueError`).
-- Treat STT text as untrusted: use closed-set slot extraction only, and never execute or render it as HTML.
+- Treat STT text and AI output as untrusted: closed-set slot extraction (`clean()`), intent cleaning (`cleanIntent()`), HTML-escaped rendering, links only to https source URLs.
+- AI replies may only contain numbers present in the page-computed facts (`checkNumbers`); request sizes are capped (audio 1.5 MB, text 600 chars, facts 24,000 chars).
+- Questions, audio and transcripts are not logged or stored by us; Sarvam and Workers AI process them per request.
 
 ## 5. Third-party terms
 - Respect each site's terms. No scraping that breaks them (Agmarknet, CEDA, GADM licence).
@@ -39,5 +40,5 @@ There are no user accounts in the demo. The app is public and read-only.
 
 ## 6. Checklist before demo
 - [ ] `git log -p | grep -i key` shows no keys
-- [ ] Secrets set on the host
-- [ ] App works with all keys removed (fallbacks)
+- [ ] `SARVAM_API_KEY` set as a Worker secret (`npx.cmd wrangler secret list --name cropwise-farmer` shows the name)
+- [ ] Pages work with voice off (buttons) and AI off (claude.ai links)

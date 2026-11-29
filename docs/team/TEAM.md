@@ -22,7 +22,7 @@ Roles: **A** Data & engine · **B** Dashboard · **C** Voice & farmer UI · **D*
 | Irfana Tabassum | TBD | | [irfana.md](irfana.md) |
 | Mohd Kareemullah | TBD | | [kareemullah.md](kareemullah.md) |
 
-Area → role: `cropwise/`, `data/crop_master.csv`, `tests/` → A · `app/` (except Farmer page) → B · `app/pages/1_Farmer.py`, `cropwise/voice/`, `app/services/sarvam*` → C · `app/templates/gu/`, `data/seed_sources.csv`, `research/`, deck → D.
+Area → role: `cropwise/`, `data/`, `tests/` → A · `app/prototype/` (dashboards) → B · `app/farmer/` (farmer page, voice, AI Worker), `app/prototype/ai.js` → C · farmer-page text review, `data/seed_sources.csv`, `data/kvk_gujarat.csv`, `research/`, deck → D.
 
 ## Task board
 Status: `todo` · `doing` · `review` · `done` · `blocked`
@@ -30,21 +30,21 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`
 | # | Task | Role | Owner | Status | Depends on | Notes |
 | - | ---- | ---- | ----- | ------ | ---------- | ----- |
 | 1 | Repo structure + requirement docs | lead | Syed | review | | this branch |
-| 2 | Sign up for Bhashini + Sarvam; check credits | C | | todo | | apply early |
-| 3 | Fill `crop_master.csv` for Gujarat (6–10 crops) from data brief §4 | A | | todo | | no source = no row |
-| 4 | `relative_yield` + `simulate_net_return` + tests | A | | todo | | API.md |
-| 5 | Gate (saline/sodic, water, season) + `recommend()` | A | | todo | 3, 4 | |
+| 2 | Sign up for Sarvam; check credits | C | Syed | done | | Bhashini dropped; key is a Worker secret |
+| 3 | Fill `crop_master.csv` for Gujarat (6–10 crops) from data brief §4 | A | Kareemullah + Syed | done | | see #20 |
+| 4 | `relative_yield` + `simulate_net_return` + tests | A | Syed | done | | API.md §1 |
+| 5 | Gate (saline/sodic, water, season) + `recommend()` | A | Syed | done | 3, 4 | |
 | 6 | Dashboard prototype (HTML/JS): KPIs, map, regions, recommender, sources, back-test | B | Syed | done | | app/prototype/; now runs on real data (task 30) |
-| 7 | Ranked crop table + detail view | B | | todo | 5 | DESIGN_SYSTEM §4 |
-| 8 | Nutrition values per crop (sourced) | D | | todo | 3 | |
-| 9 | Back-test CSV + tab | A | | todo | 5 | TESTING §3 |
-| 10 | Record 15–20 Gujarati test sentences | C/D | | todo | | needs Gujarati speaker |
-| 11 | Voice go/no-go (hour 11) | C | | todo | 10 | log in DECISIONS |
-| 12 | Slot extraction + read-back + Farmer page | C | | todo | 5, 11 | |
-| 13 | Gujarati templates + glossary (reviewed) | D | | todo | | |
-| 14 | Seed sources: phone 3–5, fill CSV | D | | todo | | verified rows only |
-| 15 | Data quality + limitations panel | B | | todo | 5 | PRD §10 |
-| 16 | Deploy (HTTPS) + secrets | lead | Syed | todo | 6 | |
+| 7 | Ranked crop table + detail view | B | Syed | done | 5 | classic + World |
+| 8 | Nutrition values per crop (sourced) | D | Kareemullah + Syed | done | 3 | see #24 |
+| 9 | Back-test CSV + tab | A | Kareemullah + Syed | done | 5 | 4 trials |
+| 10 | Record 15–20 Gujarati test sentences | C/D | Syed | partial | | 18 draft sentences (research/voice/); tested with Sarvam-generated clips; native recordings still needed |
+| 11 | Voice go/no-go (hour 11) | C | Syed | done | 10 | go (DECISIONS #26) |
+| 12 | Slot extraction + read-back + Farmer page | C | Syed | done | 5, 11 | app/farmer/ (Worker), live |
+| 13 | Gujarati templates + glossary (reviewed) | D | | review | | drafts in GU_TEXT / HI_TEXT (app/farmer/farmer.template.html); need native reviewers, then set REVIEWED |
+| 14 | Seed sources: phone 3–5, fill CSV | D | Syed | partial | | 5 developer rows + 11 KVKs from official pages; none phone-verified; 7 districts lack a KVK |
+| 15 | Data quality + limitations panel | B | Syed | done | 5 | |
+| 16 | Deploy (HTTPS) + secrets | lead | Syed | done | 6 | https://cropwise-farmer.sydraheem01.workers.dev |
 | 17 | Update deck with screenshots + backup video | D | | todo | 7 | |
 | 18 | Fix teammate-doc issues (research/README) | D | Syed | review | | 3 fixed/verified, 1 needs a browser check of the policy brief PDF |
 | 19 | Data retrieval kit (playbook, templates, checker) | lead | Syed | review | | docs/DATA_RETRIEVAL.md |
@@ -56,9 +56,14 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`
 | 25 | Fill `reclamation.csv` | A | Syed | partial | 19 | drainage done (CSSRI 2024/2016); gypsum items unavailable (CSSRI manual host down) |
 | 26 | Fill `district_meta.csv` | B | Kareemullah | partial | 19 | coordinates, region, coastal done; mandis empty |
 | 27 | Add Gujarat trials to `backtest_trials.csv` | A | Kareemullah | done | 19 | 4 trials; only coastal G Cot 23 is independent of calibration |
-| 28 | Climate fetch script (NASA POWER) | B | | todo | | how: card 11 |
-| 29 | Python engine `cropwise/` + JSON export + tests (numpy/scipy/pandas, ranking, sensitivity, reclaim, impact, back-test) + `engine.js` | A | Syed | review | real data 20–25 | built on branch feat/engine; docs/API.md §1 |
-| 30 | Dashboard: load real JSON; add reclaim, impact, markets, climate | B | Syed | doing | 29 | real data + engine.js + climate + presets done (build_dashboard.py); reclaim, impact, markets next |
+| 28 | Climate fetch script (NASA POWER) | B | Syed | done | | scripts/fetch_climate.py |
+| 29 | Python engine `cropwise/` + JSON export + tests (numpy/scipy/pandas, ranking, sensitivity, reclaim, impact, back-test) + `engine.js` | A | Syed | done | real data 20–25 | docs/API.md §1 |
+| 30 | Dashboard: load real JSON; add reclaim, impact, markets, climate | B | Syed | partial | 29 | real data, climate, presets, drainage (World), Mandi panel done; impact planner UI not built |
+| 31 | Cropwise World (3D) version of the dashboard | B | Syed | done | 30 | app/prototype/world.*; DECISIONS #24 |
+| 32 | Estimates (grade E) for unscored crops | A | Syed | done | | mustard CS 52 scored; 10 crops not estimable (reasons in crop_master notes); DECISIONS #25 |
+| 33 | Farmer page: crop info, seed/KVK by area, Google Maps, menu, Gujarati/English/Hindi | C | Syed | done | 12 | live |
+| 34 | AI: Ask Cropwise, district brief, why-this-rank + eval | C | Syed | done | 29 | DECISIONS #27; scripts/ai_eval.mjs |
+| 35 | Real phone-mic test with a native Gujarati speaker | C/D | | todo | 13 | |
 
 ## Blockers (anyone adds, owner clears)
 - [ ] Gujarati speaker needed for templates, glossary and recordings. Who?

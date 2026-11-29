@@ -1,96 +1,105 @@
 # Architecture
 
+Last updated: 29 Nov 2026. This file describes what is built. Decisions behind it: `docs/DECISIONS.md`.
+
 ## 1. Overview
-Modular monolith: one Streamlit app imports one plain Python engine package. Everything reads local CSVs, plus optional external APIs with cached fallbacks.
+One Python engine (`cropwise/`) is the source of truth. Its data and rules are exported to JSON and mirrored by a small
+browser engine (`app/prototype/engine.js`, checked against Python by `tests/test_parity.py`). Three static pages run that
+browser engine on embedded data; one Cloudflare Worker serves the pages and adds voice and AI.
 
 ```text
-Farmer (Gujarati voice, web mic)        Officials (dashboard)
-        |                                      |
- STT (+ English translate)               location + soil inputs
-        |                                      |
- slot extraction + read-back  ---------->  cropwise/ ENGINE
-                                              1. saline vs sodic gate
-                                              2. suitability gate
-                                              3. yield response (threshold-slope)
-                                              4. Monte Carlo net return
-                                              5. nutrition per ha
-                                              6. evidence grade + limits
-                                                   |
-                        +--------------------------+-----------------+
-                        |                                            |
-          Gujarati templates (text / audio)             Dashboard charts and map
-          + crop info card + seed sources
+data/*.csv ──► cropwise/ (checks, load, gate, simulate, rank, reclaim, impact, back-test)   ◄── tests/ (pytest)
+     │                       │
+     │            scripts/export_json.py ──► bundle (crops, districts, sources, meta, seeds, KVKs, practices…)
+     │                       │
+     └──────────► scripts/build_dashboard.py: template + engine.js (+ world.js, ai.js) + bundle → one HTML file each
+                             │
+     ┌───────────────────────┼──────────────────────────────┐
+     ▼                       ▼                              ▼
+ Classic dashboard      Cropwise World (3D)            Farmer page (Gujarati / English / Hindi)
+ app/prototype/         app/prototype/world.*          app/farmer/farmer.template.html
+ dashboard.template     Three.js survey block           menu-first + mic, crop info, seed/KVK by area
+     │                       │                              │
+     └──── served by the Cloudflare Worker `cropwise-farmer` (app/farmer/) ────┘
+            /            farmer page          /dashboard/   classic      /world/   3D
+            /api/voice   Sarvam speech-to-text → Workers AI form filling
+            /api/ai/*    Ask Cropwise · district brief · why-this-rank (AI words page-computed facts; numbers checked)
 ```
 
-**Why rules + Monte Carlo, not ML:** tolerance data is sparse and trial-based, so a trained model would overfit and couldn't be defended. (DECISIONS #2)
+**Why rules + Monte Carlo, not ML:** tolerance data is sparse and trial-based, so a trained model would overfit and couldn't be defended (DECISIONS #2).
+**Why one HTML file per page:** claude.ai links block outside fetches and `file://` blocks local ones, so data and engine are embedded (DECISIONS #23).
 
 ## 2. Stack
 | Layer | Tech |
 | ----- | ---- |
-| Engine | Python 3.11+, NumPy, SciPy, pandas (`requirements.txt`); browser copy in `app/prototype/engine.js` |
-| UI | Streamlit (multipage), Plotly |
-| Voice | Browser mic (`st.audio_input` if available, else a recorder component; verify early), Sarvam STT/TTS, Bhashini as backup |
-| Data | CSV in `data/` |
-| External | NASA POWER (climate), Agmarknet via data.gov.in / Ashoka CEDA (prices) |
-| Hosting | Streamlit Community Cloud or Render (HTTPS), GitHub |
+| Engine | Python 3.11+, NumPy, SciPy, pandas (`requirements.txt`); browser copy `app/prototype/engine.js` |
+| Pages | Plain HTML/JS built from templates; Plotly 2.35 (classic charts), Three.js 0.160 (World), Google Fonts |
+| Server | Cloudflare Worker `cropwise-farmer` (`app/farmer/wrangler.jsonc`): static assets + `/api/*`, rate limiter `AI_LIMITER` |
+| Voice | Browser MediaRecorder → Sarvam `saaras:v4` speech-to-text (translate + transcribe) → Workers AI form filling |
+| AI | Workers AI `@cf/meta/llama-3.3-70b-instruct-fp8-fast` (JSON mode for forms and briefs) |
+| Data | CSV in `data/` (checked by `cropwise/checks.py`), NASA POWER climate JSON |
+| Hosting | Cloudflare Workers free plan: https://cropwise-farmer.sydraheem01.workers.dev ; claude.ai links for the two dashboards (no AI there) |
 
 ## 3. Project structure
 ```text
-cropwise/              # engine, no UI imports (details: docs/API.md §1)
-├── __init__.py
-├── checks.py          # data rules (SCHEMAS); scripts/check_data.py wraps it
-├── models.py          # dataclasses passed between modules
-├── units.py           # ALL unit conversions (q/ha, Rs/q, lakh ha...)
-├── data.py            # pandas: load + validate CSVs, join on commodity
-├── distributions.py   # log-normal / PERT fits, quantile tables (scipy)
-├── yield_model.py     # relative_yield() (numpy)
-├── gate.py            # saline/sodic + suitability gates
-├── economics.py       # vectorised Monte Carlo net return
-├── nutrition.py       # kcal, protein, iron, zinc per ha
-├── ranking.py         # weighted multi-criteria score + presets
-├── sensitivity.py     # what drives the risk (tornado)
-├── sensitive.py       # sensitive crops already grown (not warnings.py: clashes with Python's module)
-├── reclaim.py         # reclaim vs switch, payback
-├── impact.py          # district impact planner
-├── backtest.py        # model vs published trials
-├── recommend.py       # recommend(): the public entry point
-└── voice/             # slot extraction, observation→ECe mapping (later)
-app/
-├── Home.py            # dashboard (flow 1)
-├── pages/
-│   ├── 1_Farmer.py    # Gujarati voice page (flow 2)
-│   ├── 2_Data_quality.py
-│   └── 3_Backtest.py
-├── templates/gu/      # reviewed Gujarati text templates
-└── services/          # external API clients + cache (sarvam, nasa_power, agmarknet)
-data/                  # see DATABASE.md
-tests/
+cropwise/                 # engine, no UI code (docs/API.md §1)
+data/                     # sourced CSVs + climate JSON (docs/DATABASE.md)
+scripts/
+├── check_data.py         # data rules (wraps cropwise/checks.py)
+├── export_json.py        # data/ → app/prototype/data/*.json
+├── build_dashboard.py    # templates → all built pages (classic, World, farmer, Worker copies)
+├── build_prices.py       # CEDA monthly tables → data/prices_gujarat.csv (+ MSP-band estimates)
+├── fetch_climate.py      # NASA POWER → data/climate_gujarat.json
+├── ai_eval.mjs           # 20-question AI evaluation against a running Worker
+└── hooks/pre-commit      # blocks commits that look like secrets
+app/prototype/            # dashboards (edit *.template.html, engine.js, world.js, ai.js; the rest is built)
+├── dashboard.template.html → dashboard.html (claude.ai link) + index.html
+├── world.template.html     → world.html (claude.ai link) + world_index.html
+├── engine.js · world.js · ai.js
+└── data/*.json           # exported bundle (for tests and the AI eval)
+app/farmer/               # Cloudflare Worker
+├── wrangler.jsonc        # name, assets, AI binding, rate limit
+├── farmer.template.html  # farmer page source → public/index.html
+├── src/worker.js         # routes: /api/health, /api/voice, /api/understand, /api/ai/*
+├── src/ai_server.js      # AI prompts, intent cleaning, number check
+└── public/               # built: index.html, dashboard/index.html, world/index.html
+research/                 # input material (not code); research/voice/ = Gujarati test sentences
+tests/                    # pytest; fixtures/ = TEST ONLY fake data
 ```
-This is the target layout. Create files when you need them.
 
 ## 4. Dependency rules
-- `cropwise/` never imports `streamlit` or `app/`.
-- `app/` calls the engine only through `cropwise.recommend()` and the loaders (see API.md).
-- Network calls live only in `app/services/` and always have a cached-CSV fallback.
-- Unit conversions happen only in `cropwise/units.py`.
-- Gujarati farmer-facing text comes only from `app/templates/gu/`.
+- `cropwise/` never imports UI code. Unit conversions only in `cropwise/units.py`.
+- Pages never invent numbers: every figure comes from the embedded bundle through `engine.js`.
+- The Worker never sees a key in a page: `SARVAM_API_KEY` is a Worker secret (`.dev.vars` locally).
+- The AI only words facts the page computed; `checkNumbers` (`app/farmer/src/ai_server.js`) rejects any reply with a number not in those facts.
+- Farmer-facing text comes only from the text sets in `farmer.template.html` (`GU_TEXT`, `EN_TEXT`, `HI_TEXT`); Gujarati and Hindi are drafts until reviewed (`REVIEWED = false`).
+- Edit templates and source files only; built files are overwritten by `scripts/build_dashboard.py`.
 
-## 5. Data flow (dashboard)
-1. The user sets inputs → 2. the app builds a `SiteInput` → 3. `recommend(site)` → 4. the engine loads the crop table, gates, simulates → 5. it returns ranked `CropResult`s plus dropped crops with reasons → 6. the app renders the table and charts.
+## 5. Data flow (dashboards)
+1. The user sets district, soil, salinity range, pH/ESP, water, season, priority.
+2. `CropwiseEngine.recommend(site, data, weights)` gates crops, simulates 5,000 seasons each (seeded), ranks them.
+3. The page renders ranked crops, dropped crops with reasons, warnings, charts. Grade E estimates always rank after A–C.
 
-Prototype page (`app/prototype/`): the same steps run in the browser through `engine.js`. `scripts/build_dashboard.py` inlines `engine.js` and the exported JSON bundle into `dashboard.template.html`, giving one self-contained `index.html` (no fetches, so it works from a file, a static host or the shared link).
+## 6. Data flow (farmer voice)
+Audio (≤ 25 s) → `POST /api/voice` with `lang` (gu-IN / hi-IN / en-IN) → Sarvam translate (+ transcribe in the chosen language)
+→ Workers AI fills a fixed form → `clean()` keeps only allowed values → the page fills its menu answers → read-back → engine → advice cards.
+Typed text uses `POST /api/understand` (same form filling).
 
-## 6. Data flow (voice)
-Audio → Sarvam STT (translate to English) → `cropwise.voice.extract_slots(text)` → missing-slot questions → Gujarati read-back → confirm → `observations_to_site()` → `recommend()` → template fill → text (+ TTS).
+## 7. Data flow (AI features)
+Ask: `POST /api/ai/intent` (question → district, soil, salinity, season, water, crops) → the page builds FACTS with its engine
+(`app/prototype/ai.js`) → `POST /api/ai/answer` → AI reply → number check (one stricter retry) → reply, or the page's plain summary.
+Brief and why-this-rank skip the intent step (`/api/ai/brief`, `/api/ai/explain`). Facts are computed in the page because the free
+Worker plan allows only ~10 ms CPU per request, and so the AI's numbers match the screen exactly.
 
-## 7. Performance
-5,000 draws × about 15 crops should be vectorised in NumPy (target under 2 s). Cache data loading with `st.cache_data`.
-
-## 8. Failure scenarios
+## 8. Failure behaviour
 | Failure | Behaviour |
 | ------- | --------- |
-| Sarvam down / credits out | Switch to Bhashini, else menu buttons |
-| NASA POWER / Agmarknet down | Cached CSV + banner with the cache date |
+| Sarvam down / credits out (402) | Clear message; the menu buttons still work |
+| Workers AI cannot fill the form | Empty form; the page's own context is used |
+| AI reply has a number not in the facts | One stricter retry, then a plain summary built from the facts |
+| Too many requests | 429 "wait a minute" (12 per minute per visitor) |
+| Three.js / WebGL unavailable (World) | Message + the plots list still works |
+| Page opened from a claude.ai link | AI buttons hidden (`/api/health` not reachable) |
 | Crop row missing a field | Grade D, not scored, shown as "insufficient data" |
 | Mic blocked | Menu buttons |
-| Deployed app down at demo | Pre-recorded backup video |
+| Deployed site down at demo | claude.ai dashboard links + backup recording |

@@ -26,23 +26,23 @@ The checker also enforces:
 | ---- | ------- | ---------------------- | ----- | ------ | ----------- |
 | `gujarat_salt_affected_by_district.csv` | District saline/sodic/total ha, old 15 districts | map, bars, KPIs | A | Done (CSSRI Table 2) | — |
 | `gujarat_area_estimates.csv` | Competing state totals | KPI range | A | Done | — |
-| `sources.csv` | Every source: id, title, url, type, accessed | all | D | 14 rows | [card 1](DATA_RETRIEVAL.md) |
-| `crop_master.csv` | Crops: salt tolerance, yield, season, grade | gate, yield curve, crop detail | A | Header only | [card 2](DATA_RETRIEVAL.md) |
+| `sources.csv` | Every source: id, title, url, type, accessed | all | D | 35 rows | [card 1](DATA_RETRIEVAL.md) |
+| `crop_master.csv` | Crops: salt tolerance, yield, season, grade | gate, yield curve, crop detail | A | 14 crops: 3 scored (B), 1 estimate (E, mustard CS 52), 10 grade D with reasons in notes | [card 2](DATA_RETRIEVAL.md) |
 | `crop_water.csv` | FAO season water need (mm) per commodity | rain-fed water check (dashboard) | A | 2 rows (cotton, wheat) | — |
 | `kvk_gujarat.csv` | Krishi Vigyan Kendras with official contacts, mapped to old district units | farmer page: where to ask | A | 11 rows (8 of 15 districts) | — |
 | `crop_practices.csv` | Sourced growing practices (seed rate, spacing, maturity…), kind = recommendation or farmer_practice | farmer page: growing tips | A | 10 rows | — |
-| `fao_tolerance.csv` | FAO threshold/slope for common crops | warnings, reclaim vs switch | A | 1 row | [card 3](DATA_RETRIEVAL.md) |
-| `prices_gujarat.csv` | Mandi price P10/P50/P90, MSP | economics, market panel | B/D | Header only | [card 4](DATA_RETRIEVAL.md) |
-| `costs_gujarat.csv` | Cost of cultivation Rs/ha | economics, reclaim vs switch | D | Header only | [card 5](DATA_RETRIEVAL.md) |
-| `nutrition.csv` | kcal, protein, iron, zinc per 100 g | nutrition per ha | D | Header only | [card 6](DATA_RETRIEVAL.md) |
-| `reclamation.csv` | Gypsum, drainage, subsidy (long format) | reclaim vs switch, impact planner | A | Header only | [card 7](DATA_RETRIEVAL.md) |
-| `district_meta.csv` | HQ lat/lon, region, coastal, mandis | map, district profile, markets | B | Header only | [card 8](DATA_RETRIEVAL.md) |
-| `backtest_trials.csv` | Published trials with ECe + yield | back-test | A | 2 rows | [card 9](DATA_RETRIEVAL.md) |
-| `seed_sources.csv` | Verified seed contacts | seed list (optional) | D | Header only | [card 10](DATA_RETRIEVAL.md) |
-| `climate_gujarat.json` | NASA POWER monthly normals | climate panel | B | Script pending | [card 11](DATA_RETRIEVAL.md) |
+| `fao_tolerance.csv` | FAO threshold/slope for common crops | warnings, reclaim vs switch | A | 17 rows (some rating-only) | [card 3](DATA_RETRIEVAL.md) |
+| `prices_gujarat.csv` | Mandi price P10/P50/P90, MSP | economics, market panel | B/D | 3 rows: cotton, wheat (CEDA, B), mustard (MSP band, E) | [card 4](DATA_RETRIEVAL.md) |
+| `costs_gujarat.csv` | Cost of cultivation Rs/ha | economics, reclaim vs switch | D | 4 rows (grade C, CPI-AL adjusted) | [card 5](DATA_RETRIEVAL.md) |
+| `nutrition.csv` | kcal, protein, iron, zinc per 100 g | nutrition per ha | D | 9 rows (IFCT 2017) | [card 6](DATA_RETRIEVAL.md) |
+| `reclamation.csv` | Gypsum, drainage, subsidy (long format) | reclaim vs switch, impact planner | A | 7 items: drainage cost, years, target ECe filled; gypsum items empty (no data) | [card 7](DATA_RETRIEVAL.md) |
+| `district_meta.csv` | HQ lat/lon, region, coastal, mandis | map, district profile, markets | B | 15 rows: HQ coordinates, region, coastal; mandis empty | [card 8](DATA_RETRIEVAL.md) |
+| `backtest_trials.csv` | Published trials with ECe + yield | back-test | A | 4 trials (1 independent of calibration) | [card 9](DATA_RETRIEVAL.md) |
+| `seed_sources.csv` | Verified seed contacts | seed list (optional) | D | 5 rows (developer institutes, from official pages; not phone-verified) | [card 10](DATA_RETRIEVAL.md) |
+| `climate_gujarat.json` | NASA POWER monthly normals | climate panel | B | Done (scripts/fetch_climate.py, 2001–2025) | [card 11](DATA_RETRIEVAL.md) |
 
 ## 3. Engine rules tied to the data
-- **Scoring:** a crop is scored only if `crop_master` has threshold, slope and yield, **and** its `commodity` has a price row and a cost row. Otherwise it is shown as grade D, "insufficient data". The checker refuses an A–C crop row that is missing threshold, slope, yield or source.
+- **Scoring:** a crop is scored only if `crop_master` has threshold, slope and yield, **and** its `commodity` has a price row and a cost row. Otherwise it is shown as grade D, "insufficient data". The checker refuses an A–C or E crop row that is missing threshold, slope, yield or source. Grade E (estimate) rows must state every proxy rule and its source in `notes` (DECISIONS #25).
 - **Saline vs sodic:** `soil_type` drives the gate. Never apply saline thresholds to sodic soil without saying so.
 - **Nutrition:** only crops with `is_food = yes` and a nutrition row get a per-hectare figure. Non-food crops are labelled "non-food".
 

@@ -1,12 +1,12 @@
 # Design System
 
-Status: proposal. Dashboard owner (role B) may change it. Log changes in DECISIONS.md.
+Status: applied (29 Nov 2026). Classic dashboard: light-green glass, Space Grotesk + Inter. Cropwise World: soil-survey look (salt-white, Vertisol brown, ochre, sodic lilac, sea grey-teal; Archivo + IBM Plex Mono). Farmer page: paper on salt-white, Anek Gujarati / Anek Devanagari, big buttons. All three share the accent green `#2E7D32`. Log changes in DECISIONS.md.
 
 ## 1. Direction
 - Style: calm, data-first, field-report feel. Minimal.
 - Principles: **honesty over polish** (show ranges and gaps), **one idea per panel**, **farmer page = big and simple**.
 
-## 2. Colors (Streamlit theme in `.streamlit/config.toml`)
+## 2. Colors (CSS tokens in each page template)
 | Token | Hex | Use |
 | ----- | --- | --- |
 | primary | `#2E7D32` | green crop: buttons, highlights |
@@ -37,7 +37,7 @@ Always pair the color with text. Never rely on color alone.
 - Areas: show a range when sources disagree, for example "2.1–2.23 Mha (4 sources)".
 
 ## 5. Typography
-Streamlit default (sans). Farmer page: body at least 20px, buttons at least 56px tall, Gujarati font with fallback "Noto Sans Gujarati".
+Classic: Space Grotesk (headings) + Inter. World: Archivo (condensed labels) + IBM Plex Mono (readings). Farmer page: Anek Gujarati / Anek Devanagari, body 18px+, buttons 56px+ tall, fallbacks "Noto Sans Gujarati" / "Noto Sans Devanagari".
 
 ## 6. Components
 - KPI tile: value, unit, source link in muted text.

@@ -6,8 +6,9 @@
 - Keep the engine vectorised with NumPy (no per-draw Python loops in the final version).
 - Pure functions in `cropwise/`. No file or network I/O except in `data.py`.
 - Seeded RNG: `np.random.default_rng(seed)`. Never use global `np.random`.
-- Errors: raise `ValueError` with a clear message, and never swallow exceptions silently. In the UI, catch errors and show them with `st.error`.
+- Errors: raise `ValueError` with a clear message, and never swallow exceptions silently. In the pages, catch errors and show a plain message with a fallback.
 - Comments explain *why*, and cite the source for any constant: `# FAO I&D 29 Table A1.1`.
 - No new dependency without a DECISIONS.md line. Keep `requirements.txt` short.
-- Streamlit: one page per file in `app/pages/`. Put shared widgets in `app/components.py` when needed.
+- Pages: edit `*.template.html` and the shared JS (`engine.js`, `world.js`, `ai.js`); rebuild with `scripts/build_dashboard.py`. Escape every value before it joins HTML.
+- Worker (`app/farmer/src/`): validate every input, keep keys in secrets, return `{error}` with a plain message.
 - Don't touch files outside your owned area without asking (see TEAM.md).
