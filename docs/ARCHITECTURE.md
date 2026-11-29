@@ -33,7 +33,7 @@ data/*.csv ──► cropwise/ (checks, load, gate, simulate, rank, reclaim, imp
 | Layer | Tech |
 | ----- | ---- |
 | Engine | Python 3.11+, NumPy, SciPy, pandas (`requirements.txt`); browser copy `app/prototype/engine.js` |
-| Pages | Plain HTML/JS built from templates; Plotly 2.35 (classic charts), Three.js 0.160 (World), Google Fonts |
+| Pages | Plain HTML/JS built from templates; Plotly 2.35 (classic charts), Three.js 0.160 (World) + optional add-ons from the same pinned CDN path (RoundedBoxGeometry, EffectComposer, RenderPass, SSAOPass, OutputPass, ShaderPass, tilt-shift shaders), Google Fonts |
 | Server | Cloudflare Worker `cropwise-farmer` (`app/farmer/wrangler.jsonc`): static assets + `/api/*`, rate limiter `AI_LIMITER` |
 | Voice | Browser MediaRecorder → Sarvam `saaras:v4` speech-to-text (translate + transcribe) → Workers AI form filling |
 | AI | Workers AI `@cf/meta/llama-3.3-70b-instruct-fp8-fast` (JSON mode for forms and briefs) |
@@ -99,6 +99,7 @@ Worker plan allows only ~10 ms CPU per request, and so the AI's numbers match th
 | AI reply has a number not in the facts | One stricter retry, then a plain summary built from the facts |
 | Too many requests | 429 "wait a minute" (12 per minute per visitor) |
 | Three.js / WebGL unavailable (World) | Message + the plots list still works |
+| World look add-ons fail to load, phone, or slow GPU (< ~18 fps) | Scene draws without bevels / AO / tilt-shift (`#scene[data-post]` says which) |
 | Page opened from a claude.ai link | AI buttons hidden (`/api/health` not reachable) |
 | Crop row missing a field | Grade D, not scored, shown as "insufficient data" |
 | Mic blocked | Menu buttons |

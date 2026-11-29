@@ -63,6 +63,7 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`
 | 32 | Estimates (grade E) for unscored crops | A | Syed | done | | mustard CS 52 scored; 10 crops not estimable (reasons in crop_master notes); DECISIONS #25 |
 | 33 | Farmer page: crop info, seed/KVK by area, Google Maps, menu, Gujarati/English/Hindi | C | Syed | done | 12 | live |
 | 34 | AI: Ask Cropwise, district brief, why-this-rank + eval | C | Syed | done | 29 | DECISIONS #27; scripts/ai_eval.mjs |
+| 36 | Explainability (both dashboards), World hover labels, World look + palette | B | Syed | done | 31 | DECISIONS #29–#32; open: one accent green across pages |
 | 35 | Real phone-mic test with a native Gujarati speaker | C/D | | todo | 13 | |
 
 ## Blockers (anyone adds, owner clears)

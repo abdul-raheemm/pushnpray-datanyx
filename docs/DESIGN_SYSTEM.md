@@ -1,6 +1,6 @@
 # Design System
 
-Status: applied (29 Nov 2026). Classic dashboard: light-green glass, Space Grotesk + Inter. Cropwise World: soil-survey look (salt-white, Vertisol brown, ochre, sodic lilac, sea grey-teal; Archivo + IBM Plex Mono). Farmer page: paper on salt-white, Anek Gujarati / Anek Devanagari, big buttons. All three share the accent green `#2E7D32`. Log changes in DECISIONS.md.
+Status: applied (29 Nov 2026). Classic dashboard: light-green glass, Space Grotesk + Inter, accent `#2E7D32`. Cropwise World: soil-survey diorama in the team palette (§10; Archivo + IBM Plex Mono), accent `#2F6B3A`. Farmer page: paper on salt-white, Anek Gujarati / Anek Devanagari, big buttons, accent `#2E7D32`. Whether all three move to one accent is open (DECISIONS #32). Log changes in DECISIONS.md.
 
 ## 1. Direction
 - Style: calm, data-first, field-report feel. Minimal.
@@ -50,9 +50,37 @@ Classic: Space Grotesk (headings) + Inter. World: Archivo (condensed labels) + I
 - Yield curve: line with the user's ECe range shaded.
 - Return histogram with P10/P50/P90 lines.
 - Every chart caption names its source.
+- Every chart (and the World's driver bars) has a **question as its title** ("How much harvest survives the salt?", "What moves the profit most?") and a **one-line takeaway above it, computed from the live numbers**, never typed in (DECISIONS #29).
+- Profit histogram: loss seasons red, profit seasons green; P10/P50/P90 lines labelled "bad year / typical / good year".
+- Yield curve: dashed line at the crop's salt threshold; axes "% of normal harvest" and "saltier →".
+
+## 7a. Plain words (explainability)
+- Spell a term out where it appears: "Typical year profit (P50)" with "per hectare, per season" under it; "Bad year (P10)" with "1 season in 10 is worse"; "Chance of a loss" with "costs more than it earns".
+- One short terms key per page (classic: banner; World: legend): ECe, sodic, P10/P50/P90, MSP, grades A–E, Mha / lakh ha / quintal.
+- Scores say "/100, compared with the other crops listed".
+- Prices: show ₹ per quintal (100 kg), the range most months fall in, MSP with the % gap ("typical price is 15% below MSP"), and cost to grow per hectare. A price built from an MSP band is labelled as an estimate.
 
 ## 8. Responsive
 The dashboard is desktop first. The farmer page must work on a phone (most farmers use mobile).
 
 ## 9. Accessibility
-Contrast AA, text labels on every badge, keyboard-usable controls, `aria`/alt text on the mic button.
+Contrast AA, text labels on every badge, keyboard-usable controls, `aria`/alt text on the mic button. Wind, ripples and cloud motion in the World stop under `prefers-reduced-motion`.
+
+## 10. Cropwise World palette and look (DECISIONS #31, #32)
+| Token | Hex | Use |
+| ----- | --- | --- |
+| forest | `#1F3D2B` | brand bar only (cream text) |
+| accent (crop green) | `#2F6B3A` | the one action colour: buttons, active tab, selection ring, profit figure |
+| leaf | `#5FAE5A` | logo sprout, profit card line; plants use `#4C9A4E` (leaf deepened, reads right when shaded) |
+| brackish / teal-deep | `#4E8481` / `#2F5E5C` | sea, ponds, water sheet, mandi roof, glass, land card line, info chips |
+| wheat | `#D9B550` (text `#8A6A12`) | wheat crop, caution, loss card line, low-end driver bars |
+| terracotta | `#B5543A` | only real losses: loss flags, loss > 40%, Suaeda plants |
+| loam | `#4A3326` | soil profile, stake poles, bark |
+| cream / stone / page | `#FAF7F0` / `#E6DFD0` / `#EDE7D9` | panels / buildings / background haze |
+| tints | mint `#E9F3E4`, teal `#D6E6E3`, wheat `#F4E7BE`, terracotta `#F2D9CF` | chip backgrounds with same-hue dark text |
+| sodic | `#8E86A0` | kept lilac (not in the proposal): sodic must read differently from saline |
+| salt crust | `#EFEBE1` | kept near-white: the brightest thing on the block |
+
+Summary cards carry a 3 px inset top line (teal = land, leaf = profit, gold = risk). The loss figure is green under 10%, gold 10–40%, terracotta over 40% (§4 bands).
+
+Look, all built in code: AgX tone mapping; ambient occlusion + light tilt-shift on desktop (auto-off on slow GPUs and phones); bevelled boxes; plants offset, leaning and sized 0.85–1.15 around a mean of 1 (height still = yield); wind sway, rippled water sheet, drifting cloud shadows. Labels show a one-line name and open on hover (DECISIONS #30).

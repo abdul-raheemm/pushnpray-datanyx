@@ -14,6 +14,7 @@ Only you (and your AI) edit this file. Teammates' AIs read it, so keep it curren
 - Approach: everything on `main`; live site https://cropwise-farmer.sydraheem01.workers.dev
 
 ## Done
+- 29 Nov: World labels collapse to one line and open on hover (DECISIONS #30); World explainability + price block; World look in code (AgX, AO, tilt-shift, bevels, sown plants, wind, water, clouds; DECISIONS #31); team palette on the World (DECISIONS #32) — world.js, world.template.html. Shared links republished (classic and World claude.ai artifacts)
 - 29 Nov: classic dashboard explainability: terms key in the banner, plain-language chart titles + one-line takeaways (yield, profit histogram with loss bars red, tornado, back-test), market price panel per crop (₹/quintal, range, MSP gap, cost to grow) — dashboard.template.html
 - 28 Nov: repo structure + requirement docs — docs/, AGENTS.md, research/, data/
 - 28 Nov: engine built (cropwise/, engine.js, export, 118 tests) — branch feat/engine
