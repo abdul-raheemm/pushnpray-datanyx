@@ -1,7 +1,7 @@
 # Security and Environment
 
 ## 1. Auth
-There are no user accounts. The site is public and read-only; `/api/*` is limited to 12 requests per minute per visitor (Workers Rate Limiting, keyed by connecting IP, nothing stored by us).
+There are no user accounts. The site is public and read-only; `/api/*` is limited to 12 requests per minute per device and 60 per minute per connection (Workers Rate Limiting; device = a random id the page keeps in localStorage and sends as `x-cw-device`, connection = IP; used only for counting, nothing stored by us). A forged device id still hits the per-connection cap.
 
 ## 2. Secrets
 - Keys live in `.env` locally (gitignored) and as Cloudflare Worker secrets when deployed.

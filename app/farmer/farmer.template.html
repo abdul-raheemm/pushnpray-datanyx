@@ -177,6 +177,7 @@ const GU_TEXT = {
   results: 'આ જમીન માટે પાક', typical: 'સામાન્ય વર્ષે હેક્ટર દીઠ ચોખ્ખી કમાણી, આશરે', bad: 'ખરાબ વર્ષે આશરે', loss: 'નુકસાનની શક્યતા',
   estimate: 'અંદાજ: ઓછા પુરાવા', rainShort: 'માત્ર વરસાદથી પૂરતું પાણી નહીં મળે; પિયતની વ્યવસ્થા કરો.',
   approx: 'ક્ષારનું સ્તર અંદાજિત છે. સાચી સલાહ માટે માટી ચકાસણી કરાવો.', none: 'આ જમીન માટે પૂરતા પુરાવા સાથે કોઈ પાક નથી. માટી ચકાસણી કરાવો.',
+  noSummer: 'ઉનાળુ ઋતુ માટે હજી પૂરતા પુરાવા સાથે કોઈ પાક નથી. અમારા પાક ખરીફ (ચોમાસું) અથવા રવી (શિયાળો)માં થાય છે: એમાંથી એક ઋતુ પસંદ કરો.',
   footer: 'આ સલાહ ICAR-CSSRI, FAO અને બજાર ભાવના આંકડા પરથી છે. આંકડા હેક્ટર દીઠ છે.',
   more: 'વધુ જાણો: પાકની માહિતી અને ખેતી', facts: 'પાકની માહિતી', tips: 'ખેતીની સલાહ', noTips: 'આ પાક માટે ખાતરીપૂર્વકની ખેતી-સલાહ હજી અમારી પાસે નથી; તમારા KVKને પૂછો.',
   seasonOf: 'ઋતુ', saltOk: 'આટલા ક્ષાર સુધી ઉત્પાદન ઘટતું નથી', saltMax: 'આનાથી વધુ ક્ષારમાં ન વાવો', waterNeed: 'પાણીની જરૂર (ઋતુ દીઠ)',
@@ -218,6 +219,7 @@ const EN_TEXT = {
   results: 'Crops for this land', typical: 'Net earning per hectare in a normal year, about', bad: 'In a bad year, about', loss: 'Chance of a loss',
   estimate: 'Estimate: less evidence', rainShort: 'Rain alone will not give enough water; plan irrigation.',
   approx: 'The salt level is approximate. Get a soil test for exact advice.', none: 'No crop has enough evidence for this land. Get a soil test.',
+  noSummer: 'No summer (zaid) crop has enough evidence yet. Our crops are grown in kharif (monsoon) or rabi (winter): choose one of those seasons.',
   footer: 'This advice is based on ICAR-CSSRI, FAO and market price data. Figures are per hectare.',
   more: 'More: crop facts and how to grow', facts: 'Crop facts', tips: 'How to grow', noTips: 'We do not yet have sourced growing advice for this crop; ask your KVK.',
   seasonOf: 'Season', saltOk: 'Yield does not fall up to this salt level', saltMax: 'Do not sow above this salt level', waterNeed: 'Water need (per season)',
@@ -261,6 +263,7 @@ const HI_TEXT = {
   results: 'इस ज़मीन के लिए फसलें', typical: 'सामान्य वर्ष में प्रति हेक्टेयर शुद्ध कमाई, लगभग', bad: 'ख़राब वर्ष में लगभग', loss: 'नुकसान की संभावना',
   estimate: 'अनुमान: कम प्रमाण', rainShort: 'सिर्फ़ बारिश से पर्याप्त पानी नहीं मिलेगा; सिंचाई की व्यवस्था करें।',
   approx: 'नमक का स्तर अनुमानित है। सही सलाह के लिए मिट्टी जांच कराएं।', none: 'इस ज़मीन के लिए पर्याप्त प्रमाण वाली कोई फसल नहीं है। मिट्टी जांच कराएं।',
+  noSummer: 'ज़ायद (गर्मी) के मौसम के लिए अभी पर्याप्त प्रमाण वाली कोई फसल नहीं है। हमारी फसलें ख़रीफ़ (बरसात) या रबी (सर्दी) में होती हैं: इनमें से एक मौसम चुनें।',
   footer: 'यह सलाह ICAR-CSSRI, FAO और बाज़ार भाव के आंकड़ों पर आधारित है। आंकड़े प्रति हेक्टेयर हैं।',
   more: 'और जानें: फसल की जानकारी और खेती', facts: 'फसल की जानकारी', tips: 'खेती की सलाह', noTips: 'इस फसल के लिए स्रोत-आधारित खेती सलाह अभी हमारे पास नहीं है; अपने KVK से पूछें।',
   seasonOf: 'मौसम', saltOk: 'इतने नमक तक उपज नहीं घटती', saltMax: 'इससे ज़्यादा नमक में न बोएं', waterNeed: 'पानी की ज़रूरत (प्रति मौसम)',
@@ -362,7 +365,7 @@ function advise() {
       ${moreHtml(c)}</div>`;
   });
   $('#result').innerHTML = `<h2>${esc(GU.results)}<span class="en">Crops for this land</span></h2>
-    ${cards.join('') || `<p>${esc(GU.none)}</p>`}
+    ${cards.join('') || `<p>${esc(site.season === 'zaid' ? GU.noSummer : GU.none)}</p>`}
     ${site.approximate ? `<p class="note">${esc(GU.approx)}</p>` : ''}
     <div class="links2"><a href="#crops">${esc(GU.toCrops)} →</a><a href="#seeds">${esc(GU.toSeeds)} →</a></div>`;
   seedArea = ans.district;
@@ -500,8 +503,12 @@ let rec = null, chunks = [], timer = 0;
 const setState = (s, msg) => { mic.dataset.state = s; status.textContent = msg; mic.setAttribute('aria-label', s === 'rec' ? 'Stop recording' : 'Start speaking'); };
 setState('idle', GU.idle);
 
+// Random id for this phone, sent only so the server can count requests per phone (not per shared Wi-Fi).
+const DEVICE = (() => { try { let d = localStorage.getItem('cw-device'); if (!d) { d = crypto.randomUUID(); localStorage.setItem('cw-device', d); } return d; }
+  catch (e) { return Math.random().toString(36).slice(2) + Date.now().toString(36); } })();
 async function send(path, body, isJson) {
-  const res = await fetch(path, { method: 'POST', body: isJson ? JSON.stringify(body) : body, headers: isJson ? { 'content-type': 'application/json' } : undefined });
+  const headers = { 'x-cw-device': DEVICE, ...(isJson ? { 'content-type': 'application/json' } : {}) };
+  const res = await fetch(path, { method: 'POST', body: isJson ? JSON.stringify(body) : body, headers });
   const out = await res.json().catch(() => ({ error: 'bad response' }));
   if (!res.ok) throw new Error(out.error || 'error');
   return out;
@@ -517,7 +524,7 @@ async function handleAudio(blob) {
     form.append('file', blob, blob.type.includes('mp4') ? 'speech.m4a' : 'speech.webm');
     form.append('lang', GU.langCode);
     const out = await send('/api/voice', form, false);
-    showHeard(out.heard, LANG === 'en' ? '' : out.heard_en);
+    showHeard(out.heard, out.heard_en && out.heard_en !== out.heard ? out.heard_en : '');   // English line whenever it adds something
     applySlots(out.slots);
     setState('idle', out.heard_en ? GU.idle : GU.nothing);
   } catch (e) { setState('idle', `${GU.nothing} (${e.message})`); }
@@ -542,7 +549,7 @@ $('#typebox').onsubmit = async (e) => {
   const text = $('#typed').value.trim();
   if (!text) return;
   setState('busy', GU.busy);
-  try { const out = await send('/api/understand', { text }, true); showHeard(text, ''); applySlots(out.slots); setState('idle', GU.idle); }
+  try { const out = await send('/api/understand', { text }, true); showHeard(text, out.text_en || ''); applySlots(out.slots); setState('idle', GU.idle); }
   catch (err) { setState('idle', `${GU.nothing} (${err.message})`); }
 };
 if (!REVIEWED) document.documentElement.dataset.draft = 'true';

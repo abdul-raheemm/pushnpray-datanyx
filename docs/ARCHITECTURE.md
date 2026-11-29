@@ -34,7 +34,7 @@ data/*.csv ──► cropwise/ (checks, load, gate, simulate, rank, reclaim, imp
 | ----- | ---- |
 | Engine | Python 3.11+, NumPy, SciPy, pandas (`requirements.txt`); browser copy `app/prototype/engine.js` |
 | Pages | Plain HTML/JS built from templates; Plotly 2.35 (classic charts), Three.js 0.160 (World) + optional add-ons from the same pinned CDN path (RoundedBoxGeometry, EffectComposer, RenderPass, SSAOPass, OutputPass, ShaderPass, tilt-shift shaders), Google Fonts |
-| Server | Cloudflare Worker `cropwise-farmer` (`app/farmer/wrangler.jsonc`): static assets + `/api/*`, rate limiter `AI_LIMITER` |
+| Server | Cloudflare Worker `cropwise-farmer` (`app/farmer/wrangler.jsonc`): static assets + `/api/*`, rate limiters `AI_LIMITER` (per device) and `IP_LIMITER` (per connection) |
 | Voice | Browser MediaRecorder → Sarvam `saaras:v4` speech-to-text (translate + transcribe) → Workers AI form filling |
 | AI | Workers AI `@cf/meta/llama-3.3-70b-instruct-fp8-fast` (JSON mode for forms and briefs) |
 | Data | CSV in `data/` (checked by `cropwise/checks.py`), NASA POWER climate JSON |
@@ -81,9 +81,10 @@ tests/                    # pytest; fixtures/ = TEST ONLY fake data
 3. The page renders ranked crops, dropped crops with reasons, warnings, charts. Grade E estimates always rank after A–C.
 
 ## 6. Data flow (farmer voice)
-Audio (≤ 25 s) → `POST /api/voice` with `lang` (gu-IN / hi-IN / en-IN) → Sarvam translate (+ transcribe in the chosen language)
+Audio (≤ 25 s) → `POST /api/voice` → Sarvam translate (English) + transcribe with language "unknown" (detected; any Sarvam language)
 → Workers AI fills a fixed form → `clean()` keeps only allowed values → the page fills its menu answers → read-back → engine → advice cards.
-Typed text uses `POST /api/understand` (same form filling).
+Typed text uses `POST /api/understand` (Indian scripts translated to English by Sarvam first, then the same form filling).
+New district names with one old parent are mapped in code (`NEW_DISTRICTS` in worker.js, DECISIONS #34).
 
 ## 7. Data flow (AI features)
 Ask: `POST /api/ai/intent` (question → district, soil, salinity, season, water, crops) → the page builds FACTS with its engine
@@ -97,7 +98,7 @@ Worker plan allows only ~10 ms CPU per request, and so the AI's numbers match th
 | Sarvam down / credits out (402) | Clear message; the menu buttons still work |
 | Workers AI cannot fill the form | Empty form; the page's own context is used |
 | AI reply has a number not in the facts | One stricter retry, then a plain summary built from the facts |
-| Too many requests | 429 "wait a minute" (12 per minute per visitor) |
+| Too many requests | 429 "wait a minute" (12 per minute per device, 60 per connection) |
 | Three.js / WebGL unavailable (World) | Message + the plots list still works |
 | World look add-ons fail to load, phone, or slow GPU (< ~18 fps) | Scene draws without bevels / AO / tilt-shift (`#scene[data-post]` says which) |
 | Page opened from a claude.ai link | AI buttons hidden (`/api/health` not reachable) |

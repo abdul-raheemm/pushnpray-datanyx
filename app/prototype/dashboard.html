@@ -843,8 +843,16 @@ body:not(.dept) .d-only{display:none!important}
 
   /* ---------- browser UI ---------- */
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  // Random id per browser so the server counts requests per device, not per shared Wi-Fi (never stored server-side).
+  let device = null;
+  function deviceId() {
+    if (device) return device;
+    try { device = localStorage.getItem("cw-device") || crypto.randomUUID(); localStorage.setItem("cw-device", device); }
+    catch (e) { device = Math.random().toString(36).slice(2) + Date.now().toString(36); }
+    return device;
+  }
   async function post(path, body) {
-    const res = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const res = await fetch(path, { method: "POST", headers: { "content-type": "application/json", "x-cw-device": deviceId() }, body: JSON.stringify(body) });
     const out = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(out.error || `HTTP ${res.status}`);
     return out;

@@ -87,13 +87,13 @@ Background on the data sources: `research/gujarat/GUJARAT_DATA_BRIEF.md` §6.
 - Worker: JSON `{"error": "..."}` with a plain message and status 400/405/413/429/5xx; the pages fall back to buttons or plain summaries.
 
 ## 4. Worker HTTP API (`app/farmer/src/worker.js`, live at https://cropwise-farmer.sydraheem01.workers.dev)
-All `/api/*` POST routes share a limit of 12 requests per minute per visitor (`AI_LIMITER`). Nothing is stored.
+All `/api/*` POST routes share two limits: 12 requests per minute per device (`AI_LIMITER`, key = the page's random `x-cw-device` id, else the IP) and 60 per minute per connection (`IP_LIMITER`, IP). Nothing is stored.
 
 | Route | Body | Returns |
 |---|---|---|
 | `GET /api/health` | – | `{ok, ai, voice}` (pages show AI features only when `ai` is true) |
-| `POST /api/voice` | multipart `file` (≤ 1.5 MB audio), `lang` = gu-IN / hi-IN / en-IN | `{heard, heard_en, slots}`; slots = district, soil_signs, water, water_salty, season, crop_now, crop_asked, land_size, land_unit, ece, intent |
-| `POST /api/understand` | `{text}` (≤ 600 chars) | `{text, slots}` |
+| `POST /api/voice` | multipart `file` (≤ 1.5 MB audio), `lang` = gu-IN / hi-IN / en-IN (a hint only; the spoken language is detected) | `{heard, heard_en, spoken, slots}`; slots = district, place_said, soil_signs, water, water_salty, season, crop_now, crop_asked, land_size, land_unit (vigha / bigha / guntha / acre / hectare), ece, intent |
+| `POST /api/understand` | `{text}` (≤ 600 chars, any language; Indian scripts are translated to English first) | `{text, text_en, slots}` (`text_en` empty when no translation was needed) |
 | `POST /api/ai/intent` | `{question, choices: {districts, crops:[{id,name}]}}` | `{kind: farming/off_topic, district, soil, ece_low, ece_high, season, water, crop_ids, reply?}` |
 | `POST /api/ai/answer` | `{question, facts}` (facts ≤ 24,000 chars) | `{checked: true, answer}` or `{checked: false, unknown}` |
 | `POST /api/ai/explain` | `{facts}` (from `explainFacts`) | same as answer |

@@ -47,6 +47,23 @@ def test_invalid_ai_output_is_dropped_not_guessed(cleaned):
     assert cleaned["out"]["empty"]["soil_signs"] == [] and cleaned["out"]["empty"]["district"] is None
 
 
+def test_new_district_names_map_only_to_a_single_sourced_parent(tmp_path):
+    run = tmp_path / "places.mjs"
+    names = ["Porbandar", "navsari district", "Gir Somnath", "Devbhoomi Dwarka", "Tapi", "Kutch", "Bhavnagar",
+             "Morbi", "Botad", "Patan", "Gandhinagar", "Aravalli", "Paris", None]
+    run.write_text(f"import {{ mapPlace, clean, NEW_DISTRICTS, DISTRICTS }} from {json.dumps(WORKER)};\n"
+                   f"const names = {json.dumps(names)};\n"
+                   "process.stdout.write(JSON.stringify({ map: names.map((n) => mapPlace(n)), parents: Object.values(NEW_DISTRICTS),"
+                   " districts: DISTRICTS, viaClean: clean({ district: null, place_said: 'Porbandar', land_unit: 'guntha', soil_signs: [] }),"
+                   " trusted: clean({ district: 'Bhavnagar', place_said: 'Porbandar', soil_signs: [] }).district }));\n", encoding="utf-8")
+    out = json.loads(subprocess.run([NODE, str(run)], capture_output=True, text=True, check=True).stdout)
+    assert out["map"] == ["Junagadh", "Valsad", "Junagadh", "Jamnagar", "Surat", "Kachchh", "Bhavnagar",
+                          None, None, None, None, None, None, None]     # two-parent / no-salt-data districts stay unset
+    assert set(out["parents"]) <= set(out["districts"])
+    assert out["viaClean"]["district"] == "Junagadh" and out["viaClean"]["land_unit"] == "guntha"
+    assert out["trusted"] == "Bhavnagar"                                      # a valid district from the AI wins
+
+
 def test_worker_districts_match_the_data(cleaned):
     from cropwise.data import load_all
     assert set(cleaned["districts"]) == set(load_all().districts)

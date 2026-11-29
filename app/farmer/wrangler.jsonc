@@ -10,7 +10,9 @@
     "run_worker_first": ["/api/*"]
   },
   "ai": { "binding": "AI" },
-  // Per-visitor cap on all /api routes (Workers Rate Limiting; approximate, per Cloudflare location).
-  "ratelimits": [{ "name": "AI_LIMITER", "namespace_id": "2701", "simple": { "limit": 12, "period": 60 } }],
+  // Caps on all /api routes (Workers Rate Limiting; approximate, per Cloudflare location):
+  // AI_LIMITER = 12/min per phone (page's random device id, else IP); IP_LIMITER = 60/min per connection (shared Wi-Fi).
+  "ratelimits": [{ "name": "AI_LIMITER", "namespace_id": "2701", "simple": { "limit": 12, "period": 60 } },
+                 { "name": "IP_LIMITER", "namespace_id": "2702", "simple": { "limit": 60, "period": 60 } }],
   "observability": { "enabled": true }
 }

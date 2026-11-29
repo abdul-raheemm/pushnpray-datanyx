@@ -1261,8 +1261,16 @@ body:not(.dept) .d-only{display:none!important}
 
   /* ---------- browser UI ---------- */
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  // Random id per browser so the server counts requests per device, not per shared Wi-Fi (never stored server-side).
+  let device = null;
+  function deviceId() {
+    if (device) return device;
+    try { device = localStorage.getItem("cw-device") || crypto.randomUUID(); localStorage.setItem("cw-device", device); }
+    catch (e) { device = Math.random().toString(36).slice(2) + Date.now().toString(36); }
+    return device;
+  }
   async function post(path, body) {
-    const res = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const res = await fetch(path, { method: "POST", headers: { "content-type": "application/json", "x-cw-device": deviceId() }, body: JSON.stringify(body) });
     const out = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(out.error || `HTTP ${res.status}`);
     return out;
@@ -1637,12 +1645,24 @@ function run(how) {
   select(st.sel, { focus: how !== 'inputs' });
 }
 
+// Empty because of the season only? Then say which seasons the scored crops grow in and which salt plants are unscored.
+const SEASON_WORD = { kharif: 'kharif (monsoon)', rabi: 'rabi (winter)', zaid: 'summer (zaid)' };
+function seasonEmptyNote(d) {
+  if (rec.ranked.length || st.season === 'any') return '';
+  try { if (!E.recommend({ ...siteNow(d), season: null }, D, META.presets[st.preset], { n: 500 }).ranked.length) return ''; } catch (e) { return ''; }
+  const by = {};
+  D.crops.filter((c) => c.evidence_grade !== 'D' && (c.seasons || []).length).forEach((c) => { (by[c.seasons.join(' / ')] = by[c.seasons.join(' / ')] || new Set()).add(c.crop.toLowerCase()); });
+  const grown = Object.entries(by).map(([s, n]) => `${s} (${[...n].join(', ')})`).join(' or ');
+  const loose = D.crops.filter((c) => c.evidence_grade === 'D' && !(c.seasons || []).length).map((c) => c.crop);
+  return `No ${SEASON_WORD[st.season] || st.season} crop has enough data yet. The scored crops grow in ${grown}: pick that season to see them.`
+    + (loose.length ? ` Salt-tolerant plants with no set season (${loose.join(', ')}) are not scored yet; the fallow plot says what is missing.` : '');
+}
 function renderKpis(d) {
   const best = rec.ranked[0], pct = (v) => Math.round(v / d.total_ha * 100);
   $('#k-area').textContent = `${fmt(d.total_ha)} ha`;
   $('#k-area-sub').textContent = `${pct(d.saline_ha)}% saline · ${pct(d.sodic_ha)}% sodic · ${(d.total_ha / stateTotal * 100).toFixed(1)}% of Gujarat`;
   $('#k-best').textContent = best ? `${rs(best.sim.p50_rs_ha)}/ha` : 'No crop scored';
-  $('#k-best-sub').textContent = best ? `${best.crop} (${best.variety}), per season` : 'Not enough evidence for this soil';
+  $('#k-best-sub').textContent = best ? `${best.crop} (${best.variety}), per season` : seasonEmptyNote(d) ? `No ${SEASON_WORD[st.season] || st.season} crop scored yet` : 'Not enough evidence for this soil';
   $('#k-loss').textContent = best ? `${Math.round(best.sim.prob_loss * 100)}%` : '–';
   $('#k-loss-sub').textContent = best ? 'of 5,000 simulated seasons lose money' : '';
   $('#k-lossbar').style.width = best ? `${Math.max(1, best.sim.prob_loss * 100)}%` : '0';
@@ -1682,7 +1702,9 @@ function renderTabs() {
   if (st.tab === 'fields') {
     const rows = rec.ranked.slice(0, 4).map((r, i) => row(r.crop_id, i + 1, r.crop, r.variety, rs(r.sim.p50_rs_ha), `${Math.round(r.sim.prob_loss * 100)}%`, r.sim.prob_loss >= 0.1));
     if (rec.dropped.length) rows.push(row('fallow', '–', 'Fallow plot', `${rec.dropped.length} crops not scored`, '', ''));
-    html = `<table>${rows.join('') || '<tr><td style="padding:10px 14px">No crop is scored for these inputs.</td></tr>'}</table>`;
+    const why = seasonEmptyNote(d);
+    html = (why ? `<p class="note" style="margin:8px 14px 4px">${esc(why)}</p>` : '')
+      + `<table>${rows.join('') || (why ? '' : '<tr><td style="padding:10px 14px">No crop is scored for these inputs.</td></tr>')}</table>`;
   } else if (st.tab === 'sites') {
     html = `<table>${SITES.map((id, i) => row(id, String.fromCharCode(65 + i), SITE_NAME[id], siteLine(id, d), '', '')).join('')}</table>`;
   } else {

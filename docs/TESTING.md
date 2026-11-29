@@ -66,10 +66,12 @@ node scripts/ai_eval.mjs http://127.0.0.1:8787
 
 ## 6. Pre-demo checklist
 - [ ] `python scripts/check_data.py` says "all good"
-- [ ] `python -m pytest -q` green (171 tests)
+- [ ] `python -m pytest -q` green (172 tests)
 - [ ] `node scripts/ai_eval.mjs https://cropwise-farmer.sydraheem01.workers.dev` passes
 - [ ] Live site opens on a phone and a laptop: `/`, `/dashboard/`, `/world/`
 - [ ] Mic works on the phone (or the buttons show); Hindi and English switch works
+- [ ] Voice with the page in the "wrong" language still fills the answers; typed Gujarati fills them; "Porbandar" picks Junagadh, "Morbi" leaves the district for the farmer
+- [ ] Sarvam credits checked; several phones on one Wi-Fi do not hit "Too many requests" 
 - [ ] Saline → sodic switch changes the list
 - [ ] Every on-screen number has a source
 - [ ] World on the demo laptop: `document.querySelector('#scene').dataset` shows `post: "on"` and `fps` ≥ 20 (else effects dropped by design); labels open on hover; reduced motion stops the wind

@@ -44,7 +44,7 @@ Last updated: 29 Nov 2026. Live: https://cropwise-farmer.sydraheem01.workers.dev
 
 ## Flow 3: Farmer page (`app/farmer/farmer.template.html`)
 1. Menu (round button by the logo): Home · Crop info · Seed location by area · Language (ગુજરાતી / English / हिन्दी).
-2. **Home:** big mic. The farmer speaks (≤ 25 s) or types; the AI fills district, soil signs, water, season; the four answer groups
+2. **Home:** big mic. The farmer speaks (≤ 25 s, any Indian language Sarvam knows; the page language does not have to match) or types (Gujarati, Hindi or English; Indian scripts are translated first); the AI fills district, soil signs, water, season; the four answer groups
    (district, soil look, water, season) light up; anything not heard is answered with the buttons.
 3. Read-back ("તમે કહ્યું: … બરાબર છે?") → **Show advice** → up to 3 crop cards: typical and bad-year earnings per hectare,
    chance of loss, estimate tag, rain-only warning, "more info" (facts + sourced tips). Salinity is assumed from the soil sign
