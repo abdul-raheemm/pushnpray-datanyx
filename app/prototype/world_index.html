@@ -194,7 +194,7 @@ body:not(.dept) .d-only{display:none!important}
 }
 /* Desktop: mode bar stays top-right on the first row; it wrapped onto the KPI cards once Ask Cropwise showed. */
 @media (min-width:901px){ .top{flex-wrap:nowrap} .modes{margin-left:auto;flex:none} }
-@media (max-width:1400px) and (min-width:901px){ .modes .classic{display:none} }
+@media (max-width:1340px) and (min-width:901px){ .modes .classic{display:none} }
 @media (max-width:1180px) and (min-width:901px){ .hud{grid-template-columns:290px minmax(0,1fr) 320px} }
 /* Short screens: KPI cards drop their second line so the survey list keeps room. */
 @media (max-height:780px) and (min-width:901px){
@@ -239,7 +239,8 @@ body:not(.dept) .d-only{display:none!important}
       <div class="seg" role="group" aria-label="Wording"><button type="button" id="m-r" aria-pressed="true">Researcher</button><button type="button" id="m-d" aria-pressed="false">Department</button></div>
       <button type="button" class="tourbtn" id="tourBtn" aria-pressed="false">Tour</button>
       <button type="button" class="tourbtn" id="askBtn" hidden>Ask Cropwise</button>
-      <a class="classic" href="https://claude.ai/artifact/Uaehweu1aqxAuB2KMPSeFZ" target="_blank" rel="noopener">Classic dashboard ↗</a>
+      <a class="classic" href="https://cropwise-farmer.sydraheem01.workers.dev/dashboard/" target="_blank" rel="noopener" title="Classic dashboard">Dashboard ↗</a>
+      <a class="classic" href="https://cropwise-farmer.sydraheem01.workers.dev/" target="_blank" rel="noopener" title="Farmer voice page">Farmer ↗</a>
     </div>
   </header>
 

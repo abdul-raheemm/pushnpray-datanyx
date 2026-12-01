@@ -47,7 +47,7 @@ Health check: https://cropwise-farmer.sydraheem01.workers.dev/api/health returns
 - **One engine, one data bundle, three views.** All three pages run the same engine on the same data in the browser, so a crop's profit for Kachchh at 6–10 dS/m is the same number on all three.
 - **One host.** All three are on the same Worker and domain, so one `wrangler deploy` updates all of them.
 - **What differs is the audience:** the farmer page gives the top crops in plain words and speech. The classic dashboard shows the charts, sources, back-test and Community hall nutrition board. The World shows the same district as a 3D model with landmarks (soil lab, mandi, weather, drainage, research station, community hall).
-- **Cross-links:** the World's top bar has a "Classic dashboard ↗" link (it currently opens the claude.ai backup copy). The farmer page and the classic dashboard don't link to the other pages yet; share all three links.
+- **Cross-links:** each page links to the other two. Classic dashboard: "3D World ↗ · Farmer page ↗" under the Cropwise name. World: "Dashboard ↗ · Farmer ↗" in the top-right bar (hidden on screens narrower than 1340 px to keep the bar on one row). Farmer page: "Dashboard (officials) · 3D World" in the menu (English only: page names, not advice). Links from the dashboards always open the live Worker pages, also from the claude.ai backups.
 - **AI only on the Worker links:** Ask Cropwise, the district brief and why-this-rank need the Worker's `/api/ai/*` routes, so they are hidden on the claude.ai backups.
 
 ---

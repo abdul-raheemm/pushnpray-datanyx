@@ -55,6 +55,7 @@ a{color:var(--accent-deep)}
 .btn{border:1px solid var(--line);background:var(--glass-strong);padding:8px 14px;border-radius:999px;font-weight:600}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn:hover{filter:brightness(.97)}
+.sites{display:flex;gap:12px;margin-top:2px}.sites a{font-size:12px;font-weight:600;white-space:nowrap}
 
 .livetag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
   color:#7A4A00;background:#FFE9B8;border:1px solid #F2C76B;padding:3px 8px;border-radius:999px;white-space:nowrap}
@@ -210,7 +211,7 @@ body:not(.dept) .d-only{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{
   body{background:#fff}
-  .top .tabs,.top .seg,.top .btn,.rail,.regions,.banner,.modal{display:none!important}
+  .top .tabs,.top .seg,.top .btn,.top .sites,.rail,.regions,.banner,.modal{display:none!important}
   .glass{box-shadow:none;backdrop-filter:none;background:#fff;border-color:#ddd}
 }
 </style>
@@ -224,7 +225,8 @@ body:not(.dept) .d-only{display:none!important}
         <path d="M20 28c0-8 2-13 9-16-1 7-4 11-9 12" fill="#AED581"/>
         <path d="M20 28c0-6-2-10-8-12 0 6 3 9 8 10" fill="#DCEDC8"/>
       </svg>
-      <div><b>Cropwise</b><span>From white crust to green crop</span></div>
+      <div><b>Cropwise</b><span>From white crust to green crop</span>
+        <nav class="sites" aria-label="Other Cropwise pages"><a href="https://cropwise-farmer.sydraheem01.workers.dev/world/" target="_blank" rel="noopener">3D World ↗</a><a href="https://cropwise-farmer.sydraheem01.workers.dev/" target="_blank" rel="noopener">Farmer page ↗</a></nav></div>
     </div>
     <nav class="tabs" aria-label="Screens">
       <a href="#overview" data-tab="overview">Overview</a>
