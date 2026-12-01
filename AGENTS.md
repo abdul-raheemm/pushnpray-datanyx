@@ -39,5 +39,6 @@ Build in the order the PRD gives (engine → dashboard → economics/nutrition �
 5. Commit docs and code together. Keep commits small and messages clear.
 
 ## 5. Git
+- **Authorship: only the user.** Every commit, push and pull request is authored and committed by the user (Abdul Raheem) alone. Claude (or any AI tool) must never appear as a co-author or contributor: no `Co-Authored-By` trailer, no "Generated with" line, no AI name in author or committer fields. Applies to every branch and every AI tool (DECISIONS #37).
 - Branch per person or feature: `<name>/<feature>`. Pull before you start, and merge small and often.
 - If `TEAM.md` has a merge conflict, keep both sides' rows.

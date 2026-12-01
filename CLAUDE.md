@@ -2,7 +2,7 @@
 
 # Handoff (keep current: update before a session ends or credits run low)
 
-Last updated: 2026-11-29 by Syed (team lead). Deadline: Sun 29 Nov 2026, about 11:17 IST.
+Last updated: 2026-12-01 by Syed (team lead). The hackathon deadline (29 Nov 2026) has passed; the project is closed with `handoff.md`.
 
 ## Set up on a new laptop
 1. `git clone https://github.com/abdul-raheemm/pushnpray-datanyx.git` (everything is on `main`).
@@ -13,7 +13,7 @@ Last updated: 2026-11-29 by Syed (team lead). Deadline: Sun 29 Nov 2026, about 1
 6. Open the dashboard: `python scripts/build_dashboard.py`, then open `app/prototype/index.html` in a browser, or serve it with `python -m http.server 8765 -d app/prototype`.
 
 ## Working rules the lead set
-- Commits and pushes go out as the lead's own GitHub user. No "Co-Authored-By: Claude" or "Generated with Claude" lines in commits or PRs.
+- Commits and pushes go out as the lead's own GitHub user only. Claude is never a co-author or contributor: no "Co-Authored-By: Claude", no "Generated with Claude", no AI name in author or committer (DECISIONS #37).
 - Push or merge only when the lead says so ("push and merge").
 - Never invent a number. Each value needs a source, a date and a grade, or it shows "insufficient data".
 - Edit `app/prototype/dashboard.template.html`, never `dashboard.html` or `index.html` (the build overwrites them). Rebuild after any data, engine.js or template change.
@@ -33,10 +33,8 @@ Last updated: 2026-11-29 by Syed (team lead). Deadline: Sun 29 Nov 2026, about 1
 - **Real-mic fix (DECISIONS #35):** Sarvam rejected browser types like `audio/webm;codecs=opus`; the Worker now sends the bare type. Works on the lead's phone. Always test voice with real recordings, not WAV.
 - **Crop photos (DECISIONS #36):** Wikimedia Commons photos in `app/prototype/img/` + `credits.csv`, on the farmer page (served from `public/img/`) and the classic dashboard (embedded, 5 photos). Not on the World by choice. Tests: `tests/test_images.py`.
 
-## Next, in the lead's order
-1. Improve the dashboard: add the reclaim vs switch, impact planner and market panels. This needs reclaim/impact ported to `engine.js` with parity tests.
-2. AI features: a Cloudflare Worker with Workers AI for "Ask Cropwise" and district briefs (free tier; key in Worker secrets).
-3. Voice: Sarvam speech-to-text on the farmer page (menu-first, text answer cards). Test with our own Gujarati sentences, since no speaker is available.
+## Next
+See `handoff.md` (1 Dec 2026): current state, failed approaches not to retry, the next step and the check command. All three earlier "next" items (dashboard panels, AI features, voice) are done.
 
 ## Open gaps / waiting on the lead
 - District mandi prices (prices are still the Gujarat state average): CEDA's API returned HTTP 500 on 29 Nov 00:45 IST. Retry with the CEDA UI (State = Gujarat, District = same-name current district, Monthly), save to `research/market/`, and extend `scripts/build_prices.py`.
