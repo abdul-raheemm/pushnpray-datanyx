@@ -13,3 +13,6 @@ __pycache__/
 # Cloudflare Worker local secrets and build cache
 .dev.vars
 .wrangler/
+
+# Claude Code local preview config (per laptop)
+.claude/
